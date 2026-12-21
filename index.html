@@ -79,9 +79,9 @@
     .arcade-tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       width: 100%;
-      max-width: 960px;
+      max-width: 1180px;
       padding: 14px 20px;
       justify-content: center;
     }
@@ -89,7 +89,7 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 10px 18px;
+      padding: 10px 20px;
       border-radius: 8px;
       font-size: 12px;
       font-weight: 800;
@@ -111,14 +111,97 @@
       box-shadow: 0 0 20px rgba(0, 242, 254, 0.25);
     }
 
-    /* SCREEN CONTAINER */
-    .arcade-stage {
+    /* SCREEN CONTAINER + SIDEBAR */
+    .arcade-layout {
       width: 100%;
-      max-width: 960px;
+      max-width: 1180px;
       padding: 0 16px 24px;
+      display: flex;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .arcade-stage {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
+    }
+    .recordings-dock {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+    .dock-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .dock-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .dock-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+    .dock-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+    .recordings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .rec-item {
+      background: #080b14;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .rec-item:hover { border-color: var(--gold); background: #0f1526; }
+    .rec-item.active { border-color: var(--cyan); background: rgba(0, 242, 254, 0.08); }
+    .rec-meta { min-width: 0; }
+    .rec-name { font-size: 12px; font-weight: 700; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rec-note { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .rec-empty {
+      background: #080b14;
+      border: 1px dashed #2a3650;
+      border-radius: 10px;
+      padding: 14px 12px;
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.55;
+    }
+    .dock-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
     }
     .game-cabinet {
       width: 100%;
@@ -257,36 +340,40 @@
       border-top: 1px solid var(--border);
     }
 
+    @media (max-width: 980px) {
+      .arcade-layout { flex-direction: column; }
+      .recordings-dock { width: 100%; }
+    }
     @media (max-width: 768px) {
       .mobile-controls { display: flex; }
       .game-cabinet { height: 480px; }
       header { flex-direction: column; gap: 10px; }
+      .swara-btn { padding: 6px 4px; font-size: 11px; }
+      .swara-btn span.hz { font-size: 8px; }
     }
 
-    /* 7-SWARA 432 Hz BANSURI BAR */
+    /* ALIGNED 7-SWARA 432 Hz BANSURI DOCK */
     .bansuri-bar {
       position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
+      bottom: 12px;
+      left: 5%;
+      right: 5%;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 8px;
       z-index: 25;
-      background: rgba(8, 12, 22, 0.92);
+      background: rgba(8, 12, 22, 0.94);
       border: 1px solid rgba(255, 226, 89, 0.35);
-      padding: 8px 12px;
-      border-radius: 16px;
+      padding: 8px;
+      border-radius: 14px;
       backdrop-filter: blur(8px);
-      flex-wrap: wrap;
-      justify-content: center;
-      max-width: 94%;
     }
     .swara-btn {
       background: linear-gradient(180deg, #1b283b, #0e1726);
       border: 1px solid #3c4f69;
       color: #f1f5f9;
       border-radius: 10px;
-      padding: 7px 13px;
+      padding: 7px 6px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 13px;
       font-weight: 800;
@@ -311,11 +398,12 @@
       border: 1px solid var(--cyan);
       color: var(--cyan);
       border-radius: 10px;
-      padding: 7px 12px;
+      padding: 9px 12px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
+      width: 100%;
     }
     .cadence-btn:hover { background: rgba(0, 242, 254, 0.25); }
   </style>
@@ -323,10 +411,10 @@
 <body>
 
   <!-- HEADER -->
-  <header>
+  <header style="max-width:1180px;">
     <div class="logo">
       <span>PRAJWAL VARMA</span>
-      <span class="badge-pilot">ARCADE SYSTEM // v4.4</span>
+      <span class="badge-pilot">SCRAM 440 &amp; 432 Hz STUDIO</span>
     </div>
     <div class="nav-links">
       <a href="https://github.com/prajwalvarma14" target="_blank">GITHUB PROFILE ↗</a>
@@ -335,26 +423,18 @@
     </div>
   </header>
 
-  <!-- ARCADE TABS SELECTOR -->
+  <!-- ARCADE TABS SELECTOR (2 GAMES) -->
   <div class="arcade-tabs">
     <button class="tab-btn active" data-game="subway" onclick="switchGame('subway')">
-      <span>🏄</span> SUBWAY SCRAM 440 (WASD)
-    </button>
-    <button class="tab-btn" data-game="racer" onclick="switchGame('racer')">
-      <span>🏍️</span> HIGHWAY OUTRUN
-    </button>
-    <button class="tab-btn" data-game="boss" onclick="switchGame('boss')">
-      <span>⚔️</span> COMPILER BOSS RPG
-    </button>
-    <button class="tab-btn" data-game="hack" onclick="switchGame('hack')">
-      <span>💻</span> DADDYION TERMINAL
+      <span>🏍️</span> SUBWAY SCRAM 440 (WASD)
     </button>
     <button class="tab-btn" data-game="rhythm" onclick="switchGame('rhythm')">
       <span>🎵</span> BANSURI 432Hz HERO
     </button>
   </div>
 
-  <!-- ARCADE STAGE CABINET -->
+  <!-- ARCADE STAGE + LIVE RECORDINGS SIDE DOCK -->
+  <div class="arcade-layout">
   <div class="arcade-stage">
     <div class="game-cabinet">
 
@@ -404,121 +484,17 @@
       </div>
 
       <!-- ==================================================== -->
-      <!-- GAME 2: HIGHWAY OUTRUN (RETRO 3D TRAFFIC RACER)      -->
-      <!-- ==================================================== -->
-      <div id="game-racer" class="game-panel">
-        <div class="hud">
-          <div class="hud-badge">
-            <span style="color:var(--cyan)">SPEED: <b id="racer-speed">0</b> KM/H</span>
-            <span style="color:#444">|</span>
-            <span style="color:var(--gold)">DISTANCE: <b id="racer-dist">0</b> M</span>
-          </div>
-          <div class="hud-badge">
-            <span style="color:var(--pink)">TURBO: <b id="racer-nitro">READY</b></span>
-          </div>
-        </div>
-
-        <canvas id="racerCanvas" width="960" height="580"></canvas>
-
-        <div id="racer-start" class="overlay">
-          <h1>HIGHWAY OUTRUN 440</h1>
-          <p>Blast the Scram 440 across the cyberpunk coastal highway. Overtake autonomous traffic pods, hit neon nitro boost strips, and avoid collisions!</p>
-          <button class="btn-action" onclick="startRacer()">ACCELERATE (W / ENTER)</button>
-          <div class="keys-hint">CONTROLS: [W] ACCEL • [S] BRAKE • [A/D] STEER • [SPACE] NITRO BOOST</div>
-        </div>
-
-        <div id="racer-gameover" class="overlay" style="display:none;">
-          <h1 style="color:#ff0055">WRECKED ON HIGHWAY!</h1>
-          <p id="racer-summary">Distance: 0m • Top Speed: 0 km/h</p>
-          <button class="btn-action" onclick="startRacer()">RIDE AGAIN</button>
-        </div>
-
-        <div class="mobile-controls">
-          <div style="display:flex; gap:10px;">
-            <div class="m-btn" onclick="racerSteer(-1)">◀</div>
-            <div class="m-btn" onclick="racerSteer(1)">▶</div>
-          </div>
-          <div style="display:flex; gap:10px;">
-            <div class="m-btn" onclick="racerTriggerNitro()">⚡</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================================================== -->
-      <!-- GAME 3: COMPILER BOSS BATTLE (TURN-BASED RPG)        -->
-      <!-- ==================================================== -->
-      <div id="game-boss" class="game-panel" style="background:#090c16; padding:24px; justify-content:space-between;">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e2438; padding-bottom:12px;">
-          <div>
-            <h3 style="color:#ff007f; font-size:16px;">BOSS: SEGMENTATION FAULT TITAN</h3>
-            <div style="width:260px; height:12px; background:#1b0816; border:1px solid #ff007f; border-radius:6px; margin-top:4px; overflow:hidden;">
-              <div id="boss-hp-bar" style="width:100%; height:100%; background:linear-gradient(90deg, #ff007f, #ff758c); transition:width 0.3s;"></div>
-            </div>
-            <span id="boss-hp-text" style="font-size:11px; color:#ff758c;">HP: 1000 / 1000</span>
-          </div>
-
-          <div style="text-align:right;">
-            <h3 style="color:#00f2fe; font-size:16px;">HERO: PRAJWAL VARMA (AIML)</h3>
-            <div style="width:260px; height:12px; background:#081822; border:1px solid #00f2fe; border-radius:6px; margin-top:4px; overflow:hidden;">
-              <div id="player-hp-bar" style="width:100%; height:100%; background:linear-gradient(90deg, #00f2fe, #4facfe); transition:width 0.3s;"></div>
-            </div>
-            <span id="player-hp-text" style="font-size:11px; color:#00f2fe;">HP: 600 / 600</span>
-          </div>
-        </div>
-
-        <!-- BATTLE VISUAL ARENA -->
-        <div style="flex:1; display:flex; align-items:center; justify-content:space-around; padding:20px 0;">
-          <div id="boss-sprite" style="font-size:68px; filter:drop-shadow(0 0 25px #ff007f); transition:all 0.2s;">👾</div>
-          <div style="font-size:24px; color:#445;">VS</div>
-          <div id="player-sprite" style="font-size:68px; filter:drop-shadow(0 0 25px #00f2fe); transition:all 0.2s;">🏍️</div>
-        </div>
-
-        <!-- BATTLE COMBAT LOG -->
-        <div id="boss-log" style="height:90px; background:#04050a; border:1px solid #1a1e30; border-radius:8px; padding:10px 14px; font-size:12px; color:#94a3b8; overflow-y:auto; line-height:1.5;">
-          [BATTLE INITIALIZED]: Segmentation Fault Titan blocks your graduation path! Select your battle command...
-        </div>
-
-        <!-- ACTION COMMAND BUTTONS -->
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
-          <button class="btn-action" style="padding:10px;" onclick="bossAction('overclock')">⚡ 1. OVERCLOCK CPU (-140 DMG)</button>
-          <button class="btn-action" style="padding:10px; background:linear-gradient(135deg, #e5c07b, #ffa751);" onclick="bossAction('flute')">🎵 2. 432Hz BANSURI STUN</button>
-          <button class="btn-action" style="padding:10px; background:linear-gradient(135deg, #ff007f, #ff758c); color:#fff;" onclick="bossAction('daddyion')">🔓 3. DADDYION ZERO-DAY (-220 DMG)</button>
-          <button class="btn-action" style="padding:10px; background:linear-gradient(135deg, #4ade80, #22c55e);" onclick="bossAction('heal')">💊 4. MEMORY REFACTOR (+180 HP)</button>
-        </div>
-      </div>
-
-      <!-- ==================================================== -->
-      <!-- GAME 4: DADDYION SECURITY TERMINAL (HACK MINI-GAME) -->
-      <!-- ==================================================== -->
-      <div id="game-hack" class="game-panel" style="background:#020306; padding:20px; font-family:'JetBrains Mono', monospace;">
-        <div style="display:flex; justify-content:space-between; border-bottom:1px solid #00f2fe33; padding-bottom:8px; margin-bottom:12px;">
-          <span style="color:#00f2fe; font-size:12px; font-weight:800;">ROOT@DADDYION-PROXY:~# ACADEMIC INFILTRATION</span>
-          <span style="color:#ffe259; font-size:12px;">FIREWALL: BYPASSED [84%]</span>
-        </div>
-        <div id="term-screen" style="flex:1; background:#000; border:1px solid #1f2334; border-radius:6px; padding:12px; color:#4ade80; font-size:13px; line-height:1.6; overflow-y:auto; font-family:'Courier New', monospace;">
-          <div>[SYSTEM]: Initializing IonCUDOS Automated Scraping Matrix...</div>
-          <div>[TARGET]: https://vvce.ioncudos.com/student/attendance</div>
-          <div>[STATUS]: Token decrypted. Available commands: <b style="color:#fff;">help, scan, exploit, scrap, attendance, clear</b></div>
-        </div>
-        <div style="display:flex; gap:10px; margin-top:12px;">
-          <span style="color:#00f2fe; font-size:14px; line-height:36px;">&gt;</span>
-          <input id="term-input" type="text" placeholder="Type command here (e.g. 'exploit' or 'attendance')..." style="flex:1; background:#090d16; border:1px solid #1f2334; color:#fff; padding:8px 14px; border-radius:6px; font-family:'JetBrains Mono', monospace; font-size:13px; outline:none;" onkeydown="handleTerm(event)" />
-          <button class="btn-action" style="padding:8px 20px; font-size:12px;" onclick="runTermBtn()">EXECUTE</button>
-        </div>
-      </div>
-
-      <!-- ==================================================== -->
-      <!-- GAME 5: BANSURI 432 Hz ACOUSTIC RHYTHM HERO          -->
+      <!-- GAME 2: BANSURI 432 Hz ACOUSTIC RHYTHM HERO          -->
       <!-- ==================================================== -->
       <div id="game-rhythm" class="game-panel">
         <div class="hud">
           <div class="hud-badge">
-            <span style="color:var(--gold)">HARMONIC ACCURACY: <b id="rhythm-score">0</b>%</span>
+            <span style="color:var(--gold)">ACCURACY: <b id="rhythm-score">100</b>%</span>
             <span style="color:#444">|</span>
-            <span style="color:var(--cyan)">PITCH: <b>432.0 Hz</b></span>
+            <span style="color:var(--cyan)">COMBO: <b id="rhythm-combo">0</b></span>
           </div>
           <div class="hud-badge">
-            <span style="color:var(--green)">RAGA: MOHANAM / PENTATONIC</span>
+            <span style="color:var(--green)">432 Hz JUST INTONATION · SA–NI</span>
           </div>
         </div>
 
@@ -526,10 +502,10 @@
 
         <div id="rhythm-start" class="overlay">
           <h1>432 Hz BANSURI HERO</h1>
-          <p>Tap any Swara below (Sa, Re, Ga, Ma, Pa, Dha, Ni) or press keys [1–7] to play pure 432 Hz bansuri tones anytime—or start the recital!</p>
+          <p>Tap any Swara below (Sa–Ni) or press keys [1–7] to play pure 432 Hz bansuri tones anytime—or start the recital!</p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
             <button class="btn-action" onclick="startRhythm()">START RECITAL</button>
-            <button id="play-cadence-btn" class="cadence-btn" style="padding:14px 20px; border-radius:30px;" onclick="playCadenceSequence()">▶ PLAY 7-DAY CADENCE</button>
+            <button id="play-cadence-btn" class="cadence-btn" style="width:auto; padding:14px 22px; border-radius:30px;" onclick="playCadenceSequence()">▶ PLAY 7-DAY CADENCE</button>
           </div>
           <div class="keys-hint">FREE PLAY: CLICK NOTES OR KEYS [1–7] • RECITAL: [A S D F G H J]</div>
         </div>
@@ -548,8 +524,27 @@
     </div>
   </div>
 
+  <!-- SIDE SECTION: LIVE BANSURI RECORDINGS -->
+  <aside class="recordings-dock" aria-label="Bansuri recordings">
+    <div>
+      <div class="dock-header">
+        <div class="dock-kicker">432 Hz Acoustic Archive</div>
+        <div class="dock-title">Bansuri Recordings</div>
+        <p class="dock-sub">Live bamboo flute clips &amp; cropped 432 Hz swara recordings.</p>
+      </div>
+      <div id="recordings-list" class="recordings-list" style="margin-top:12px;"></div>
+      <audio id="recording-player" controls style="width:100%; margin-top:10px; display:none; height:36px;"></audio>
+    </div>
+
+    <div class="dock-actions">
+      <button class="cadence-btn" onclick="playCadenceSequence()">▶ Play Week’s 7-Day Cadence</button>
+      <button class="cadence-btn" style="border-color:var(--gold); color:var(--gold); background:rgba(255,226,89,0.08);" onclick="playCadenceSequence('Sa,Re,Ga,Ma,Pa,Dha,Ni')">🎵 Play 432 Hz Aaroh (Sa–Ni)</button>
+    </div>
+  </aside>
+  </div>
+
   <!-- FOOTER TELEMETRY -->
-  <div class="arcade-footer">
+  <div class="arcade-footer" style="max-width:1180px;">
     <span>ENGINE: PURE HTML5 CANVAS + WEB AUDIO API SYNTHESIZER (ZERO FRAMEWORKS)</span>
     <span>PILOT: PRAJWAL VARMA • AIML VVCE MYSURU • RE SCRAM 440 FORCE GREY</span>
   </div>
@@ -679,7 +674,6 @@
       if (panel) panel.classList.add('active');
 
       if (gameId === 'subway') resizeSubway();
-      if (gameId === 'racer') resizeRacer();
       if (gameId === 'rhythm') resizeRhythm();
     }
 
@@ -1124,260 +1118,65 @@
     }
 
     // ============================================================
-    // GAME 2: HIGHWAY OUTRUN (RETRO 3D TRAFFIC RACER)
-    // ============================================================
-    const racerCanvas = document.getElementById('racerCanvas');
-    const rCtx = racerCanvas.getContext('2d');
-    let rSpeed = 0;
-    let rDist = 0;
-    let rPlayerX = 0; // -1 to 1
-    let rPlaying = false;
-    let rTraffic = [];
-    let rNitro = 100;
-
-    function resizeRacer() {
-      racerCanvas.width = 960;
-      racerCanvas.height = 580;
-    }
-
-    function startRacer() {
-      getAudio();
-      rPlaying = true;
-      rSpeed = 80;
-      rDist = 0;
-      rPlayerX = 0;
-      rTraffic = [];
-      rNitro = 100;
-      document.getElementById('racer-start').style.display = 'none';
-      document.getElementById('racer-gameover').style.display = 'none';
-    }
-
-    function racerSteer(dir) {
-      if (!rPlaying) return;
-      rPlayerX += dir * 0.18;
-      if (rPlayerX < -0.85) rPlayerX = -0.85;
-      if (rPlayerX > 0.85) rPlayerX = 0.85;
-      synthSound('slide');
-    }
-
-    function racerTriggerNitro() {
-      if (!rPlaying || rNitro < 30) return;
-      rSpeed += 45;
-      rNitro -= 30;
-      synthSound('turbo');
-    }
-
-    function updateRacer() {
-      if (!rPlaying) return;
-
-      rDist += Math.floor(rSpeed * 0.1);
-      document.getElementById('racer-dist').innerText = rDist.toLocaleString();
-      document.getElementById('racer-speed').innerText = Math.floor(rSpeed);
-
-      if (rSpeed > 80) rSpeed -= 0.15;
-      if (rNitro < 100) rNitro += 0.05;
-
-      // Spawn traffic
-      if (Math.random() < 0.035 && rTraffic.length < 5) {
-        rTraffic.push({
-          x: (Math.random() - 0.5) * 1.6,
-          dist: 1.0, // 1 = far, 0 = near
-          speed: 40 + Math.random() * 30,
-          color: Math.random() > 0.5 ? '#ff007f' : '#00f2fe'
-        });
-      }
-
-      for (let i = rTraffic.length - 1; i >= 0; i--) {
-        const car = rTraffic[i];
-        car.dist -= (rSpeed - car.speed) * 0.00018;
-
-        if (car.dist <= 0) {
-          rTraffic.splice(i, 1);
-          continue;
-        }
-
-        // Collision
-        if (car.dist < 0.15 && Math.abs(car.x - rPlayerX) < 0.22) {
-          rPlaying = false;
-          synthSound('crash');
-          document.getElementById('racer-summary').innerText = `Distance Covered: ${rDist}m • Top Speed: ${Math.floor(rSpeed)} km/h`;
-          document.getElementById('racer-gameover').style.display = 'flex';
-        }
-      }
-    }
-
-    function drawRacer() {
-      rCtx.clearRect(0, 0, racerCanvas.width, racerCanvas.height);
-
-      // Sky
-      rCtx.fillStyle = '#060814';
-      rCtx.fillRect(0, 0, racerCanvas.width, 220);
-
-      // Cyber Highway Ground
-      rCtx.fillStyle = '#111422';
-      rCtx.fillRect(0, 220, racerCanvas.width, racerCanvas.height - 220);
-
-      // Highway perspective lanes
-      for (let l = -2; l <= 2; l++) {
-        rCtx.strokeStyle = l === 0 ? '#ffe259' : '#00f2fe';
-        rCtx.lineWidth = 2;
-        rCtx.beginPath();
-        rCtx.moveTo(480, 220);
-        rCtx.lineTo(480 + l * 280, 580);
-        rCtx.stroke();
-      }
-
-      // Draw traffic
-      for (const car of rTraffic) {
-        const y = 220 + (1 - car.dist) * 320;
-        const x = 480 + car.x * (1 - car.dist) * 380;
-        const w = (1 - car.dist) * 90 + 10;
-        const h = (1 - car.dist) * 50 + 8;
-
-        rCtx.fillStyle = car.color;
-        rCtx.fillRect(x - w / 2, y - h, w, h);
-      }
-
-      // Draw Player Bike (Scram 440)
-      const px = 480 + rPlayerX * 380;
-      const py = 500;
-      rCtx.fillStyle = '#575b63';
-      rCtx.fillRect(px - 22, py - 18, 44, 40);
-      rCtx.fillStyle = '#ff0055';
-      rCtx.fillRect(px - 16, py - 22, 32, 6);
-    }
-
-    // ============================================================
-    // GAME 3: COMPILER BOSS RPG LOGIC
-    // ============================================================
-    let bossHp = 1000;
-    let playerHp = 600;
-    let isBossTurn = false;
-
-    function bossAction(action) {
-      if (bossHp <= 0 || playerHp <= 0 || isBossTurn) return;
-      getAudio();
-      const log = document.getElementById('boss-log');
-
-      if (action === 'overclock') {
-        const dmg = Math.floor(130 + Math.random() * 40);
-        bossHp = Math.max(0, bossHp - dmg);
-        synthSound('jump');
-        log.innerHTML = `<div style="color:#00f2fe;">&gt; Prajwal activated OVERCLOCK CPU! Inflicted ${dmg} critical damage!</div>` + log.innerHTML;
-      } else if (action === 'flute') {
-        synthSound('flute_sa');
-        log.innerHTML = `<div style="color:#ffe259;">&gt; Prajwal played 432 Hz Bansuri Acoustic Raga! Boss is TRANSCENDED and STUNNED!</div>` + log.innerHTML;
-        updateBossUI();
-        return; // Stun skips boss turn!
-      } else if (action === 'daddyion') {
-        const dmg = 220;
-        bossHp = Math.max(0, bossHp - dmg);
-        synthSound('turbo');
-        log.innerHTML = `<div style="color:#ff007f;">&gt; DADDYION ZERO-DAY EXPLOIT INJECTED! Bypassed firewall for ${dmg} direct damage!</div>` + log.innerHTML;
-      } else if (action === 'heal') {
-        playerHp = Math.min(600, playerHp + 180);
-        synthSound('coin');
-        log.innerHTML = `<div style="color:#4ade80;">&gt; Refactored memory leaks! Restored +180 HP!</div>` + log.innerHTML;
-      }
-
-      updateBossUI();
-      if (bossHp <= 0) {
-        log.innerHTML = `<div style="color:#ffe259; font-weight:800;">🎉 VICTORY! Segmentation Fault Titan defeated! 100% Attendance unlocked!</div>` + log.innerHTML;
-        return;
-      }
-
-      // Boss Counter-Attack
-      isBossTurn = true;
-      setTimeout(() => {
-        const bDmg = Math.floor(80 + Math.random() * 50);
-        playerHp = Math.max(0, playerHp - bDmg);
-        synthSound('crash');
-        log.innerHTML = `<div style="color:#ff758c;">&gt; Boss retaliated with NULL POINTER EXCEPTION! Took ${bDmg} damage!</div>` + log.innerHTML;
-        updateBossUI();
-        isBossTurn = false;
-        if (playerHp <= 0) {
-          log.innerHTML = `<div style="color:#ff0055; font-weight:800;">💀 DEFEATED! The compiler crashed your process. Try again!</div>` + log.innerHTML;
-        }
-      }, 700);
-    }
-
-    function updateBossUI() {
-      document.getElementById('boss-hp-bar').style.width = `${(bossHp / 1000) * 100}%`;
-      document.getElementById('boss-hp-text').innerText = `HP: ${bossHp} / 1000`;
-      document.getElementById('player-hp-bar').style.width = `${(playerHp / 600) * 100}%`;
-      document.getElementById('player-hp-text').innerText = `HP: ${playerHp} / 600`;
-    }
-
-    // ============================================================
-    // GAME 4: DADDYION TERMINAL EXPLOIT LOGIC
-    // ============================================================
-    function handleTerm(e) {
-      if (e.key === 'Enter') runTermBtn();
-    }
-
-    function runTermBtn() {
-      const input = document.getElementById('term-input');
-      const cmd = input.value.trim().toLowerCase();
-      if (!cmd) return;
-      input.value = '';
-      getAudio();
-      synthSound('coin');
-
-      const screen = document.getElementById('term-screen');
-      screen.innerHTML += `<div style="color:#00f2fe;">root@daddyion:~$ ${cmd}</div>`;
-
-      if (cmd === 'help') {
-        screen.innerHTML += `<div>Available modules:
-  - <b>scan</b>: Scan VVCE IonCUDOS attendance port
-  - <b>exploit</b>: Inject automated session tokens
-  - <b>attendance</b>: Pull raw course attendance ledger
-  - <b>scram</b>: Inspect Royal Enfield Scram 440 engine status
-  - <b>flute</b>: Play 432 Hz Bansuri acoustic wave
-  - <b>clear</b>: Clear terminal screen</div>`;
-      } else if (cmd === 'scan') {
-        screen.innerHTML += `<div style="color:#ffe259;">[SCANNING]: Host 172.16.2.4 (IonCUDOS VVCE) ...
-PORT 443/TCP OPEN (TLSv1.3)
-PORT 8080/TCP OPEN (Academic REST Proxy)
-SESSION TOKEN DETECTED: [0xVVCE_AIML_PRAJWAL]</div>`;
-      } else if (cmd === 'exploit') {
-        synthSound('turbo');
-        screen.innerHTML += `<div style="color:#ff007f;">[EXPLOITING]: Injecting reverse proxy into IonCUDOS...
-SUCCESS: Attendance scraper online. Automated notifications enabled via DaddyIon Kotlin client!</div>`;
-      } else if (cmd === 'attendance') {
-        screen.innerHTML += `<div style="color:#4ade80;">=== ATTENDANCE LEDGER (PRAJWAL VARMA) ===
-- Machine Learning (21AI61): 88.5% [SAFE]
-- Neural Networks (21AI62): 86.0% [SAFE]
-- Cloud Architecture (21AI63): 89.2% [SAFE]
-- Minimum Required: 75.0%
-STATUS: ELIGIBLE FOR SEMESTER EXAMS!</div>`;
-      } else if (cmd === 'scram') {
-        screen.innerHTML += `<div style="color:#00f2fe;">[VEHICLE TELEMETRY]:
-- Model: Royal Enfield Scram 440
-- Color: Force Grey (Matte Finish)
-- Displacement: 443cc Single-Cylinder SOHC
-- Cooling: Air-Oil Cooled
-- Status: READY TO RUN</div>`;
-      } else if (cmd === 'flute') {
-        synthSound('flute_sa');
-        screen.innerHTML += `<div style="color:#ffe259;">[ACOUSTIC HARMONICS]: Classical Indian Bansuri resonates at 432.0 Hz.</div>`;
-      } else if (cmd === 'clear') {
-        screen.innerHTML = '';
-      } else {
-        screen.innerHTML += `<div style="color:#ff758c;">Command not recognized: '${cmd}'. Type 'help' for available commands.</div>`;
-      }
-      screen.scrollTop = screen.scrollHeight;
-    }
-
-    // ============================================================
-    // GAME 5: BANSURI 432 Hz RHYTHM HERO LOGIC
+    // GAME 2: BANSURI 432 Hz RHYTHM HERO LOGIC
     // ============================================================
     const rhCanvas = document.getElementById('rhythmCanvas');
     const rhCtx = rhCanvas.getContext('2d');
     const noteKeys = BANSURI_SWARAS.map(s => s.name);
-    const noteFreqs = ['flute_sa', 'flute_re', 'flute_ga', 'flute_ma', 'flute_pa', 'flute_dha', 'flute_ni'];
+    const LANE_MARGIN_X = 48; // 5% of 960px — aligns 1:1 with .bansuri-bar (left:5%; right:5%)
+    const LANE_WIDTH = (960 - LANE_MARGIN_X * 2) / 7;
+    const HIT_LINE_Y = 435;
     let rhNotes = [];
     let rhScore = 100;
+    let rhCombo = 0;
     let rhPlaying = false;
+    let lastSpawnMs = 0;
+    const laneFlash = new Array(7).fill(0);
+    let rhFeedback = { text: '', color: '#4ade80', alpha: 0 };
+
+    // Live cropped bamboo flute clips will be mounted here (assets/audio/*.mp3)
+    const RECORDINGS = [];
+
+    function renderRecordingsPanel() {
+      const listEl = document.getElementById('recordings-list');
+      const player = document.getElementById('recording-player');
+      if (!listEl) return;
+
+      if (RECORDINGS.length === 0) {
+        listEl.innerHTML = `
+          <div class="rec-empty">
+            <strong style="color:#ffe259;">Live flute clips pending upload</strong><br>
+            Cropped 432 Hz bamboo flute recordings will appear here once added to <code>assets/audio/</code>.<br><br>
+            Meanwhile, tap <strong>Sa – Ni</strong> on the left or use the buttons below to preview the 432 Hz tuning.
+          </div>
+        `;
+        if (player) player.style.display = 'none';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      RECORDINGS.forEach((rec, i) => {
+        const item = document.createElement('div');
+        item.className = 'rec-item';
+        item.innerHTML = `
+          <div class="rec-meta">
+            <div class="rec-name">${rec.title}</div>
+            <div class="rec-note">${rec.subtitle || '432 Hz · Live Bansuri'}</div>
+          </div>
+          <span style="color:var(--cyan); font-size:13px; font-weight:800;">▶</span>
+        `;
+        item.onclick = () => {
+          document.querySelectorAll('.rec-item').forEach(el => el.classList.remove('active'));
+          item.classList.add('active');
+          if (player) {
+            player.src = rec.src;
+            player.style.display = 'block';
+            player.play().catch(() => {});
+          }
+        };
+        listEl.appendChild(item);
+      });
+    }
 
     function resizeRhythm() {
       rhCanvas.width = 960;
@@ -1385,10 +1184,11 @@ STATUS: ELIGIBLE FOR SEMESTER EXAMS!</div>`;
     }
 
     function flashSwaraBtn(index) {
+      laneFlash[index] = 1.0;
       const btn = document.querySelector(`.swara-btn[data-swara="${index}"]`);
       if (!btn) return;
       btn.classList.add('playing');
-      setTimeout(() => btn.classList.remove('playing'), 260);
+      setTimeout(() => btn.classList.remove('playing'), 240);
     }
 
     function startRhythm() {
@@ -1396,6 +1196,10 @@ STATUS: ELIGIBLE FOR SEMESTER EXAMS!</div>`;
       rhPlaying = true;
       rhNotes = [];
       rhScore = 100;
+      rhCombo = 0;
+      lastSpawnMs = 0;
+      document.getElementById('rhythm-score').innerText = rhScore;
+      document.getElementById('rhythm-combo').innerText = rhCombo;
       document.getElementById('rhythm-start').style.display = 'none';
     }
 
@@ -1404,19 +1208,26 @@ STATUS: ELIGIBLE FOR SEMESTER EXAMS!</div>`;
       playBansuriFreq(BANSURI_SWARAS[index].hz);
       flashSwaraBtn(index);
       if (!rhPlaying) return;
-      // Check hit
+
       let hit = false;
       for (let i = rhNotes.length - 1; i >= 0; i--) {
         const n = rhNotes[i];
-        if (n.lane === index && n.y > 410 && n.y < 510) {
+        if (n.lane === index && Math.abs(n.y - HIT_LINE_Y) <= 44) {
+          const perfect = Math.abs(n.y - HIT_LINE_Y) <= 18;
           rhNotes.splice(i, 1);
           hit = true;
-          rhScore = Math.min(100, rhScore + 2);
+          rhCombo += 1;
+          rhScore = Math.min(100, rhScore + (perfect ? 3 : 2));
+          rhFeedback = { text: perfect ? 'PURE 432 Hz!' : 'RESONANT', color: perfect ? '#ffe259' : '#4ade80', alpha: 1.0 };
           break;
         }
       }
-      if (!hit) rhScore = Math.max(60, rhScore - 1);
+      if (!hit) {
+        rhCombo = 0;
+        rhScore = Math.max(60, rhScore - 1);
+      }
       document.getElementById('rhythm-score').innerText = rhScore;
+      document.getElementById('rhythm-combo').innerText = rhCombo;
     }
 
     function playCadenceSequence(customList) {
@@ -1436,22 +1247,31 @@ STATUS: ELIGIBLE FOR SEMESTER EXAMS!</div>`;
     }
 
     function updateRhythm() {
+      for (let i = 0; i < 7; i++) {
+        if (laneFlash[i] > 0) laneFlash[i] = Math.max(0, laneFlash[i] - 0.08);
+      }
+      if (rhFeedback.alpha > 0) rhFeedback.alpha = Math.max(0, rhFeedback.alpha - 0.03);
       if (!rhPlaying) return;
-      if (Math.random() < 0.04 && rhNotes.length < 8) {
-        rhNotes.push({
-          lane: Math.floor(Math.random() * 7),
-          y: 0,
-          speed: 4.2
-        });
+
+      const now = performance.now();
+      if (now - lastSpawnMs >= 460 && rhNotes.length < 7) {
+        const lane = Math.floor(Math.random() * 7);
+        const crowded = rhNotes.some(n => n.y < 110 || (n.lane === lane && n.y < 180));
+        if (!crowded) {
+          rhNotes.push({ lane, y: -24, speed: 3.8 });
+          lastSpawnMs = now;
+        }
       }
 
       for (let i = rhNotes.length - 1; i >= 0; i--) {
         const n = rhNotes[i];
         n.y += n.speed;
-        if (n.y > 560) {
+        if (n.y > HIT_LINE_Y + 52) {
           rhNotes.splice(i, 1);
+          rhCombo = 0;
           rhScore = Math.max(50, rhScore - 2);
           document.getElementById('rhythm-score').innerText = rhScore;
+          document.getElementById('rhythm-combo').innerText = rhCombo;
         }
       }
     }
@@ -1463,36 +1283,58 @@ STATUS: ELIGIBLE FOR SEMESTER EXAMS!</div>`;
       rhCtx.fillStyle = '#080a14';
       rhCtx.fillRect(0, 0, rhCanvas.width, rhCanvas.height);
 
-      // 7 Note Columns (Sa..Ni)
-      const colWidth = 104;
-      const startX = 116;
+      // 7 Note Columns aligned to .bansuri-bar
       for (let i = 0; i < 7; i++) {
-        const x = startX + i * colWidth;
-        rhCtx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-        rhCtx.strokeRect(x, 0, colWidth, rhCanvas.height);
-        rhCtx.fillStyle = 'rgba(255, 255, 255, 0.03)';
-        rhCtx.fillRect(x, 0, colWidth, rhCanvas.height);
+        const x = LANE_MARGIN_X + i * LANE_WIDTH;
+        rhCtx.fillStyle = laneFlash[i] > 0
+          ? `rgba(255, 226, 89, ${0.18 * laneFlash[i]})`
+          : 'rgba(255, 255, 255, 0.025)';
+        rhCtx.fillRect(x + 2, 54, LANE_WIDTH - 4, HIT_LINE_Y - 34);
+        rhCtx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+        rhCtx.strokeRect(x + 2, 54, LANE_WIDTH - 4, HIT_LINE_Y - 34);
+
+        // Target ring on hit line
+        const cx = x + LANE_WIDTH / 2;
+        rhCtx.strokeStyle = laneFlash[i] > 0 ? '#ffe259' : 'rgba(0, 242, 254, 0.35)';
+        rhCtx.lineWidth = 2;
+        rhCtx.beginPath();
+        rhCtx.arc(cx, HIT_LINE_Y, 21, 0, Math.PI * 2);
+        rhCtx.stroke();
       }
 
-      // Hit Target Line (Resonance Boundary)
+      // Hit Target Line (Resonance Boundary cleanly above the 7-Swara dock)
       rhCtx.strokeStyle = '#00f2fe';
-      rhCtx.lineWidth = 4;
+      rhCtx.lineWidth = 3;
       rhCtx.beginPath();
-      rhCtx.moveTo(startX, 460);
-      rhCtx.lineTo(startX + 7 * colWidth, 460);
+      rhCtx.moveTo(LANE_MARGIN_X, HIT_LINE_Y);
+      rhCtx.lineTo(960 - LANE_MARGIN_X, HIT_LINE_Y);
       rhCtx.stroke();
 
       // Falling notes
       for (const n of rhNotes) {
-        const x = startX + n.lane * colWidth + colWidth / 2;
+        const x = LANE_MARGIN_X + n.lane * LANE_WIDTH + LANE_WIDTH / 2;
         rhCtx.fillStyle = '#ffe259';
         rhCtx.beginPath();
-        rhCtx.arc(x, n.y, 22, 0, Math.PI * 2);
+        rhCtx.arc(x, n.y, 20, 0, Math.PI * 2);
         rhCtx.fill();
-        rhCtx.fillStyle = '#000';
+        rhCtx.strokeStyle = '#fff7cc';
+        rhCtx.lineWidth = 2;
+        rhCtx.stroke();
+        rhCtx.fillStyle = '#0a0e17';
         rhCtx.font = 'bold 12px JetBrains Mono';
         rhCtx.textAlign = 'center';
         rhCtx.fillText(noteKeys[n.lane], x, n.y + 4);
+      }
+
+      // Hit feedback text
+      if (rhFeedback.alpha > 0.02) {
+        rhCtx.save();
+        rhCtx.globalAlpha = rhFeedback.alpha;
+        rhCtx.fillStyle = rhFeedback.color;
+        rhCtx.font = '800 18px Outfit, sans-serif';
+        rhCtx.textAlign = 'center';
+        rhCtx.fillText(rhFeedback.text, 480, 385);
+        rhCtx.restore();
       }
     }
 
@@ -1510,14 +1352,6 @@ STATUS: ELIGIBLE FOR SEMESTER EXAMS!</div>`;
         if ((k === 'w' || k === 'arrowup' || k === ' ') && !sIsJumping) subwayJump();
         if (k === 's' || k === 'arrowdown') subwaySlide();
         if (k === 'shift') subwayActivateHoverboard();
-      }
-
-      // Racer Controls
-      if (currentGame === 'racer') {
-        if (!rPlaying && (k === 'w' || k === 'enter')) startRacer();
-        if (k === 'a' || k === 'arrowleft') racerSteer(-1);
-        if (k === 'd' || k === 'arrowright') racerSteer(1);
-        if (k === ' ' || k === 'w') racerTriggerNitro();
       }
 
       // Rhythm Controls (Sa..Ni via 1-7 or a,s,d,f,g,h,j)
@@ -1553,9 +1387,6 @@ STATUS: ELIGIBLE FOR SEMESTER EXAMS!</div>`;
       if (currentGame === 'subway') {
         updateSubway();
         drawSubway();
-      } else if (currentGame === 'racer') {
-        updateRacer();
-        drawRacer();
       } else if (currentGame === 'rhythm') {
         updateRhythm();
         drawRhythm();
@@ -1563,6 +1394,7 @@ STATUS: ELIGIBLE FOR SEMESTER EXAMS!</div>`;
       requestAnimationFrame(masterLoop);
     }
     masterLoop();
+    renderRecordingsPanel();
 
     // Auto-select tab from ?game=bansuri / ?game=rhythm / #hash, and highlight ?note=
     const urlParams = new URLSearchParams(window.location.search);
@@ -1575,8 +1407,8 @@ STATUS: ELIGIBLE FOR SEMESTER EXAMS!</div>`;
         flashSwaraBtn(noteIdx);
         try { playBansuriFreq(BANSURI_SWARAS[noteIdx].hz); } catch (e) {}
       }
-    } else if (['subway', 'racer', 'boss', 'hack'].includes(reqGame)) {
-      switchGame(reqGame);
+    } else if (reqGame === 'subway') {
+      switchGame('subway');
     }
   </script>
 </body>

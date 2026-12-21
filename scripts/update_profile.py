@@ -694,31 +694,34 @@ def fetch_7day_activity(today: date) -> list[int]:
 
 
 def write_bansuri_svg(day_counts: list[int]) -> tuple[str, list[str]]:
-    xs = (72, 96, 120, 144, 174, 198, 222)
+    xs = (88, 124, 160, 196, 232, 268, 304)
     circles: list[str] = []
     labels: list[str] = []
-    notation: list[str] = []
+    active_swaras: list[str] = []
+    cadence_tokens: list[str] = []
 
     for x, swara, count in zip(xs, SWARAS, day_counts):
         if count >= 3:
-            fill, stroke, text_fill, label = "#ffcf87", "#fff0b8", "#ffcf87", swara
-            notation.append(swara)
+            fill, stroke, text_fill = "#ffcf87", "#fff0b8", "#ffcf87"
+            active_swaras.append(swara)
+            cadence_tokens.append(swara)
         elif count >= 1:
-            fill, stroke, text_fill, label = "#77e2ec", "#beefff", "#77e2ec", swara
-            notation.append(swara)
+            fill, stroke, text_fill = "#77e2ec", "#beefff", "#77e2ec"
+            active_swaras.append(swara)
+            cadence_tokens.append(swara)
         else:
-            fill, stroke, text_fill, label = "#161a24", "#64748b", "#64748b", "—"
-            notation.append("—")
+            fill, stroke, text_fill = "#161c28", "#64748b", "#7386a1"
+            cadence_tokens.append("-")
 
         circles.append(
-            f'  <circle cx="{x}" cy="19.5" r="4.3" fill="{fill}" stroke="{stroke}" stroke-width="1"/>'
+            f'  <circle cx="{x}" cy="22" r="4.6" fill="{fill}" stroke="{stroke}" stroke-width="1.1"/>'
         )
-        labels.append(f'    <text x="{x}" y="43" fill="{text_fill}">{label}</text>')
+        labels.append(f'    <text x="{x}" y="52" fill="{text_fill}">{swara}</text>')
 
-    cadence_text = " · ".join(notation)
+    cadence_summary = " · ".join(active_swaras) if active_swaras else "Quiet week"
     svg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 56" width="320" height="56">\n'
-        f'  <title>7-day GitHub cadence mapped to 432 Hz bansuri notes: {cadence_text}</title>\n'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 68" width="436" height="68">\n'
+        f'  <title>7-day GitHub cadence mapped to 432 Hz bansuri notes ({cadence_summary})</title>\n'
         '  <defs>\n'
         '    <linearGradient id="bamboo" x1="0" y1="0" x2="0" y2="1">\n'
         '      <stop stop-color="#8b6534"/><stop offset=".5" stop-color="#5d4120"/><stop offset="1" stop-color="#3b2812"/>\n'
@@ -727,21 +730,22 @@ def write_bansuri_svg(day_counts: list[int]) -> tuple[str, list[str]]:
         '      <stop stop-color="#172336"/><stop offset="1" stop-color="#0d1523"/>\n'
         '    </linearGradient>\n'
         '  </defs>\n'
-        '  <rect x="1" y="1" width="318" height="54" rx="10" fill="url(#pill)" stroke="#2e4058"/>\n'
-        '  <rect x="14" y="11" width="234" height="17" rx="8.5" fill="url(#bamboo)" stroke="#b88c52" stroke-width="1"/>\n'
-        '  <line x1="50" y1="11" x2="50" y2="28" stroke="#c89d60" stroke-width="1.2"/>\n'
-        '  <line x1="158" y1="11" x2="158" y2="28" stroke="#c89d60" stroke-width="1.2"/>\n'
-        '  <ellipse cx="32" cy="19.5" rx="4.2" ry="3.2" fill="#18120a" stroke="#e4bc84" stroke-width=".9"/>\n'
+        '  <rect x="1" y="1" width="434" height="66" rx="11" fill="url(#pill)" stroke="#2e4058"/>\n'
+        '  <rect x="16" y="12" width="334" height="20" rx="10" fill="url(#bamboo)" stroke="#b88c52" stroke-width="1"/>\n'
+        '  <line x1="66" y1="12" x2="66" y2="32" stroke="#c89d60" stroke-width="1.3"/>\n'
+        '  <line x1="326" y1="12" x2="326" y2="32" stroke="#c89d60" stroke-width="1.3"/>\n'
+        '  <ellipse cx="41" cy="22" rx="4.8" ry="3.4" fill="#18120a" stroke="#e4bc84" stroke-width="1"/>\n'
         + "\n".join(circles)
-        + '\n  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.2" font-weight="700" text-anchor="middle">\n'
+        + '\n  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.6" font-weight="700" text-anchor="middle">\n'
         + "\n".join(labels)
         + '\n  </g>\n'
-        '  <text x="282" y="23" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.5" font-weight="700" fill="#ffcf87">432 Hz</text>\n'
-        '  <text x="282" y="37" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7" fill="#9fb2ca">7-DAY NOTE</text>\n'
+        '  <rect x="362" y="13" width="60" height="42" rx="8" fill="#111a2b" stroke="#314563"/>\n'
+        '  <text x="392" y="30" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="9.5" font-weight="700" fill="#ffcf87">432 Hz</text>\n'
+        '  <text x="392" y="45" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8" font-weight="700" fill="#77e2ec">PLAY ↗</text>\n'
         '</svg>\n'
     )
     (ASSETS / "bansuri.svg").write_text(svg, encoding="utf-8")
-    return cadence_text, notation
+    return cadence_summary, cadence_tokens
 
 
 def main() -> None:
@@ -783,18 +787,14 @@ def main() -> None:
 
         try:
             day_counts = fetch_7day_activity(today)
-            cadence, raw_notes = write_bansuri_svg(day_counts)
-            cadence_q = ",".join("-" if n == "—" else n for n in raw_notes)
+            cadence_summary, cadence_tokens = write_bansuri_svg(day_counts)
+            cadence_q = ",".join(cadence_tokens)
             base_url = f"https://{OWNER}.github.io/{OWNER}/?game=bansuri"
-            swara_links = " · ".join(
-                f'<a href="{base_url}&amp;note={s.lower()}">{s}</a>'
-                for s in SWARAS
-            )
             bansuri_md = (
                 f'<a href="{base_url}&amp;cadence={cadence_q}">'
-                f'<img src="./assets/bansuri.svg" width="320" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>\n'
-                f'<sub>7-day cadence: <code>{html.escape(cadence)}</code> · '
-                f'Play 432 Hz: {swara_links}</sub>'
+                f'<img src="./assets/bansuri.svg" width="380" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>\n'
+                f'<sub>7-day activity cadence: <strong>{html.escape(cadence_summary)}</strong> &nbsp;·&nbsp; '
+                f'<a href="{base_url}&amp;cadence={cadence_q}">Listen &amp; play Sa–Ni ↗</a></sub>'
             )
             updated = replace_section(updated, "bansuri", bansuri_md)
         except (URLError, TimeoutError, ValueError) as exc:
