@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144" width="240" height="144">
+  <title>Trilingual street rescue fallback diagram</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#141e2e"/><stop offset="1" stop-color="#0b111c"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="238" height="142" rx="12" fill="url(#bg)" stroke="#2e4058"/>
+  <text x="14" y="19" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.5" font-weight="700" fill="#77e2ec">CAMERA FALLBACK · MANUAL CASE ENTRY</text>
+  <rect x="14" y="28" width="212" height="28" rx="6" fill="#162234" stroke="#334863"/>
+  <text x="24" y="40" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#9fb2ca">ENGLISH</text>
+  <text x="24" y="51" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.5" fill="#eaf1ff">Can't scan? Enter the case number.</text>
+  <rect x="14" y="61" width="212" height="28" rx="6" fill="#162234" stroke="#334863"/>
+  <text x="24" y="73" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#ffcf87">KANNADA</text>
+  <text x="24" y="84" font-family="DejaVu Sans,Noto Sans Kannada,sans-serif" font-size="8" fill="#eaf1ff">ಸ್ಕ್ಯಾನ್ ಆಗುತ್ತಿಲ್ಲವೇ? ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.</text>
+  <rect x="14" y="94" width="212" height="28" rx="6" fill="#162234" stroke="#334863"/>
+  <text x="24" y="106" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#4dcca0">HINDI</text>
+  <text x="24" y="117" font-family="DejaVu Sans,Noto Sans Devanagari,sans-serif" font-size="8.2" fill="#eaf1ff">स्कैन नहीं हो रहा? केस नंबर दर्ज करें।</text>
+  <text x="120" y="135" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.5" fill="#9fb2ca">HTTPS check → QR photo upload → manual ID</text>
+</svg>

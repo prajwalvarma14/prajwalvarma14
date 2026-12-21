@@ -26,7 +26,13 @@
 
 ---
 
-<img align="right" src="./assets/mysuru.svg" width="20%" alt="Mysuru Palace at dusk" />
+<!-- palace:start -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/mysuru-night.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/mysuru-day.svg" />
+  <img align="right" src="./assets/mysuru.svg" width="21%" alt="Mysuru Palace" />
+</picture>
+<!-- palace:end -->
 
 ### From Mysuru, India
 
@@ -39,15 +45,28 @@ My strongest skill is **cognitive endurance**. I’m happy to spend hours tracki
   <img src="./assets/toolkit-2.svg" width="284" alt="CSS, Unity, IoT and ESP32" />
 </p>
 
+<br clear="right" />
+
+### Engineering story of the week
+
+<!-- story:start -->
+<img align="right" src="./assets/story-collar.svg" width="216" alt="Technical diagram of 14 contiguous QR tiles with protected finder corners and crimson digits" />
+
+<sub>WEEK 01 &nbsp;·&nbsp; PRODUCT THINKING · ROTATING RESCUE COLLAR</sub>
+
+**How do you read a dog tag on a turning collar from a meter away?**
+
+I tiled <strong>14 contiguous 2×2 cm QR codes</strong> across a 28 cm band so every angle stays scannable. Instead of punching out modules for text, Approach 2 protects the 8×8 finder corners and recolors only dark modules inside each digit silhouette crimson (<code>#CC0000</code>)—keeping <strong>0% of modules destroyed</strong>.<br>
+<sub>Source: <a href="https://github.com/prajwalvarma14/pfa-collar-generator">prajwalvarma14/pfa-collar-generator</a> · Rotates every Monday</sub>
+<!-- story:end -->
+
+<br clear="right" />
+
 ### Open source
 
-**AI research** &nbsp; I compared how five AI coding tools catch errors and let developers review changes before accepting them.
-
-**Testing** &nbsp; I proposed unique emails for test accounts to prevent intermittent failures in invitation tests.
-
 <!-- contributions:start -->
-<img src="./assets/pull-request.svg" width="16" alt="PR" />&nbsp;<strong>medic/cht-agent</strong>&nbsp;#177&nbsp;<code>OPEN</code><br>
-<img src="./assets/pull-request.svg" width="16" alt="PR" />&nbsp;<strong>suitenumerique/docs</strong>&nbsp;#3132&nbsp;<code>OPEN</code>
+<img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/medic/cht-agent/pull/177"><strong>medic/cht-agent</strong>&nbsp;#177</a>&nbsp;<code>OPEN</code> — Add AI coding tool validation comparison (#54)<br>
+<img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/suitenumerique/docs/pull/3132"><strong>suitenumerique/docs</strong>&nbsp;#3132</a>&nbsp;<code>OPEN</code> — Use unique sequential email in InvitationFactory
 <!-- contributions:end -->
 
 <img align="right" src="./assets/scram.svg" width="21%" alt="Royal Enfield Scram 440 in Force Grey" />
@@ -58,6 +77,13 @@ At **U&I**, I volunteer as a peer tutor and organize events for **40–50 people
 
 **Languages** &nbsp; English · Kannada&nbsp;(ಕನ್ನಡ) · Hindi&nbsp;(हिन्दी)<br>
 **Off campus** &nbsp; Scram 440 in Force Grey &nbsp;·&nbsp; Classical bansuri at 432&nbsp;Hz &nbsp;·&nbsp; Filmmaking
+
+<!-- bansuri:start -->
+<img src="./assets/bansuri.svg" width="320" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /><br>
+<sub>7-day activity cadence (432 Hz sargam): <code>— · — · — · — · — · — · Ni</code></sub>
+<!-- bansuri:end -->
+
+<br clear="right" />
 
 ### Tech for good
 

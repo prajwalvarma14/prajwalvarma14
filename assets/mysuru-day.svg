@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 158" width="240" height="158">
+  <title>Mysuru Palace by day</title>
+  <defs>
+    <linearGradient id="daySky" x2="0" y2="1">
+      <stop stop-color="#e3f4ff"/><stop offset=".6" stop-color="#bae4fc"/><stop offset="1" stop-color="#fce5c4"/>
+    </linearGradient>
+    <linearGradient id="dayWall" x2="0" y2="1">
+      <stop stop-color="#fbf0dd"/><stop offset="1" stop-color="#d7b287"/>
+    </linearGradient>
+    <linearGradient id="dayRoof" x2="0" y2="1">
+      <stop stop-color="#f28c6a"/><stop offset=".5" stop-color="#c94f56"/><stop offset="1" stop-color="#873348"/>
+    </linearGradient>
+    <linearGradient id="dayArchFill" x2="0" y2="1">
+      <stop stop-color="#7c5646"/><stop offset="1" stop-color="#4e342e"/>
+    </linearGradient>
+    <g id="tower" stroke-linejoin="round">
+      <path d="M0 0v-10" stroke="#c89235" stroke-width="1.3"/><circle cy="-6" r="1.6" fill="#e6aa3e"/>
+      <path d="M-8 14C-12 5-3 5 0-2 3 5 12 5 8 14Z" fill="url(#dayRoof)" stroke="#9f3e46"/>
+      <path d="M0 0Q-6 9-3 14M0 0Q6 9 3 14" stroke="#f7b494" fill="none" stroke-width=".9"/>
+      <path d="M-8 15H8V44H-8Z" fill="url(#dayWall)" stroke="#b88d61"/>
+      <path d="M-10 15H10M-10 28H10M-8 31H8" stroke="#c59457" stroke-width="1.6"/>
+      <path d="M-5 25v-6m5 6v-7m5 7v-6M-4 40v-6m8 6v-6" stroke="#805b45" stroke-width="1.9"/>
+    </g>
+    <g id="arch">
+      <path d="M-10 0v-14Q-11-19-6-20Q-7-24 0-26Q7-24 6-20Q11-19 10-14V0Z" fill="url(#dayArchFill)" stroke="#b98350" stroke-width="1.4"/>
+      <path d="M-6-1v-13q0-4 6-7 6 3 6 7v13" fill="#ffd9a0" opacity=".42"/>
+      <path d="M0-21V0m-7-13H7" stroke="#634033" stroke-width="1.3"/>
+    </g>
+    <g id="wing">
+      <use xlink:href="#tower" x="39" y="61"/><use xlink:href="#tower" transform="translate(65 68) scale(.68)"/>
+      <path d="M22 92H82V132H22Z" fill="url(#dayWall)" stroke="#b88d61"/>
+      <path d="M19 92H81M21 100H81M24 126H80" stroke="#c69156" stroke-width="2"/>
+      <path d="M23 96H80M20 130H80" stroke="#e4bc84" stroke-width="2.2"/>
+      <g transform="translate(31 124) scale(.69 .78)">
+        <use xlink:href="#arch"/><use xlink:href="#arch" x="24"/><use xlink:href="#arch" x="48"/>
+      </g>
+      <path d="M12 132L13 103m-11 9q8-14 12-8-4-9-13-4 8-10 14 1-1-10 9-11-6 5-7 12 8-10 12-2-6-1-12 5 7-4 11 4-8-5-12-1l1 24" fill="#2f7d5b" stroke="#4da37c" stroke-width=".7"/>
+    </g>
+  </defs>
+  <circle cx="120" cy="76" r="61" fill="#89c9f0"/>
+  <circle cx="120" cy="76" r="55" fill="url(#daySky)"/>
+  <circle cx="152" cy="40" r="12" fill="#ffe79e" opacity=".9"/>
+  <path d="M30 53h48M165 59h46M45 69h30" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+  <path d="M11 84l31-7 18 3 26-11 40 5 27-6 22 13 22-9 31 14v29H11Z" fill="#90b8c9" opacity=".65"/>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(240) scale(-1 1)"/>
+  <use xlink:href="#tower" transform="translate(120 14) scale(1.25 1.65)"/>
+  <use xlink:href="#tower" x="87" y="46"/><use xlink:href="#tower" x="153" y="46"/>
+  <path d="M76 83H164V133H76Z" fill="url(#dayWall)" stroke="#b68a5c"/>
+  <path d="M72 85H168M74 93H166M74 126H166" stroke="#c89457" stroke-width="2"/>
+  <path d="M75 89H165M77 130H163" stroke="#e8c38c" stroke-width="2.2"/>
+  <use xlink:href="#arch" x="91" y="124"/><use xlink:href="#arch" x="149" y="124"/>
+  <use xlink:href="#arch" transform="translate(120 124) scale(1.38 1.47)"/>
+  <path d="M102 85Q104 73 120 69Q136 73 138 85Z" fill="url(#dayRoof)" stroke="#9e3d45" stroke-width="1.8"/>
+  <path d="M9 134H231M35 139H205M81 145H159" stroke="#62987d" stroke-width="1.6"/>
+  <path d="M73 135H167M87 140H153M104 145H136M111 149H129" stroke="#cca171" stroke-width="2"/>
+</svg>

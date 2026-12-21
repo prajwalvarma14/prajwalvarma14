@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144" width="240" height="144">
+  <title>AI coding agent approval gates and rollback checkpoints</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#141e2e"/><stop offset="1" stop-color="#0b111c"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="238" height="142" rx="12" fill="url(#bg)" stroke="#2e4058"/>
+  <text x="14" y="19" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.5" font-weight="700" fill="#77e2ec">AGENT PERMISSION BOUNDARY (CHT-AGENT)</text>
+  <rect x="14" y="29" width="212" height="27" rx="6" fill="#132928" stroke="#2d7a64"/>
+  <circle cx="26" cy="42.5" r="4" fill="#4dcca0"/>
+  <text x="36" y="40" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.2" font-weight="700" fill="#4dcca0">AUTO-RUN SAFE CHECKS</text>
+  <text x="36" y="50" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.4" fill="#cbd5e1">Linters, typechecks, targeted unit tests</text>
+  <rect x="14" y="63" width="212" height="29" rx="6" fill="#2b2116" stroke="#c98b32"/>
+  <circle cx="26" cy="77.5" r="4" fill="#ffcf87"/>
+  <text x="36" y="75" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.2" font-weight="700" fill="#ffcf87">STOP &amp; ASK APPROVAL</text>
+  <text x="36" y="85" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.4" fill="#cbd5e1">Shell commands, network calls, destructive ops</text>
+  <rect x="14" y="99" width="212" height="29" rx="6" fill="#182236" stroke="#4c6494"/>
+  <circle cx="26" cy="113.5" r="4" fill="#abaaff"/>
+  <text x="36" y="111" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.2" font-weight="700" fill="#abaaff">REVERSIBLE REVIEW</text>
+  <text x="36" y="121" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.4" fill="#cbd5e1">Hunk-level Keep / Undo + git checkpoints</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144" width="240" height="144">
+  <title>360-degree rotating collar with protected QR finder patterns and crimson digit overlay</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#141e2e"/><stop offset="1" stop-color="#0b111c"/></linearGradient>
+    <g id="qrTile">
+      <rect width="34" height="34" fill="#f8fafc" stroke="#cbd5e1" stroke-width=".6"/>
+      <rect x="2" y="2" width="9" height="9" fill="none" stroke="#0f172a" stroke-width="2.2"/><rect x="5" y="5" width="3" height="3" fill="#0f172a"/>
+      <rect x="23" y="2" width="9" height="9" fill="none" stroke="#0f172a" stroke-width="2.2"/><rect x="26" y="5" width="3" height="3" fill="#0f172a"/>
+      <rect x="2" y="23" width="9" height="9" fill="none" stroke="#0f172a" stroke-width="2.2"/><rect x="5" y="26" width="3" height="3" fill="#0f172a"/>
+      <path d="M14 4h2m4 0h1m-7 5h6m-2 4h3m-9 3h4m6 0h3m-11 4h5m4 0h4m-13 5h3m7 0h4" stroke="#0f172a" stroke-width="2.2"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="238" height="142" rx="12" fill="url(#bg)" stroke="#2e4058"/>
+  <text x="14" y="19" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.5" font-weight="700" fill="#77e2ec">28 CM COLLAR STRIP · 14× CONTIGUOUS QR</text>
+  <rect x="12" y="31" width="216" height="42" rx="4" fill="#0f172a" stroke="#3c4f69"/>
+  <g transform="translate(16 35)">
+    <use href="#qrTile" x="0"/><use href="#qrTile" x="35"/><use href="#qrTile" x="70"/><use href="#qrTile" x="105"/><use href="#qrTile" x="140"/><use href="#qrTile" x="175"/>
+    <g fill="#cc0000" opacity=".92">
+      <rect x="81" y="11" width="12" height="4"/><rect x="89" y="15" width="4" height="5"/><rect x="81" y="19" width="12" height="4"/><rect x="81" y="23" width="4" height="5"/><rect x="81" y="27" width="12" height="3"/>
+      <rect x="116" y="11" width="12" height="4"/><rect x="116" y="15" width="4" height="12"/><rect x="124" y="19" width="4" height="8"/><rect x="116" y="27" width="12" height="3"/>
+    </g>
+  </g>
+  <path d="M52 84q68 18 136 0" fill="none" stroke="#ffcf87" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <path d="M184 82l7 2-5 5" fill="none" stroke="#ffcf87" stroke-width="1.4"/>
+  <text x="120" y="102" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8" fill="#ffcf87">collar turns 360° → next QR tile aligns</text>
+  <rect x="14" y="111" width="102" height="20" rx="5" fill="#182436" stroke="#344863"/>
+  <text x="65" y="124" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.8" fill="#eaf1ff">8×8 finders locked</text>
+  <rect x="124" y="111" width="102" height="20" rx="5" fill="#182436" stroke="#344863"/>
+  <text x="175" y="124" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.8" fill="#4dcca0">0% modules destroyed</text>
+</svg>

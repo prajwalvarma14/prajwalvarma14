@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144" width="240" height="144">
+  <title>Procurement math (300 x 10 / 11 = 272.73) and asymmetric email thread scanning</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#141e2e"/><stop offset="1" stop-color="#0b111c"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="238" height="142" rx="12" fill="url(#bg)" stroke="#2e4058"/>
+  <text x="14" y="19" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.5" font-weight="700" fill="#77e2ec">1 FREE PER 10 PAID · THREAD BOUNDARIES</text>
+  <rect x="14" y="28" width="212" height="36" rx="6" fill="#162234" stroke="#354b66"/>
+  <text x="23" y="42" font-family="monospace" font-size="8.4" fill="#ffcf87">₹300 × 10 ÷ 11 = ₹272.73 / meal</text>
+  <text x="23" y="55" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.4" fill="#cbd5e1">Target ₹270 → COUNTER (not 10% off ₹270!)</text>
+  <rect x="14" y="71" width="102" height="58" rx="6" fill="#2a1721" stroke="#b9485e"/>
+  <text x="22" y="85" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.5" font-weight="700" fill="#ff8fa3">FULL THREAD</text>
+  <text x="22" y="98" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#f8fafc">Prompt injection</text>
+  <text x="22" y="110" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#f8fafc">&amp; HTML comments</text>
+  <text x="22" y="122" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#ff8fa3">→ ESCALATE</text>
+  <rect x="124" y="71" width="102" height="58" rx="6" fill="#122826" stroke="#2f8569"/>
+  <text x="132" y="85" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.5" font-weight="700" fill="#4dcca0">LATEST REPLY</text>
+  <text x="132" y="98" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#f8fafc">Price + legal trap</text>
+  <text x="132" y="110" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#f8fafc">with negation</text>
+  <text x="132" y="122" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#4dcca0">guards ✓</text>
+</svg>

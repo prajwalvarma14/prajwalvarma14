@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144" width="240" height="144">
+  <title>Street-scan privacy redaction on public rescue case viewer</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#141e2e"/><stop offset="1" stop-color="#0b111c"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="238" height="142" rx="12" fill="url(#bg)" stroke="#2e4058"/>
+  <text x="14" y="19" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.5" font-weight="700" fill="#77e2ec">NO-LOGIN QR CASE VIEWER · PRIVACY GATE</text>
+  <rect x="14" y="29" width="212" height="50" rx="6" fill="#162234" stroke="#354b66"/>
+  <text x="23" y="42" font-family="monospace" font-size="7.6" fill="#cbd5e1">Age: Adult · Gender: Male</text>
+  <text x="23" y="55" font-family="monospace" font-size="7.6" fill="#ff8fa3">Reporter Phone: +91 98XXX XXXXX</text>
+  <rect x="21" y="47" width="188" height="10" rx="2" fill="#cc0000" opacity=".32"/>
+  <line x1="22" y1="52" x2="206" y2="52" stroke="#ff8fa3" stroke-width="1.2"/>
+  <text x="23" y="69" font-family="monospace" font-size="7.6" fill="#4dcca0">Notes: Friendly, vaccinated ✓</text>
+  <rect x="14" y="87" width="102" height="42" rx="6" fill="#122826" stroke="#2f8569"/>
+  <text x="65" y="103" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.4" font-weight="700" fill="#4dcca0">PUBLIC VIEW</text>
+  <text x="65" y="117" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.1" fill="#eaf1ff">Age, gender, notes</text>
+  <rect x="124" y="87" width="102" height="42" rx="6" fill="#2a1721" stroke="#b9485e"/>
+  <text x="175" y="103" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.4" font-weight="700" fill="#ff8fa3">STRIPPED</text>
+  <text x="175" y="117" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.1" fill="#eaf1ff">Reporter PII</text>
+</svg>

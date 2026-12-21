@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144" width="240" height="144">
+  <title>Bare-metal 2,712-byte INT8 TinyML gated by live Android sensor sanity checks</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#141e2e"/><stop offset="1" stop-color="#0b111c"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="238" height="142" rx="12" fill="url(#bg)" stroke="#2e4058"/>
+  <text x="14" y="19" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.5" font-weight="700" fill="#77e2ec">2,712 B INT8 + ANDROID BENCH GUARD</text>
+  <rect x="14" y="29" width="100" height="58" rx="6" fill="#182436" stroke="#364a66"/>
+  <text x="64" y="44" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.6" font-weight="700" fill="#abaaff">ESP32 INT8</text>
+  <text x="64" y="57" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#eaf1ff">64 B stack scratch</text>
+  <text x="64" y="69" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#ffad93">12V model →</text>
+  <text x="64" y="80" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#ff8fa3">8.2V CRITICAL ✕</text>
+  <path d="M116 58h14" stroke="#ffcf87" stroke-width="1.6"/>
+  <path d="M126 54l5 4-5 4" fill="none" stroke="#ffcf87" stroke-width="1.6"/>
+  <rect x="132" y="29" width="94" height="58" rx="6" fill="#122826" stroke="#2f8569"/>
+  <text x="179" y="44" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.6" font-weight="700" fill="#4dcca0">TelemetryEval</text>
+  <text x="179" y="57" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#eaf1ff">Checks wired</text>
+  <text x="179" y="69" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#eaf1ff">bench bands →</text>
+  <text x="179" y="80" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#4dcca0">Suppress FP ✓</text>
+  <rect x="14" y="96" width="212" height="34" rx="6" fill="#162234" stroke="#334863"/>
+  <text x="120" y="110" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.5" fill="#ffcf87">Skips 28.6 KB TFLM runtime overhead</text>
+  <text x="120" y="122" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.3" fill="#9fb2ca">Honest synthetic-vs-hardware boundary</text>
+</svg>

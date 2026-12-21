@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144" width="240" height="144">
+  <title>Fixing flaky random Faker email collisions with factory.Sequence</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#141e2e"/><stop offset="1" stop-color="#0b111c"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="238" height="142" rx="12" fill="url(#bg)" stroke="#2e4058"/>
+  <text x="14" y="19" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.5" font-weight="700" fill="#77e2ec">ELIMINATING FLAKY COLLISIONS (DOCS #3132)</text>
+  <rect x="14" y="29" width="212" height="44" rx="7" fill="#2a1721" stroke="#b9485e"/>
+  <text x="23" y="42" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.5" font-weight="700" fill="#ff8fa3">BEFORE · Faker("email")</text>
+  <text x="23" y="55" font-family="monospace" font-size="8.2" fill="#f8fafc">UserFactory   → a.smith@example.com</text>
+  <text x="23" y="66" font-family="monospace" font-size="8.2" fill="#ff8fa3">InviteFactory → a.smith@example.com ✕</text>
+  <rect x="14" y="81" width="212" height="49" rx="7" fill="#122826" stroke="#2f8569"/>
+  <text x="23" y="94" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.5" font-weight="700" fill="#4dcca0">AFTER · factory.Sequence</text>
+  <text x="23" y="107" font-family="monospace" font-size="8" fill="#eaf1ff">invitee0@invitation.example.com</text>
+  <text x="23" y="119" font-family="monospace" font-size="8" fill="#4dcca0">invitee1@invitation.example.com ✓</text>
+</svg>

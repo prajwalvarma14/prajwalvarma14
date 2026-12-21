@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 164" width="240" height="164">
+  <title>Mysuru Palace — Dasara Illumination Edition</title>
+  <defs>
+    <radialGradient id="dasaraGlow" cx="50%" cy="56%" r="55%">
+      <stop stop-color="#fff0a6"/><stop offset=".45" stop-color="#ff9b42"/><stop offset="1" stop-color="#221346"/>
+    </radialGradient>
+    <linearGradient id="dWall" x2="0" y2="1">
+      <stop stop-color="#6b4b75"/><stop offset="1" stop-color="#1e193d"/>
+    </linearGradient>
+    <linearGradient id="dRoof" x2="0" y2="1">
+      <stop stop-color="#ffe88e"/><stop offset=".48" stop-color="#ff8f49"/><stop offset="1" stop-color="#872e62"/>
+    </linearGradient>
+    <pattern id="dBulbs" width="3.5" height="3" patternUnits="userSpaceOnUse">
+      <circle cx="1.75" cy="1.5" r="1.05" fill="#fff09a"/>
+    </pattern>
+    <g id="tower" stroke-linejoin="round">
+      <path d="M0 0v-10" stroke="#fff3a8" stroke-width="1.4"/><circle cy="-6" r="1.9" fill="#ffe66d"/>
+      <path d="M-8 14C-12 5-3 5 0-2 3 5 12 5 8 14Z" fill="url(#dRoof)" stroke="#ffe587"/>
+      <path d="M0 0Q-6 9-3 14M0 0Q6 9 3 14" stroke="#fff0a8" fill="none"/>
+      <path d="M-8 15H8V44H-8Z" fill="url(#dWall)" stroke="#ffd67c"/>
+      <path d="M-10 15H10M-10 28H10M-8 31H8" stroke="#ffe78b" stroke-width="1.9"/>
+      <path d="M-5 25v-6m5 6v-7m5 7v-6M-4 40v-6m8 6v-6" stroke="#fff09a" stroke-width="2.1"/>
+    </g>
+    <g id="arch">
+      <path d="M-10 0v-14Q-11-19-6-20Q-7-24 0-26Q7-24 6-20Q11-19 10-14V0Z" fill="#2a1637" stroke="#ffe07c" stroke-width="1.7"/>
+      <path d="M-6-1v-13q0-4 6-7 6 3 6 7v13" fill="#ffcf6e" opacity=".88"/>
+      <path d="M0-21V0m-7-13H7" stroke="#61284b" stroke-width="1.4"/>
+    </g>
+    <g id="wing">
+      <use xlink:href="#tower" x="39" y="61"/><use xlink:href="#tower" transform="translate(65 68) scale(.68)"/>
+      <path d="M22 92H82V132H22Z" fill="url(#dWall)" stroke="#ffd07b"/>
+      <path d="M19 92H81M21 100H81M24 126H80" stroke="#ffdf82" stroke-width="2.1"/>
+      <path d="M23 96H80M20 130H80" stroke="url(#dBulbs)" stroke-width="3.2"/>
+      <g transform="translate(31 124) scale(.69 .78)">
+        <use xlink:href="#arch"/><use xlink:href="#arch" x="24"/><use xlink:href="#arch" x="48"/>
+      </g>
+      <path d="M12 132L13 103m-11 9q8-14 12-8-4-9-13-4 8-10 14 1-1-10 9-11-6 5-7 12 8-10 12-2-6-1-12 5 7-4 11 4-8-5-12-1l1 24" fill="#235b6e" stroke="#60d5c8" stroke-width=".7"/>
+    </g>
+  </defs>
+  <circle cx="120" cy="76" r="62" fill="#1d113a" stroke="#ffcf70" stroke-width="1.3"/>
+  <circle cx="120" cy="76" r="56" fill="url(#dasaraGlow)"/>
+  <path d="M11 84l31-7 18 3 26-11 40 5 27-6 22 13 22-9 31 14v29H11Z" fill="#351e59"/>
+  <g stroke="#ffe680" stroke-width="1.1" stroke-linecap="round" opacity=".88">
+    <path d="M46 25v-6m0 12v-3m-6-3h3m6 0h-3m-4-4 2 2m4 4-2-2m0-4-2 2m-4 4 2-2"/>
+    <path d="M194 23v-6m0 12v-3m-6-3h3m6 0h-3m-4-4 2 2m4 4-2-2m0-4-2 2m-4 4 2-2"/>
+  </g>
+  <g fill="#fff099">
+    <circle cx="28" cy="48" r="1.4"/><circle cx="72" cy="18" r="1.3"/><circle cx="168" cy="19" r="1.2"/><circle cx="212" cy="45" r="1.5"/>
+  </g>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(240) scale(-1 1)"/>
+  <use xlink:href="#tower" transform="translate(120 14) scale(1.25 1.65)"/>
+  <use xlink:href="#tower" x="87" y="46"/><use xlink:href="#tower" x="153" y="46"/>
+  <path d="M76 83H164V133H76Z" fill="url(#dWall)" stroke="#ffe085"/>
+  <path d="M72 85H168M74 93H166M74 126H166" stroke="#ffe88c" stroke-width="2.2"/>
+  <path d="M75 89H165M77 130H163" stroke="url(#dBulbs)" stroke-width="3.4"/>
+  <path d="M78 93q21 8 42 0q21 8 42 0" fill="none" stroke="#ff6f91" stroke-width="1.3" stroke-dasharray="2 2"/>
+  <use xlink:href="#arch" x="91" y="124"/><use xlink:href="#arch" x="149" y="124"/>
+  <use xlink:href="#arch" transform="translate(120 124) scale(1.38 1.47)"/>
+  <path d="M102 85Q104 73 120 69Q136 73 138 85Z" fill="url(#dRoof)" stroke="#ffe78b" stroke-width="2"/>
+  <path d="M9 134H231M35 139H205M81 145H159" stroke="#ffcf75" stroke-width="1.6"/>
+  <rect x="74" y="147" width="92" height="14" rx="7" fill="#231642" stroke="#ffd273"/>
+  <text x="120" y="157" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.2" font-weight="700" fill="#ffe794" letter-spacing=".8">MYSURU DASARA</text>
+</svg>

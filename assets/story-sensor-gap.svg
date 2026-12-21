@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 144" width="240" height="144">
+  <title>10.992-second thermocouple disconnection quarantined instead of smoothed</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#141e2e"/><stop offset="1" stop-color="#0b111c"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="238" height="142" rx="12" fill="url(#bg)" stroke="#2e4058"/>
+  <text x="14" y="19" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.5" font-weight="700" fill="#77e2ec">MAX6675 THERMOCOUPLE LOG (980 SAMPLES)</text>
+  <rect x="14" y="29" width="212" height="68" rx="6" fill="#0d1522" stroke="#293b52"/>
+  <rect x="108" y="30" width="38" height="66" fill="#ffad93" opacity=".18"/>
+  <line x1="108" y1="30" x2="108" y2="96" stroke="#ffad93" stroke-dasharray="2 2"/>
+  <line x1="146" y1="30" x2="146" y2="96" stroke="#ffad93" stroke-dasharray="2 2"/>
+  <path d="M22 65h38l7 19 7-19h34" fill="none" stroke="#77e2ec" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M146 47q22 15 44 17h30" fill="none" stroke="#4dcca0" stroke-width="1.8"/>
+  <circle cx="67" cy="84" r="3" fill="#ff6b7a"/>
+  <text x="67" y="45" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.2" fill="#ff8fa3">-4.50°C glitch</text>
+  <text x="127" y="64" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.4" font-weight="700" fill="#ffcf87">10.992s</text>
+  <text x="127" y="74" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="6.8" fill="#ffcf87">gap (10 bad)</text>
+  <rect x="14" y="106" width="102" height="23" rx="5" fill="#182436" stroke="#344863"/>
+  <text x="65" y="121" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.5" fill="#ffad93">Quarantined CSV</text>
+  <rect x="124" y="106" width="102" height="23" rx="5" fill="#182436" stroke="#344863"/>
+  <text x="175" y="121" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="7.5" fill="#4dcca0">176 clean baseline</text>
+</svg>
