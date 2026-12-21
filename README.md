@@ -5,11 +5,6 @@
 
 <br/>
 
-<!-- 2. 432 Hz PROFILE TELEMETRY SVG -->
-<img src="https://raw.githubusercontent.com/prajwalvarma14/prajwalvarma14/main/assets/prajwal-s-github-profile-svg.svg" width="100%" alt="Prajwal Varma Telemetry HUD" />
-
-<br/>
-
 <!-- 3. ACTION STRIP: SOCIALS + PLAYABLE ARCADE -->
 <p align="center">
   <a href="https://prajwalvarma14.github.io/prajwalvarma14/"><img src="https://img.shields.io/badge/LAUNCH_ARCADE-00f0ff?style=for-the-badge&logo=gamepad&logoColor=0d1117" alt="Launch Arcade" /></a>
