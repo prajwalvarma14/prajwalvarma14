@@ -2,7 +2,7 @@ name: Refresh profile
 
 on:
   schedule:
-    - cron: "37 3 * * *"
+    - cron: "37 */6 * * *"
   workflow_dispatch:
 
 permissions:

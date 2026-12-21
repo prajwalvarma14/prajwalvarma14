@@ -693,7 +693,7 @@ def fetch_7day_activity(today: date) -> list[int]:
     return [counts[today - timedelta(days=6 - i)] for i in range(7)]
 
 
-def write_bansuri_svg(day_counts: list[int]) -> str:
+def write_bansuri_svg(day_counts: list[int]) -> tuple[str, list[str]]:
     xs = (72, 96, 120, 144, 174, 198, 222)
     circles: list[str] = []
     labels: list[str] = []
@@ -741,7 +741,7 @@ def write_bansuri_svg(day_counts: list[int]) -> str:
         '</svg>\n'
     )
     (ASSETS / "bansuri.svg").write_text(svg, encoding="utf-8")
-    return cadence_text
+    return cadence_text, notation
 
 
 def main() -> None:
@@ -783,10 +783,18 @@ def main() -> None:
 
         try:
             day_counts = fetch_7day_activity(today)
-            cadence = write_bansuri_svg(day_counts)
+            cadence, raw_notes = write_bansuri_svg(day_counts)
+            cadence_q = ",".join("-" if n == "—" else n for n in raw_notes)
+            base_url = f"https://{OWNER}.github.io/{OWNER}/?game=bansuri"
+            swara_links = " · ".join(
+                f'<a href="{base_url}&amp;note={s.lower()}">{s}</a>'
+                for s in SWARAS
+            )
             bansuri_md = (
-                f'<img src="./assets/bansuri.svg" width="320" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /><br>\n'
-                f'<sub>7-day activity cadence (432 Hz sargam): <code>{html.escape(cadence)}</code></sub>'
+                f'<a href="{base_url}&amp;cadence={cadence_q}">'
+                f'<img src="./assets/bansuri.svg" width="320" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>\n'
+                f'<sub>7-day cadence: <code>{html.escape(cadence)}</code> · '
+                f'Play 432 Hz: {swara_links}</sub>'
             )
             updated = replace_section(updated, "bansuri", bansuri_md)
         except (URLError, TimeoutError, ValueError) as exc:
