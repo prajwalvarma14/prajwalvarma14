@@ -43,10 +43,13 @@ def render_contributions(items):
         elif status == "OPEN" and pr.get("draft"):
             status = "DRAFT"
 
-        entries.append(f"<code>{status}</code>&nbsp;{repo}&nbsp;#{int(pr['number'])}")
+        entries.append(
+            f'<img src="./assets/pull-request.svg" width="16" alt="PR" />&nbsp;'
+            f"<strong>{repo}</strong>&nbsp;#{int(pr['number'])}&nbsp;<code>{status}</code>"
+        )
     if not entries:
         return ""
-    return "<sub>RECENT PRs</sub> &nbsp; " + " &nbsp; · &nbsp; ".join(entries)
+    return "<br>\n".join(entries)
 
 
 def main():

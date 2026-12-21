@@ -26,69 +26,45 @@
 
 ---
 
-<h2 align="center">Hackathon winner. &nbsp; Peer tutor. &nbsp; Open&#8209;source contributor.</h2>
+<img align="right" src="./assets/mysuru.svg" width="20%" alt="Mysuru Palace at dusk" />
 
-<p align="center">
-  I study <strong>CSE (AI/ML)</strong> at Vidyavardhaka College of Engineering in Mysuru, Karnataka, India.<br>
-  I contribute to <strong>digital public goods</strong> and want to build <strong>human-centered AI</strong> for public services.
+### From Mysuru, India
+
+I’m a **CSE (AI/ML) undergraduate** at Vidyavardhaka College of Engineering in Karnataka. I’m interested in **human-centered AI** and contribute to open-source digital public goods.
+
+My strongest skill is **cognitive endurance**. I’m happy to spend hours tracking down a bug that only appears when the whole system runs together. I’ve competed in several hackathons and won one.
+
+<p>
+  <img src="./assets/toolkit.svg" width="284" alt="Python, C, JavaScript and HTML" />
+  <img src="./assets/toolkit-2.svg" width="284" alt="CSS, Unity, IoT and ESP32" />
 </p>
 
-<table>
-<tr>
-<td width="50%" valign="top">
+### Open source
 
-<sub>01 &nbsp; / &nbsp; ENGINEERING</sub>
+**AI research** &nbsp; I compared how five AI coding tools catch errors and let developers review changes before accepting them.
 
-### Cognitive endurance
-
-I compete in hackathons. I’m at my best late in a sprint, tracing a stubborn bug through a complex system until I find the cause.
-
-**Code** &nbsp; `Python` `C` `JavaScript`<br>
-**Web** &nbsp; `HTML` `CSS`<br>
-**Interactive systems** &nbsp; `Unity` `IoT` `ESP32`
-
-</td>
-<td width="50%" valign="top">
-
-<sub>02 &nbsp; / &nbsp; COMMUNITY</sub>
-
-### Empathy in practice
-
-I volunteer as a peer tutor at **U&I** and organize events for **40–50 people**. In Mysuru’s government schools, I lead activities for students in **grades 8–10**.
-
-**Languages I speak**<br>
-English &nbsp;·&nbsp; Kannada (ಕನ್ನಡ) &nbsp;·&nbsp; Hindi (हिन्दी)
-
-</td>
-</tr>
-<tr>
-<td colspan="2">
-
-<sub>03 &nbsp; / &nbsp; OPEN SOURCE</sub>
-
-**Research** &nbsp; I compared how **five AI coding tools** flag errors and let developers review changes.
-
-**Testing** &nbsp; I proposed a fix for flaky invitation tests by giving each test account a unique email address.
+**Testing** &nbsp; I proposed unique emails for test accounts to prevent intermittent failures in invitation tests.
 
 <!-- contributions:start -->
-<sub>RECENT PRs</sub> &nbsp; <code>OPEN</code>&nbsp;medic/cht-agent&nbsp;#177 &nbsp; · &nbsp; <code>OPEN</code>&nbsp;suitenumerique/docs&nbsp;#3132
+<img src="./assets/pull-request.svg" width="16" alt="PR" />&nbsp;<strong>medic/cht-agent</strong>&nbsp;#177&nbsp;<code>OPEN</code><br>
+<img src="./assets/pull-request.svg" width="16" alt="PR" />&nbsp;<strong>suitenumerique/docs</strong>&nbsp;#3132&nbsp;<code>OPEN</code>
 <!-- contributions:end -->
 
-</td>
-</tr>
-</table>
+<img align="right" src="./assets/scram.svg" width="21%" alt="Royal Enfield Scram 440 in Force Grey" />
+
+### Away from the keyboard
+
+At **U&I**, I volunteer as a peer tutor and organize events for **40–50 people**. I also lead activities for **grades 8–10** at government schools in Mysuru. Tutoring has taught me to listen first and bring that empathy to what I build.
+
+**Languages** &nbsp; English · Kannada&nbsp;(ಕನ್ನಡ) · Hindi&nbsp;(हिन्दी)<br>
+**Off campus** &nbsp; Scram 440 in Force Grey &nbsp;·&nbsp; Classical bansuri at 432&nbsp;Hz &nbsp;·&nbsp; Filmmaking
 
 ### Tech for good
 
-**Fieldwork** &nbsp; I explore civic tech through NSS. At WeMate Solutions, I saw industrial IoT in practice.
+Through **NSS**, I explore civic technology. On a visit to **WeMate Solutions**, I saw industrial IoT in practice.
 
-**Product** &nbsp; I’m working toward an **Associate Product Manager (APM)** role. I’m drawn to the work of C4GT, Wadhwani AI, EkStep and Noora Health.
-
-**Design** &nbsp; I’m exploring funded European master’s programs in **interaction design**.
+I’m working toward an **Associate Product Manager (APM)** role and exploring funded master’s programs in **interaction design** in Europe. I’m drawn to the work of C4GT, Wadhwani AI, EkStep and Noora Health.
 
 ---
 
-<p align="center">
-  <em>“Jack of all trades, master of none — still better than a master of one.”</em><br>
-  <sub>Scram 440 &nbsp; / &nbsp; 432 Hz bansuri &nbsp; / &nbsp; Filmmaking</sub>
-</p>
+<p align="center"><em>“Jack of all trades, master of none — still better than a master of one.”</em></p>

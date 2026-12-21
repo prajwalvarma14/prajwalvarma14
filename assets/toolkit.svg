@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="284" height="68" viewBox="0 0 284 68">
+  <title>Python, C, JavaScript, HTML</title>
+  <defs>
+    <linearGradient id="cap" x2="0" y2="1"><stop stop-color="#21334a"/><stop offset="1" stop-color="#121b2a"/></linearGradient>
+    <g id="key">
+      <rect x="1" y="4" width="63" height="61" rx="10" fill="#080d16" stroke="#344358"/>
+      <rect x="1" y="1" width="63" height="59" rx="10" fill="url(#cap)" stroke="#42536a"/>
+      <path d="M11 1h43" stroke="currentColor" stroke-width="1.4" opacity=".7"/>
+    </g>
+  </defs>
+  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="10.2" font-weight="600" text-anchor="middle" fill="#eaf1ff">
+    <g transform="translate(3)" color="#77e2ec">
+      <use xlink:href="#key"/>
+      <g transform="translate(20 10)" fill="currentColor">
+        <path id="py" d="M6.6 5.8V3.5C6.6-.5 17.4-.5 17.4 3.5V8Q17.4 11.4 14 11.4H9Q5.4 11.4 5.4 15.8V17H4C-.8 17-.8 7 4 7H12V5.8ZM9.1 2.3a1.15 1.15 0 1 0 .01 2.3A1.15 1.15 0 0 0 9.1 2.3" fill-rule="evenodd"/>
+        <use xlink:href="#py" transform="rotate(180 12 12)" fill="#beefff"/>
+      </g>
+      <text x="32" y="50">Python</text>
+    </g>
+    <g transform="translate(74)" color="#77e2ec">
+      <use xlink:href="#key"/>
+      <g transform="translate(20 10)" fill="currentColor"><path d="M1 6 12 0 23 6V18L12 24 1 18Z" opacity=".2"/><path d="M18 8A7 7 0 1 0 18 16" fill="none" stroke="currentColor" stroke-width="4.3"/></g>
+      <text x="32" y="50">C</text>
+    </g>
+    <g transform="translate(145)" color="#77e2ec">
+      <use xlink:href="#key"/>
+      <g transform="translate(20 10)" fill="currentColor"><rect x="1" y="1" width="22" height="22" rx="2"/><path d="M11 10v7q0 6-5 2m14-7q-3-4-5 0t3 4q5 5-4 4" stroke="#112039" stroke-width="2" fill="none"/></g>
+      <text x="32" y="50" font-size="9.2">JavaScript</text>
+    </g>
+    <g transform="translate(216)" color="#abaaff">
+      <use xlink:href="#key"/>
+      <g transform="translate(20 10)" fill="currentColor"><path d="M2 1h20l-2 20-8 2-8-2Z"/><path d="M18 6H7l.5 5h9l-.5 5-4 1-4-1-.2-2" fill="none" stroke="#112039" stroke-width="2.5"/></g>
+      <text x="32" y="50">HTML</text>
+    </g>
+  </g>
+</svg>
