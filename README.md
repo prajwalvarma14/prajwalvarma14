@@ -78,12 +78,12 @@ At **U&I**, I volunteer as a peer tutor and organize events for **40–50 people
 **Languages** &nbsp; English · Kannada&nbsp;(ಕನ್ನಡ) · Hindi&nbsp;(हिन्दी)<br>
 **Off campus** &nbsp; Scram 440 in Force Grey &nbsp;·&nbsp; Classical bansuri at 432&nbsp;Hz &nbsp;·&nbsp; Filmmaking
 
-<!-- bansuri:start -->
-<a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,-,Ni"><img src="./assets/bansuri.svg" width="380" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>
-<sub>7-day activity cadence: <strong>Ni</strong> &nbsp;·&nbsp; <a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,-,Ni">Listen &amp; play Sa–Ni ↗</a></sub>
-<!-- bansuri:end -->
-
 <br clear="right" />
+
+<!-- bansuri:start -->
+<a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,-,Ni"><img src="./assets/bansuri.svg" width="460" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>
+<sub>7-day cadence: <strong>Ni</strong> &nbsp;·&nbsp; <a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,-,Ni">Play 432 Hz bansuri &amp; listen to recordings ↗</a></sub>
+<!-- bansuri:end -->
 
 ### Tech for good
 

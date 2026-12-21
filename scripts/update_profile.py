@@ -694,54 +694,74 @@ def fetch_7day_activity(today: date) -> list[int]:
 
 
 def write_bansuri_svg(day_counts: list[int]) -> tuple[str, list[str]]:
-    xs = (88, 124, 160, 196, 232, 268, 304)
-    circles: list[str] = []
+    # Authentic Bansuri 3 + 3 + 1 hole spacing matching golden bamboo & maroon/black bindings
+    xs = (206, 236, 266, 306, 336, 366, 412)
+    holes: list[str] = []
     labels: list[str] = []
     active_swaras: list[str] = []
     cadence_tokens: list[str] = []
 
     for x, swara, count in zip(xs, SWARAS, day_counts):
         if count >= 3:
-            fill, stroke, text_fill = "#ffcf87", "#fff0b8", "#ffcf87"
+            hole_fill, ring_stroke, ring_w, text_fill = "#ffcf87", "#fff2ba", "1.8", "#ffcf87"
             active_swaras.append(swara)
             cadence_tokens.append(swara)
         elif count >= 1:
-            fill, stroke, text_fill = "#77e2ec", "#beefff", "#77e2ec"
+            hole_fill, ring_stroke, ring_w, text_fill = "#5eead4", "#bdf7ee", "1.6", "#5eead4"
             active_swaras.append(swara)
             cadence_tokens.append(swara)
         else:
-            fill, stroke, text_fill = "#161c28", "#64748b", "#7386a1"
+            hole_fill, ring_stroke, ring_w, text_fill = "#12100d", "#7a5b32", "0.9", "#8b9ab0"
             cadence_tokens.append("-")
 
-        circles.append(
-            f'  <circle cx="{x}" cy="22" r="4.6" fill="{fill}" stroke="{stroke}" stroke-width="1.1"/>'
+        holes.append(
+            f'  <circle cx="{x}" cy="24" r="4.8" fill="{hole_fill}" stroke="{ring_stroke}" stroke-width="{ring_w}"/>'
         )
-        labels.append(f'    <text x="{x}" y="52" fill="{text_fill}">{swara}</text>')
+        labels.append(f'    <text x="{x}" y="53" fill="{text_fill}">{swara}</text>')
 
     cadence_summary = " · ".join(active_swaras) if active_swaras else "Quiet week"
     svg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 436 68" width="436" height="68">\n'
-        f'  <title>7-day GitHub cadence mapped to 432 Hz bansuri notes ({cadence_summary})</title>\n'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 472 62" width="472" height="62">\n'
+        f'  <title>7-day GitHub cadence mapped to 432 Hz Bansuri ({cadence_summary})</title>\n'
         '  <defs>\n'
         '    <linearGradient id="bamboo" x1="0" y1="0" x2="0" y2="1">\n'
-        '      <stop stop-color="#8b6534"/><stop offset=".5" stop-color="#5d4120"/><stop offset="1" stop-color="#3b2812"/>\n'
+        '      <stop stop-color="#f2dfa6"/><stop offset=".45" stop-color="#d8b972"/><stop offset="1" stop-color="#9e7b3d"/>\n'
         '    </linearGradient>\n'
-        '    <linearGradient id="pill" x2="0" y2="1">\n'
-        '      <stop stop-color="#172336"/><stop offset="1" stop-color="#0d1523"/>\n'
+        '    <linearGradient id="maroon" x1="0" y1="0" x2="0" y2="1">\n'
+        '      <stop stop-color="#8b1b3e"/><stop offset=".5" stop-color="#600d27"/><stop offset="1" stop-color="#3a0616"/>\n'
+        '    </linearGradient>\n'
+        '    <linearGradient id="silkBlack" x1="0" y1="0" x2="0" y2="1">\n'
+        '      <stop stop-color="#262c3a"/><stop offset=".5" stop-color="#12161f"/><stop offset="1" stop-color="#080a0f"/>\n'
         '    </linearGradient>\n'
         '  </defs>\n'
-        '  <rect x="1" y="1" width="434" height="66" rx="11" fill="url(#pill)" stroke="#2e4058"/>\n'
-        '  <rect x="16" y="12" width="334" height="20" rx="10" fill="url(#bamboo)" stroke="#b88c52" stroke-width="1"/>\n'
-        '  <line x1="66" y1="12" x2="66" y2="32" stroke="#c89d60" stroke-width="1.3"/>\n'
-        '  <line x1="326" y1="12" x2="326" y2="32" stroke="#c89d60" stroke-width="1.3"/>\n'
-        '  <ellipse cx="41" cy="22" rx="4.8" ry="3.4" fill="#18120a" stroke="#e4bc84" stroke-width="1"/>\n'
-        + "\n".join(circles)
-        + '\n  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.6" font-weight="700" text-anchor="middle">\n'
+        '  <!-- Flute shadow -->\n'
+        '  <rect x="14" y="34" width="444" height="5" rx="2.5" fill="#000000" opacity=".22"/>\n'
+        '  <!-- Golden bamboo shaft -->\n'
+        '  <rect x="10" y="13" width="452" height="22" rx="6" fill="url(#bamboo)" stroke="#8c6c32" stroke-width=".9"/>\n'
+        '  <!-- Left tail maroon & black bindings -->\n'
+        '  <rect x="12" y="13" width="12" height="22" rx="2" fill="url(#silkBlack)"/>\n'
+        '  <rect x="26" y="13" width="15" height="22" fill="url(#maroon)"/>\n'
+        '  <rect x="43" y="13" width="6" height="22" fill="url(#silkBlack)"/>\n'
+        '  <!-- Ivory embouchure lip plate & blow hole -->\n'
+        '  <rect x="55" y="14.5" width="28" height="19" rx="9" fill="#f5efe2" stroke="#d5c7ad" stroke-width=".8"/>\n'
+        '  <ellipse cx="69" cy="24" rx="5.6" ry="4.1" fill="#12100d"/>\n'
+        '  <!-- 432 Hz maker seal -->\n'
+        '  <circle cx="101" cy="24" r="6.8" fill="none" stroke="#855c27" stroke-width=".8" opacity=".8"/>\n'
+        '  <text x="101" y="26.2" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="5.6" font-weight="700" fill="#6f4a1c">432</text>\n'
+        '  <!-- Mid-shaft black & maroon bindings -->\n'
+        '  <rect x="116" y="13" width="6" height="22" fill="url(#silkBlack)"/>\n'
+        '  <rect x="124" y="13" width="6" height="22" fill="url(#silkBlack)"/>\n'
+        '  <rect x="132" y="13" width="32" height="22" fill="url(#maroon)"/>\n'
+        '  <rect x="166" y="13" width="6" height="22" fill="url(#silkBlack)"/>\n'
+        '  <rect x="174" y="13" width="6" height="22" fill="url(#silkBlack)"/>\n'
+        '  <!-- Right tail bindings around Ni tuning hole -->\n'
+        '  <rect x="387" y="13" width="11" height="22" fill="url(#silkBlack)"/>\n'
+        '  <rect x="427" y="13" width="15" height="22" fill="url(#maroon)"/>\n'
+        '  <rect x="444" y="13" width="14" height="22" rx="2" fill="url(#silkBlack)"/>\n'
+        + "\n".join(holes)
+        + '\n  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.4" font-weight="700" text-anchor="middle">\n'
         + "\n".join(labels)
         + '\n  </g>\n'
-        '  <rect x="362" y="13" width="60" height="42" rx="8" fill="#111a2b" stroke="#314563"/>\n'
-        '  <text x="392" y="30" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="9.5" font-weight="700" fill="#ffcf87">432 Hz</text>\n'
-        '  <text x="392" y="45" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="8" font-weight="700" fill="#77e2ec">PLAY ↗</text>\n'
         '</svg>\n'
     )
     (ASSETS / "bansuri.svg").write_text(svg, encoding="utf-8")
@@ -792,9 +812,9 @@ def main() -> None:
             base_url = f"https://{OWNER}.github.io/{OWNER}/?game=bansuri"
             bansuri_md = (
                 f'<a href="{base_url}&amp;cadence={cadence_q}">'
-                f'<img src="./assets/bansuri.svg" width="380" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>\n'
-                f'<sub>7-day activity cadence: <strong>{html.escape(cadence_summary)}</strong> &nbsp;·&nbsp; '
-                f'<a href="{base_url}&amp;cadence={cadence_q}">Listen &amp; play Sa–Ni ↗</a></sub>'
+                f'<img src="./assets/bansuri.svg" width="460" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>\n'
+                f'<sub>7-day cadence: <strong>{html.escape(cadence_summary)}</strong> &nbsp;·&nbsp; '
+                f'<a href="{base_url}&amp;cadence={cadence_q}">Play 432 Hz bansuri &amp; listen to recordings ↗</a></sub>'
             )
             updated = replace_section(updated, "bansuri", bansuri_md)
         except (URLError, TimeoutError, ValueError) as exc:
