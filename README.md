@@ -26,64 +26,69 @@
 
 ---
 
-> *“Jack of all trades, master of none — still better than a master of one.”*
+<h2 align="center">Hackathon winner. &nbsp; Peer tutor. &nbsp; Open&#8209;source contributor.</h2>
 
-I’m a **CSE (AI/ML)** undergraduate at Vidyavardhaka College of Engineering in Mysuru, Karnataka, India. I contribute to open-source **digital public goods** and want to build human-centered AI for public services.
+<p align="center">
+  I study <strong>CSE (AI/ML)</strong> at Vidyavardhaka College of Engineering in Mysuru, Karnataka, India.<br>
+  I contribute to <strong>digital public goods</strong> and want to build <strong>human-centered AI</strong> for public services.
+</p>
 
-**Cognitive endurance** is my strongest skill. I can spend a long sprint tracing a stubborn bug across a complex system. **Empathy** helps me decide which bug deserves that time. Who’s stuck, and what’s their workaround?
+<table>
+<tr>
+<td width="50%" valign="top">
 
-`Python` `C` `JavaScript` `HTML` `CSS` `Unity` `IoT`&nbsp;`ESP32`
+<sub>01 &nbsp; / &nbsp; ENGINEERING</sub>
 
-## One phone, three students
+### Cognitive endurance
 
-I lead activities for grades 8–10 at government schools in Mysuru. Those classrooms inspired this design exercise.
+I compete in hackathons. I’m at my best late in a sprint, tracing a stubborn bug through a complex system until I find the cause.
 
-Imagine three students sharing a phone for a quiz. The signal drops. One student is translating the question. Another hasn’t had a turn. **You can ship one change. Which goes first?**
+**Code** &nbsp; `Python` `C` `JavaScript`<br>
+**Web** &nbsp; `HTML` `CSS`<br>
+**Interactive systems** &nbsp; `Unity` `IoT` `ESP32`
 
-<!-- classroom:start -->
-[Save offline](https://github.com/prajwalvarma14/prajwalvarma14/issues/new?title=Classroom+vote%3A+Save+offline&body=Count+my+vote+and+close+this+issue+automatically.)&nbsp;`0` · [Translate](https://github.com/prajwalvarma14/prajwalvarma14/issues/new?title=Classroom+vote%3A+Translate&body=Count+my+vote+and+close+this+issue+automatically.)&nbsp;`0` · [Take turns](https://github.com/prajwalvarma14/prajwalvarma14/issues/new?title=Classroom+vote%3A+Take+turns&body=Count+my+vote+and+close+this+issue+automatically.)&nbsp;`0`
+</td>
+<td width="50%" valign="top">
 
-<sub>Submit a prefilled public issue. It closes automatically. Your latest vote counts. The top choice sets the test below.</sub>
+<sub>02 &nbsp; / &nbsp; COMMUNITY</sub>
 
-<details>
-<summary><strong>All three tests</strong> · How to try this in class</summary>
+### Empathy in practice
 
-**Save offline** · Cut the connection after question two. Can the group finish and submit exactly once when the signal returns?
+I volunteer as a peer tutor at **U&I** and organize events for **40–50 people**. In Mysuru’s government schools, I lead activities for students in **grades 8–10**.
 
-**Translate** · Switch from English to Kannada or Hindi mid-question. Can the next student explain the task without losing the group’s answer?
+**Languages I speak**<br>
+English &nbsp;·&nbsp; Kannada (ಕನ್ನಡ) &nbsp;·&nbsp; Hindi (हिन्दी)
 
-**Take turns** · Pass the phone after each answer. After three questions, ask each student which choice they made and why.
+</td>
+</tr>
+<tr>
+<td colspan="2">
 
-</details>
-<!-- classroom:end -->
+<sub>03 &nbsp; / &nbsp; OPEN SOURCE</sub>
 
-## From issue to patch
+**Research** &nbsp; I compared how **five AI coding tools** flag errors and let developers review changes.
+
+**Testing** &nbsp; I proposed a fix for flaky invitation tests by giving each test account a unique email address.
 
 <!-- contributions:start -->
-| Status | Recent external contributions |
-| :--- | :--- |
-| `OPEN`<br><sub>21 Dec 2026</sub> | [Add AI coding tool validation comparison](https://github.com/medic/cht-agent/pull/177)<br>medic/cht-agent · PR 177 · [Issue 54](https://github.com/medic/cht-agent/issues/54) → [Diff](https://github.com/medic/cht-agent/pull/177/files) |
-| `OPEN`<br><sub>21 Dec 2026</sub> | [Use unique sequential email in InvitationFactory](https://github.com/suitenumerique/docs/pull/3132)<br>suitenumerique/docs · PR 3132 · [Issue 3119](https://github.com/suitenumerique/docs/issues/3119) → [Diff](https://github.com/suitenumerique/docs/pull/3132/files) |
+<sub>RECENT PRs</sub> &nbsp; <code>OPEN</code>&nbsp;medic/cht-agent&nbsp;#177 &nbsp; · &nbsp; <code>OPEN</code>&nbsp;suitenumerique/docs&nbsp;#3132
 <!-- contributions:end -->
 
-<sub><a href="https://github.com/search?q=is%3Apr+is%3Apublic+author%3Aprajwalvarma14+-user%3Aprajwalvarma14&amp;type=pullrequests&amp;s=updated&amp;o=desc">All external pull requests</a> &nbsp;·&nbsp; Updated daily via <a href="https://github.com/prajwalvarma14/prajwalvarma14/blob/main/.github/workflows/update-profile.yml">GitHub Actions</a></sub>
+</td>
+</tr>
+</table>
 
-## Beyond the code
+### Tech for good
 
-**Teaching** · I volunteer as a peer tutor at U&I and organize events for 40–50 people. I speak English, Kannada and Hindi.
+**Fieldwork** &nbsp; I explore civic tech through NSS. At WeMate Solutions, I saw industrial IoT in practice.
 
-**Fieldwork** · Through NSS, I explore how technology can support civic services. I also visited WeMate Solutions to see industrial IoT in practice.
+**Product** &nbsp; I’m working toward an **Associate Product Manager (APM)** role. I’m drawn to the work of C4GT, Wadhwani AI, EkStep and Noora Health.
 
-**Competition** · I’ve won a hackathon and still compete.
-
-<details>
-<summary><strong>Where I’m headed</strong> · Product management and interaction design</summary>
-
-I’m interested in Associate Product Manager (APM) roles in tech for good and in the work of C4GT, Wadhwani AI, EkStep and Noora Health. I’m also exploring funded master’s programs in interaction design in Europe.
-
-</details>
+**Design** &nbsp; I’m exploring funded European master’s programs in **interaction design**.
 
 ---
 
-<sub>Off the clock &nbsp; / &nbsp; Scram 440 &nbsp;·&nbsp; 432 Hz bansuri &nbsp;·&nbsp; Filmmaking</sub><br>
-<sub><a href="https://prajwalvarma14.github.io/prajwalvarma14/">5-Game Browser Arcade Station</a></sub>
+<p align="center">
+  <em>“Jack of all trades, master of none — still better than a master of one.”</em><br>
+  <sub>Scram 440 &nbsp; / &nbsp; 432 Hz bansuri &nbsp; / &nbsp; Filmmaking</sub>
+</p>

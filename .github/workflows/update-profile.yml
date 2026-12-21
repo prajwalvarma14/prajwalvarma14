@@ -4,19 +4,13 @@ on:
   schedule:
     - cron: "37 3 * * *"
   workflow_dispatch:
-  issues:
-    types: [opened]
 
 permissions:
   contents: write
-  issues: write
 
 jobs:
   refresh:
-    if: >-
-      github.repository == 'prajwalvarma14/prajwalvarma14' &&
-      github.ref == 'refs/heads/main' &&
-      (github.event_name != 'issues' || startsWith(github.event.issue.title, 'Classroom vote: '))
+    if: github.repository == 'prajwalvarma14/prajwalvarma14' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency: profile-readme
@@ -27,11 +21,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Refresh Markdown and close submitted ballots
+      - name: Refresh external pull requests
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/update_profile.py --close-votes
-      - name: Commit only changed sections
+        run: python scripts/update_profile.py
+      - name: Commit only README changes
         run: |
           git diff --quiet -- README.md && exit 0
           git config user.name "github-actions[bot]"
