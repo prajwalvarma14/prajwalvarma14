@@ -1,28 +1,41 @@
-name: Update Profile HUD SVGs
+name: Refresh profile
 
 on:
   schedule:
     - cron: "37 3 * * *"
   workflow_dispatch:
+  issues:
+    types: [opened]
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
-  update-svgs:
+  refresh:
+    if: >-
+      github.repository == 'prajwalvarma14/prajwalvarma14' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'issues' || startsWith(github.event.issue.title, 'Classroom vote: '))
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: profile-readme
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Generate Live PR Radar & AI News Ticker SVGs
+      - name: Refresh Markdown and close submitted ballots
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/update_profile_svgs.py
-      - name: Commit updated SVGs
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/update_profile.py --close-votes
+      - name: Commit only changed sections
         run: |
-          git config user.name "Prajwal Varma"
-          git config user.email "prajwalvarma14@gmail.com"
-          git add assets/pr-radar.svg assets/news-ticker.svg
-          git diff --cached --quiet || (git commit -m "chore(profile): refresh live HUD SVGs" && git push)
+          git diff --quiet -- README.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- README.md
+          git commit -m "docs: refresh profile activity"
+          git push origin HEAD:main
