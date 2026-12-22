@@ -607,126 +607,183 @@
       min-height: 0;
       display: none;
       flex-direction: column;
-      background: var(--bg);
+      background: #212121;
       overflow: hidden;
     }
     .nb-toolbar {
-      height: 38px;
+      height: 36px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 0 16px;
-      background: var(--bg-deep);
-      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      padding: 0 14px;
+      background: #1a1a1a;
+      border-bottom: 1px solid #303030;
       overflow-x: auto;
+      user-select: none;
     }
-    .nb-bar-group { display: flex; align-items: center; gap: 6px; }
+    .nb-bar-group { display: flex; align-items: center; gap: 4px; }
+    .nb-tbtn {
+      height: 26px;
+      min-width: 28px;
+      padding: 0 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+      color: #c9d1d9;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .nb-tbtn:hover { background: #2d2d2d; color: #fff; }
+    .nb-select {
+      height: 25px;
+      background: #262626;
+      color: #e6edf3;
+      border: 1px solid #3c3c3c;
+      border-radius: 4px;
+      font-family: var(--sans);
+      font-size: 12px;
+      padding: 0 8px;
+      outline: none;
+    }
+    .nb-kernel {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #c9d1d9;
+      white-space: nowrap;
+    }
+    .nb-kdot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #c9d1d9;
+      display: inline-block;
+    }
+    .nb-kdot.busy { background: #c9d1d9; }
+
     .nb-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 20px 16px 64px;
+      padding: 0 0 80px;
+      background: #212121;
     }
-    .nb-list {
-      max-width: 920px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    .nb-sheet {
+      background: #111111;
+      padding: 14px 18px 22px;
+      border-bottom: 1px solid #2b2b2b;
+      min-height: 260px;
     }
     .nb-cell {
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--bg-deep);
-      overflow: hidden;
-    }
-    .nb-cell:focus-within { border-color: var(--accent); }
-    .nb-cell-head {
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 10px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-    .nb-cell-left, .nb-cell-right { display: flex; align-items: center; gap: 6px; }
-    .nb-in { color: var(--accent); min-width: 48px; }
-    .nb-lang {
-      background: var(--bg-deep);
-      color: var(--text-soft);
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 2px 6px;
-      outline: none;
-    }
-    .nb-mini {
-      background: none;
+      position: relative;
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      padding: 6px 10px 6px 6px;
+      margin: 4px 0;
       border: 1px solid transparent;
-      border-radius: 4px;
-      color: var(--muted);
-      font-family: var(--sans);
-      font-size: 11.5px;
-      padding: 2px 7px;
+      border-radius: 2px;
+    }
+    .nb-cell.active {
+      border-color: #2196f3;
+      background: rgba(33, 150, 243, 0.03);
+    }
+    .nb-cell.active::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 5px;
+      bottom: 5px;
+      width: 4px;
+      border-radius: 2px;
+      background: #2196f3;
+    }
+    .nb-gutter {
+      padding: 7px 10px 0 8px;
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #7d8590;
+      user-select: none;
       cursor: pointer;
     }
-    .nb-mini:hover { background: var(--surface-hover); color: var(--text); }
-    .nb-mini.run { color: var(--ok); border-color: rgba(63, 185, 80, 0.35); }
-    .nb-mini.run:hover { background: rgba(63, 185, 80, 0.14); }
-    .nb-mini.del:hover { color: var(--err); }
-    .nb-textarea {
-      width: 100%;
-      min-height: 76px;
-      border: 0;
-      outline: none;
-      resize: none;
-      background: var(--bg-deep);
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 13px;
-      line-height: 1.6;
-      padding: 12px 14px;
-      tab-size: 2;
-      display: block;
+    .nb-cell.active .nb-gutter { color: #58a6ff; }
+    .nb-body { min-width: 0; position: relative; }
+    .nb-input-box {
+      position: relative;
+      background: #1b1b1b;
+      border: 1px solid #3a3a3a;
+      border-radius: 2px;
+      min-height: 34px;
     }
+    .nb-cell.active .nb-input-box { border-color: #4f4f4f; }
+    .nb-monaco-host { width: 100%; min-height: 34px; }
+    .nb-float-bar {
+      position: absolute;
+      right: 6px;
+      top: 4px;
+      display: none;
+      align-items: center;
+      gap: 2px;
+      background: #1b1b1b;
+      padding: 1px 3px;
+      border-radius: 3px;
+      z-index: 4;
+    }
+    .nb-cell.active .nb-float-bar,
+    .nb-cell:hover .nb-float-bar { display: inline-flex; }
+    .nb-fbtn {
+      width: 24px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 0;
+      border-radius: 3px;
+      color: #9e9e9e;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .nb-fbtn:hover { background: #2e2e2e; color: #ffffff; }
+    .nb-fbtn.del:hover { color: #f85149; }
+
     .nb-out {
-      border-top: 1px solid var(--border);
-      background: #0b0f14;
-      padding: 10px 14px;
+      padding: 7px 4px 2px 6px;
       font-family: var(--mono);
       font-size: 12.5px;
       line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-word;
-      color: var(--text-soft);
+      color: #e6edf3;
     }
-    .nb-out.err { color: var(--err); }
-    .nb-out-meta {
-      font-size: 10.5px;
-      color: var(--muted);
-      margin-bottom: 4px;
+    .nb-out.err {
+      color: #ff7b72;
+      background: rgba(248, 81, 73, 0.08);
+      border-radius: 3px;
+      padding: 6px 8px;
+      margin-top: 4px;
     }
     .nb-md-view {
-      padding: 12px 16px;
+      padding: 6px 8px;
       font-size: 14px;
       line-height: 1.6;
-      color: var(--text-soft);
+      color: #e6edf3;
       cursor: text;
     }
-    .nb-md-view h1, .nb-md-view h2, .nb-md-view h3 { margin: 0 0 6px; color: var(--text); }
-    .nb-md-view p { margin: 0 0 6px; }
+    .nb-md-view h1, .nb-md-view h2, .nb-md-view h3 { margin: 0 0 6px; }
+    .nb-md-view p { margin: 0 0 4px; }
     .nb-md-view code {
       font-family: var(--mono);
       font-size: 12px;
-      background: var(--surface);
+      background: #242424;
       padding: 1px 5px;
-      border-radius: 4px;
+      border-radius: 3px;
     }
   </style>
 </head>
@@ -749,7 +806,6 @@
         <span>Run</span>
         <span class="kbd hide-sm">Ctrl+&#8629;</span>
       </button>
-      <a class="btn" id="ext-btn" href="https://godbolt.org/" target="_blank" rel="noopener" style="display:none">Compiler Explorer &#8599;</a>
     </div>
 
     <div class="top-right">
@@ -838,18 +894,30 @@
   <div class="nb-shell" id="nb-shell">
     <div class="nb-toolbar">
       <div class="nb-bar-group">
-        <button class="btn primary" id="nb-run-all">&#9654; Run All</button>
-        <button class="btn" id="nb-add-code">+ Code</button>
-        <button class="btn" id="nb-add-md">+ Markdown</button>
+        <button class="nb-tbtn" id="nb-add-below" title="Insert cell below (+)">+</button>
+        <button class="nb-tbtn" id="nb-dup" title="Duplicate cell">&#10697;</button>
+        <button class="nb-tbtn" id="nb-run-sel" title="Run cell (Shift+Enter)">&#9654;</button>
+        <button class="nb-tbtn" id="nb-restart" title="Restart kernel">&#8635;</button>
+        <button class="nb-tbtn" id="nb-run-all" title="Run all cells">&#9193;</button>
+        <select class="nb-select" id="nb-type-sel" title="Cell type">
+          <option value="code">Code</option>
+          <option value="markdown">Markdown</option>
+        </select>
+        <select class="nb-select" id="nb-lang-sel" title="Cell language">
+          <option value="python">Python 3 (ipykernel)</option>
+          <option value="javascript">JavaScript</option>
+          <option value="c">C (GCC)</option>
+          <option value="java">Java</option>
+        </select>
+        <button class="nb-tbtn" id="nb-clear-all" title="Clear all outputs" style="font-size:11.5px;color:#8b949e">Clear</button>
       </div>
-      <div class="nb-bar-group">
-        <button class="btn ghost" id="nb-clear-all">Clear Outputs</button>
-        <button class="btn ghost" id="nb-restart">Restart Kernel</button>
-        <button class="btn ghost" id="nb-reset">Reset</button>
+      <div class="nb-kernel">
+        <span id="nb-kernel-label">Python 3 (ipykernel)</span>
+        <span class="nb-kdot" id="nb-kdot" title="Kernel status"></span>
       </div>
     </div>
     <div class="nb-scroll">
-      <div class="nb-list" id="nb-list"></div>
+      <div class="nb-sheet" id="nb-list"></div>
     </div>
   </div>
 
@@ -1153,7 +1221,6 @@ int main(void) {
     const stdinArrow = document.getElementById("stdin-arrow");
     const stdinInput = document.getElementById("stdin-input");
     const runBtn = document.getElementById("run-btn");
-    const extBtn = document.getElementById("ext-btn");
     const copyBtn = document.getElementById("copy-btn");
     const dlBtn = document.getElementById("dl-btn");
     const resetBtn = document.getElementById("reset-btn");
@@ -1305,7 +1372,6 @@ int main(void) {
       const meta = fileMeta(activeFile);
       stLang.textContent = meta.label;
       const ext = extOf(activeFile);
-      extBtn.style.display = (ext === "c" || ext === "cpp" || ext === "java") ? "inline-flex" : "none";
 
       if (monacoEditor) {
         const model = ensureModel(activeFile);
@@ -1854,45 +1920,13 @@ finally:
     bootMonaco();
 
     // =========================================================================
-    //  3. JUPYTER-STYLE NOTEBOOK MODE (shared Python kernel + JS / C / Java)
+    //  3. JUPYTER NOTEBOOK 7 MODE (Monaco per cell + Shift+Enter flow)
     // =========================================================================
-    const NB_KEY = "pv_nb_cells_v1";
+    const NB_KEY = "pv_jnb_v2";
     const DEFAULT_CELLS = [
-      {
-        id: "c1",
-        type: "markdown",
-        code: "## Interactive Notebook\nPress `Shift + Enter` to run a cell and jump to the next. Python cells share variables across cells; C & Java run on your Cloudflare Worker."
-      },
-      {
-        id: "c2",
-        type: "code",
-        lang: "python",
-        code: 'x = 42\nplace = "Mysuru"\nprint(f"Cell 1 ready — {place}, x = {x}")',
-        out: "",
-        err: false,
-        count: null,
-        ms: null
-      },
-      {
-        id: "c3",
-        type: "code",
-        lang: "python",
-        code: 'print("Cell 2 remembers x from Cell 1:", x * 2)',
-        out: "",
-        err: false,
-        count: null,
-        ms: null
-      },
-      {
-        id: "c4",
-        type: "code",
-        lang: "c",
-        code: '#include <stdio.h>\n\nint main(void) {\n    printf("Hello from a C notebook cell!\\n");\n    return 0;\n}',
-        out: "",
-        err: false,
-        count: null,
-        ms: null
-      }
+      { id: "c1", type: "code", lang: "python", code: 'print("Hello World")', out: "", err: false, count: null },
+      { id: "c2", type: "code", lang: "python", code: 'x = 10
+print("x * 5 =", x * 5)', out: "", err: false, count: null }
     ];
 
     let nbCells = [];
@@ -1902,22 +1936,55 @@ finally:
     } catch {
       nbCells = structuredClone(DEFAULT_CELLS);
     }
+    if (!nbCells.length) nbCells = structuredClone(DEFAULT_CELLS);
+
+    let nbActiveIdx = 0;
     let nbExecCount = 0;
-    let nbMode = "editor";
     let nbEditingMd = new Set();
+    let nbEditors = new Map();
 
     const ideShell = document.getElementById("ide-shell");
     const nbShell = document.getElementById("nb-shell");
     const nbList = document.getElementById("nb-list");
     const modeEditorBtn = document.getElementById("mode-editor");
     const modeNotebookBtn = document.getElementById("mode-notebook");
+    const nbTypeSel = document.getElementById("nb-type-sel");
+    const nbLangSel = document.getElementById("nb-lang-sel");
+    const nbKernelLabel = document.getElementById("nb-kernel-label");
+    const nbKdot = document.getElementById("nb-kdot");
 
     function saveNb() {
       try { localStorage.setItem(NB_KEY, JSON.stringify(nbCells)); } catch {}
     }
 
+    function setKernelBusy(busy) {
+      nbKdot.classList.toggle("busy", busy);
+    }
+
+    function syncNbToolbar() {
+      const c = nbCells[nbActiveIdx];
+      if (!c) return;
+      nbTypeSel.value = c.type;
+      nbLangSel.value = c.lang || "python";
+      nbLangSel.style.display = c.type === "code" ? "inline-block" : "none";
+      const labels = { python: "Python 3 (ipykernel)", javascript: "JavaScript", c: "C (GCC)", java: "Java" };
+      nbKernelLabel.textContent = labels[c.lang || "python"] || "Python 3";
+    }
+
+    function selectNbCell(idx, shouldFocus) {
+      nbActiveIdx = Math.max(0, Math.min(nbCells.length - 1, idx));
+      nbList.querySelectorAll(".nb-cell").forEach((el, i) => {
+        el.classList.toggle("active", i === nbActiveIdx);
+      });
+      syncNbToolbar();
+      if (shouldFocus) {
+        const c = nbCells[nbActiveIdx];
+        const ed = nbEditors.get(c.id);
+        if (ed) ed.focus();
+      }
+    }
+
     function setAppMode(mode) {
-      nbMode = mode;
       const isNb = mode === "notebook";
       modeEditorBtn.classList.toggle("active", !isNb);
       modeNotebookBtn.classList.toggle("active", isNb);
@@ -1925,8 +1992,12 @@ finally:
       nbShell.style.display = isNb ? "flex" : "none";
       document.querySelector(".top-center").style.visibility = isNb ? "hidden" : "visible";
       toggleSideBtn.style.visibility = isNb ? "hidden" : "visible";
-      if (isNb) renderNb();
-      else if (monacoEditor) setTimeout(() => monacoEditor.layout(), 0);
+      if (isNb) {
+        renderNb();
+        selectNbCell(nbActiveIdx, true);
+      } else if (monacoEditor) {
+        setTimeout(() => monacoEditor.layout(), 0);
+      }
     }
 
     modeEditorBtn.addEventListener("click", () => setAppMode("editor"));
@@ -1934,7 +2005,8 @@ finally:
 
     function renderMdHtml(md) {
       const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      return esc(md).split("\n").map(line => {
+      return esc(md).split("
+").map(line => {
         if (line.startsWith("### ")) return `<h3>${line.slice(4)}</h3>`;
         if (line.startsWith("## ")) return `<h2>${line.slice(3)}</h2>`;
         if (line.startsWith("# ")) return `<h1>${line.slice(2)}</h1>`;
@@ -1942,12 +2014,7 @@ finally:
           .replace(/`([^`]+)`/g, "<code>$1</code>")
           .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
         return html ? `<p>${html}</p>` : "";
-      }).join("");
-    }
-
-    function autoGrow(ta) {
-      ta.style.height = "auto";
-      ta.style.height = Math.max(72, ta.scrollHeight) + "px";
+      }).join("") || "<p style='color:#666'>Empty markdown cell (double-click to edit)</p>";
     }
 
     function runNbJS(code) {
@@ -1962,7 +2029,7 @@ finally:
         const onMsg = (ev) => {
           if (!ev.data || ev.data.id !== id) return;
           window.removeEventListener("message", onMsg);
-          resolve({ out: ev.data.text || "(no output)", err: !!ev.data.isError });
+          resolve({ out: ev.data.text || "", err: !!ev.data.isError });
         };
         window.addEventListener("message", onMsg);
         const safeCode = JSON.stringify(code);
@@ -1984,14 +2051,23 @@ finally:
       const py = await loadPyodideOnce();
       py.globals.set("__nb_code__", code);
       const res = await py.runPythonAsync(`
-import sys, io, traceback
+import sys, io, traceback, ast
 if "__nb_ns__" not in globals():
     __nb_ns__ = {"__name__": "__main__"}
 _out, _old = io.StringIO(), sys.stdout
 sys.stdout = _out
 _err = ""
 try:
-    exec(__nb_code__, __nb_ns__)
+    _tree = ast.parse(__nb_code__, mode="exec")
+    if _tree.body and isinstance(_tree.body[-1], ast.Expr):
+        _last = _tree.body.pop()
+        if _tree.body:
+            exec(compile(_tree, "<cell>", "exec"), __nb_ns__)
+        _val = eval(compile(ast.Expression(_last.value), "<cell>", "eval"), __nb_ns__)
+        if _val is not None:
+            print(repr(_val))
+    else:
+        exec(compile(_tree, "<cell>", "exec"), __nb_ns__)
 except Exception:
     _err = traceback.format_exc()
 finally:
@@ -1999,16 +2075,47 @@ finally:
 (_out.getvalue(), _err)
 `);
       const [stdout, stderr] = res.toJs();
-      if (stderr) return { out: (stdout ? stdout + "\n" : "") + stderr.trim(), err: true };
-      return { out: stdout.trim() || "(no output)", err: false };
+      if (stderr) return { out: (stdout ? stdout + "
+" : "") + stderr.trim(), err: true };
+      return { out: stdout.replace(/
+$/, ""), err: false };
     }
 
-    async function runCell(index) {
+    function updateCellVisual(idx) {
+      const cell = nbCells[idx];
+      const row = nbList.children[idx];
+      if (!cell || !row) return;
+      const gut = row.querySelector(".nb-gutter");
+      if (gut && cell.type === "code") {
+        gut.textContent = `[${cell.running ? "*" : (cell.count ?? " ")}]:`;
+      }
+      let outEl = row.querySelector(".nb-out");
+      if (cell.out) {
+        if (!outEl) {
+          outEl = document.createElement("div");
+          row.querySelector(".nb-body").appendChild(outEl);
+        }
+        outEl.className = "nb-out" + (cell.err ? " err" : "");
+        outEl.textContent = cell.out;
+      } else if (outEl) {
+        outEl.remove();
+      }
+    }
+
+    async function runCell(index, advanceAfter) {
       const cell = nbCells[index];
-      if (!cell || cell.type !== "code") return;
-      cell.out = cell.lang === "python" && !pyodidePromise ? "Loading Python kernel (~2–3s)..." : "Running...";
+      if (!cell) return;
+      if (cell.type === "markdown") {
+        nbEditingMd.delete(cell.id);
+        renderNb();
+        if (advanceAfter) advanceFrom(index);
+        return;
+      }
+      cell.running = true;
+      cell.out = (cell.lang === "python" && !pyodidePromise) ? "Loading Python kernel (~2s)..." : "";
       cell.err = false;
-      renderNb();
+      setKernelBusy(true);
+      updateCellVisual(index);
 
       const t0 = performance.now();
       try {
@@ -2019,187 +2126,226 @@ finally:
           r = await runNbJS(cell.code);
         } else {
           const res = await runRemote(cell.lang, cell.code, "");
-          const txt = [res.stdout, res.stderr].filter(Boolean).join("\n").trim();
-          r = { out: txt || "(no output)", err: !!res.exitCode };
+          const txt = [res.stdout, res.stderr].filter(Boolean).join("
+").trim();
+          r = { out: txt, err: !!res.exitCode };
         }
         cell.count = ++nbExecCount;
-        cell.ms = Math.round(performance.now() - t0);
         cell.out = r.out;
         cell.err = r.err;
-        setRunStatus(`cell [${cell.count}] · ${cell.ms}ms`, r.err ? "err" : "ok");
+        setRunStatus(`[${cell.count}] · ${Math.round(performance.now() - t0)}ms`, r.err ? "err" : "ok");
       } catch (e) {
         cell.out = String(e.message || e);
         cell.err = true;
         setRunStatus("cell error", "err");
+      } finally {
+        cell.running = false;
+        setKernelBusy(false);
       }
       saveNb();
+      updateCellVisual(index);
+      if (advanceAfter) advanceFrom(index);
+    }
+
+    function advanceFrom(index) {
+      if (index === nbCells.length - 1) {
+        const lang = nbCells[index]?.lang || "python";
+        nbCells.push({ id: "c" + Date.now() + Math.random(), type: "code", lang, code: "", out: "", err: false, count: null });
+        saveNb();
+        renderNb();
+        selectNbCell(nbCells.length - 1, true);
+      } else {
+        selectNbCell(index + 1, true);
+      }
+    }
+
+    function insertCellAt(idx, lang) {
+      const cell = { id: "c" + Date.now() + Math.random(), type: "code", lang: lang || "python", code: "", out: "", err: false, count: null };
+      nbCells.splice(idx, 0, cell);
+      saveNb();
       renderNb();
+      selectNbCell(idx, true);
+    }
+
+    function mountCellMonaco(host, cell, idx) {
+      if (!window.monaco) {
+        const ta = document.createElement("textarea");
+        ta.className = "fallback";
+        ta.style.minHeight = "34px";
+        ta.style.padding = "7px 10px";
+        ta.value = cell.code;
+        ta.addEventListener("input", () => { cell.code = ta.value; saveNb(); });
+        host.appendChild(ta);
+        return;
+      }
+      const modeMap = { python: "python", javascript: "javascript", c: "c", java: "java", markdown: "markdown" };
+      const ed = monaco.editor.create(host, {
+        value: cell.code,
+        language: cell.type === "markdown" ? "markdown" : (modeMap[cell.lang] || "python"),
+        theme: "gh-dark",
+        fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+        fontSize: 13,
+        lineHeight: 20,
+        lineNumbers: "off",
+        glyphMargin: false,
+        folding: false,
+        lineDecorationsWidth: 8,
+        lineNumbersMinChars: 0,
+        minimap: { enabled: false },
+        overviewRulerLanes: 0,
+        hideCursorInOverviewRuler: true,
+        scrollBeyondLastLine: false,
+        renderLineHighlight: "none",
+        wordWrap: "on",
+        tabSize: 4,
+        autoClosingBrackets: "always",
+        autoClosingQuotes: "always",
+        autoSurround: "languageDefined",
+        bracketPairColorization: { enabled: true },
+        scrollbar: { vertical: "hidden", horizontal: "auto", alwaysConsumeMouseWheel: false },
+        padding: { top: 7, bottom: 7 }
+      });
+
+      const resize = () => {
+        const h = Math.max(34, ed.getContentHeight());
+        host.style.height = h + "px";
+        ed.layout();
+      };
+      ed.onDidContentSizeChange(resize);
+      ed.onDidChangeModelContent(() => {
+        cell.code = ed.getValue();
+        saveNb();
+      });
+      ed.onDidFocusEditorText(() => {
+        const curIdx = nbCells.findIndex(x => x.id === cell.id);
+        if (curIdx >= 0) selectNbCell(curIdx, false);
+      });
+      ed.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => {
+        const curIdx = nbCells.findIndex(x => x.id === cell.id);
+        if (curIdx >= 0) runCell(curIdx, true);
+      });
+      ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+        const curIdx = nbCells.findIndex(x => x.id === cell.id);
+        if (curIdx >= 0) runCell(curIdx, false);
+      });
+
+      nbEditors.set(cell.id, ed);
+      requestAnimationFrame(resize);
     }
 
     function renderNb() {
+      nbEditors.forEach(ed => ed.dispose());
+      nbEditors.clear();
       nbList.innerHTML = "";
+
       nbCells.forEach((cell, idx) => {
-        const box = document.createElement("div");
-        box.className = "nb-cell";
+        const row = document.createElement("div");
+        row.className = "nb-cell" + (idx === nbActiveIdx ? " active" : "");
+        row.addEventListener("mousedown", () => selectNbCell(idx, false));
 
-        const head = document.createElement("div");
-        head.className = "nb-cell-head";
-        const left = document.createElement("div");
-        left.className = "nb-cell-left";
-        const right = document.createElement("div");
-        right.className = "nb-cell-right";
-
-        if (cell.type === "code") {
-          const badge = document.createElement("span");
-          badge.className = "nb-in";
-          badge.textContent = `In [${cell.count ?? " "}]:`;
-          const sel = document.createElement("select");
-          sel.className = "nb-lang";
-          ["python", "javascript", "c", "java"].forEach(l => {
-            const opt = document.createElement("option");
-            opt.value = l;
-            opt.textContent = l;
-            if (l === cell.lang) opt.selected = true;
-            sel.appendChild(opt);
-          });
-          sel.addEventListener("change", () => { cell.lang = sel.value; saveNb(); });
-          left.append(badge, sel);
-
-          const runB = document.createElement("button");
-          runB.className = "nb-mini run";
-          runB.textContent = "▶ Run";
-          runB.addEventListener("click", () => runCell(idx));
-          right.appendChild(runB);
-        } else {
-          const badge = document.createElement("span");
-          badge.textContent = "Markdown";
-          left.appendChild(badge);
-          const editB = document.createElement("button");
-          editB.className = "nb-mini";
-          editB.textContent = nbEditingMd.has(cell.id) ? "Done" : "Edit";
-          editB.addEventListener("click", () => {
-            if (nbEditingMd.has(cell.id)) nbEditingMd.delete(cell.id);
-            else nbEditingMd.add(cell.id);
-            renderNb();
-          });
-          right.appendChild(editB);
-        }
-
-        const upB = document.createElement("button");
-        upB.className = "nb-mini";
-        upB.textContent = "↑";
-        upB.addEventListener("click", () => {
-          if (idx === 0) return;
-          [nbCells[idx - 1], nbCells[idx]] = [nbCells[idx], nbCells[idx - 1]];
-          saveNb(); renderNb();
+        const gut = document.createElement("div");
+        gut.className = "nb-gutter";
+        gut.textContent = cell.type === "code" ? `[${cell.running ? "*" : (cell.count ?? " ")}]:` : "";
+        gut.title = "Click to run cell";
+        gut.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectNbCell(idx, false);
+          runCell(idx, false);
         });
-        const downB = document.createElement("button");
-        downB.className = "nb-mini";
-        downB.textContent = "↓";
-        downB.addEventListener("click", () => {
-          if (idx === nbCells.length - 1) return;
-          [nbCells[idx + 1], nbCells[idx]] = [nbCells[idx], nbCells[idx + 1]];
-          saveNb(); renderNb();
-        });
-        const delB = document.createElement("button");
-        delB.className = "nb-mini del";
-        delB.textContent = "×";
-        delB.addEventListener("click", () => {
-          if (nbCells.length <= 1) return;
-          nbCells.splice(idx, 1);
-          saveNb(); renderNb();
-        });
-        right.append(upB, downB, delB);
-        head.append(left, right);
-        box.appendChild(head);
+
+        const body = document.createElement("div");
+        body.className = "nb-body";
+
+        const fbar = document.createElement("div");
+        fbar.className = "nb-float-bar";
+        const mkBtn = (label, title, cls, fn) => {
+          const b = document.createElement("button");
+          b.className = "nb-fbtn " + (cls || "");
+          b.innerHTML = label;
+          b.title = title;
+          b.addEventListener("click", (e) => { e.stopPropagation(); fn(); });
+          return b;
+        };
+        fbar.append(
+          mkBtn("&#10697;", "Duplicate cell", "", () => {
+            const copy = { ...cell, id: "c" + Date.now() + Math.random(), out: "", count: null };
+            nbCells.splice(idx + 1, 0, copy);
+            saveNb(); renderNb(); selectNbCell(idx + 1, true);
+          }),
+          mkBtn("&#8593;", "Move up", "", () => {
+            if (idx === 0) return;
+            [nbCells[idx - 1], nbCells[idx]] = [nbCells[idx], nbCells[idx - 1]];
+            saveNb(); renderNb(); selectNbCell(idx - 1, true);
+          }),
+          mkBtn("&#8595;", "Move down", "", () => {
+            if (idx === nbCells.length - 1) return;
+            [nbCells[idx + 1], nbCells[idx]] = [nbCells[idx], nbCells[idx + 1]];
+            saveNb(); renderNb(); selectNbCell(idx + 1, true);
+          }),
+          mkBtn("+", "Insert cell below", "", () => insertCellAt(idx + 1, cell.lang)),
+          mkBtn("&#128465;", "Delete cell", "del", () => {
+            if (nbCells.length <= 1) return;
+            nbCells.splice(idx, 1);
+            nbActiveIdx = Math.min(nbActiveIdx, nbCells.length - 1);
+            saveNb(); renderNb(); selectNbCell(nbActiveIdx, true);
+          })
+        );
 
         if (cell.type === "markdown" && !nbEditingMd.has(cell.id)) {
           const md = document.createElement("div");
           md.className = "nb-md-view";
           md.innerHTML = renderMdHtml(cell.code);
-          md.addEventListener("dblclick", () => { nbEditingMd.add(cell.id); renderNb(); });
-          box.appendChild(md);
+          md.addEventListener("dblclick", () => {
+            nbEditingMd.add(cell.id);
+            renderNb();
+            selectNbCell(idx, true);
+          });
+          body.append(fbar, md);
         } else {
-          const ta = document.createElement("textarea");
-          ta.className = "nb-textarea";
-          ta.spellcheck = false;
-          ta.value = cell.code;
-          ta.addEventListener("input", () => {
-            cell.code = ta.value;
-            autoGrow(ta);
-            saveNb();
-          });
-          ta.addEventListener("keydown", (e) => {
-            const pairs = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
-            if (e.key === "Tab") {
-              e.preventDefault();
-              const s = ta.selectionStart, en = ta.selectionEnd;
-              ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(en);
-              ta.selectionStart = ta.selectionEnd = s + 2;
-              cell.code = ta.value; saveNb();
-            } else if (pairs[e.key] && !e.ctrlKey && !e.metaKey) {
-              e.preventDefault();
-              const s = ta.selectionStart, en = ta.selectionEnd;
-              const sel = ta.value.slice(s, en);
-              ta.value = ta.value.slice(0, s) + e.key + sel + pairs[e.key] + ta.value.slice(en);
-              ta.selectionStart = s + 1;
-              ta.selectionEnd = en + 1;
-              cell.code = ta.value; saveNb();
-            } else if (e.key === "Enter" && e.shiftKey) {
-              e.preventDefault();
-              if (cell.type === "markdown") {
-                nbEditingMd.delete(cell.id);
-                renderNb();
-              } else {
-                runCell(idx);
-              }
-            }
-          });
-          box.appendChild(ta);
-          requestAnimationFrame(() => autoGrow(ta));
+          const inBox = document.createElement("div");
+          inBox.className = "nb-input-box";
+          const host = document.createElement("div");
+          host.className = "nb-monaco-host";
+          inBox.append(fbar, host);
+          body.appendChild(inBox);
+          mountCellMonaco(host, cell, idx);
         }
 
         if (cell.type === "code" && cell.out) {
-          const out = document.createElement("div");
-          out.className = "nb-out" + (cell.err ? " err" : "");
-          if (cell.count !== null) {
-            const meta = document.createElement("div");
-            meta.className = "nb-out-meta";
-            meta.textContent = `Out [${cell.count}] · ${cell.ms ?? 0}ms`;
-            out.appendChild(meta);
-          }
-          const txt = document.createElement("div");
-          txt.textContent = cell.out;
-          out.appendChild(txt);
-          box.appendChild(out);
+          const outEl = document.createElement("div");
+          outEl.className = "nb-out" + (cell.err ? " err" : "");
+          outEl.textContent = cell.out;
+          body.appendChild(outEl);
         }
 
-        nbList.appendChild(box);
+        row.append(gut, body);
+        nbList.appendChild(row);
       });
+      syncNbToolbar();
     }
 
-    document.getElementById("nb-add-code").addEventListener("click", () => {
-      nbCells.push({ id: "c" + Date.now(), type: "code", lang: "python", code: "", out: "", err: false, count: null, ms: null });
-      saveNb(); renderNb();
+    document.getElementById("nb-add-below").addEventListener("click", () => {
+      insertCellAt(nbActiveIdx + 1, nbCells[nbActiveIdx]?.lang || "python");
     });
-    document.getElementById("nb-add-md").addEventListener("click", () => {
-      const id = "m" + Date.now();
-      nbCells.push({ id, type: "markdown", code: "### Notes\nWrite markdown here..." });
-      nbEditingMd.add(id);
-      saveNb(); renderNb();
+    document.getElementById("nb-dup").addEventListener("click", () => {
+      const c = nbCells[nbActiveIdx];
+      if (!c) return;
+      nbCells.splice(nbActiveIdx + 1, 0, { ...c, id: "c" + Date.now() + Math.random(), out: "", count: null });
+      saveNb(); renderNb(); selectNbCell(nbActiveIdx + 1, true);
     });
+    document.getElementById("nb-run-sel").addEventListener("click", () => runCell(nbActiveIdx, true));
     document.getElementById("nb-run-all").addEventListener("click", async () => {
       for (let i = 0; i < nbCells.length; i++) {
-        if (nbCells[i].type === "code") await runCell(i);
+        if (nbCells[i].type === "code") await runCell(i, false);
       }
     });
     document.getElementById("nb-clear-all").addEventListener("click", () => {
-      nbCells.forEach(c => { if (c.type === "code") { c.out = ""; c.err = false; c.count = null; } });
+      nbCells.forEach(c => { c.out = ""; c.err = false; c.count = null; });
       saveNb(); renderNb();
     });
     document.getElementById("nb-restart").addEventListener("click", async () => {
       nbExecCount = 0;
-      nbCells.forEach(c => { if (c.type === "code") { c.out = ""; c.err = false; c.count = null; } });
+      nbCells.forEach(c => { c.out = ""; c.err = false; c.count = null; });
       if (pyodidePromise) {
         try {
           const py = await pyodidePromise;
@@ -2209,12 +2355,18 @@ finally:
       saveNb(); renderNb();
       setRunStatus("kernel restarted", "ok");
     });
-    document.getElementById("nb-reset").addEventListener("click", () => {
-      if (!confirm("Reset notebook to starter cells?")) return;
-      nbCells = structuredClone(DEFAULT_CELLS);
-      nbExecCount = 0;
-      nbEditingMd.clear();
-      saveNb(); renderNb();
+    nbTypeSel.addEventListener("change", () => {
+      const c = nbCells[nbActiveIdx];
+      if (!c) return;
+      c.type = nbTypeSel.value;
+      if (c.type === "markdown") nbEditingMd.add(c.id);
+      saveNb(); renderNb(); selectNbCell(nbActiveIdx, true);
+    });
+    nbLangSel.addEventListener("change", () => {
+      const c = nbCells[nbActiveIdx];
+      if (!c) return;
+      c.lang = nbLangSel.value;
+      saveNb(); renderNb(); selectNbCell(nbActiveIdx, true);
     });
   </script>
 </body>
