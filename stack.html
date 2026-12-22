@@ -1752,6 +1752,108 @@ finally:
       });
     }
 
+    function instrumentCForInteractive(code) {
+      if (!/\bscanf\s*\(/.test(code)) return code;
+      const shim = '\n#include <stdlib.h>\nstatic int _pv_eof(int _r){ if(_r==EOF){ printf("__PV_WAIT__"); fflush(stdout); exit(0); } return _r; }\n#define scanf(...) _pv_eof(scanf(__VA_ARGS__))\n';
+      if (/#include\s*<stdio\.h>/.test(code)) {
+        return code.replace(/#include\s*<stdio\.h>/, m => m + shim);
+      }
+      return "#include <stdio.h>" + shim + code;
+    }
+
+    function readConsoleInputInline(prefixText) {
+      return new Promise((resolve) => {
+        const row = document.createElement("div");
+        row.className = "inline-stdin-row";
+        row.style.borderBottom = "0";
+
+        const ts = document.createElement("span");
+        ts.className = "ts";
+        ts.style.color = "#484f58";
+        ts.style.fontSize = "11px";
+        ts.textContent = nowStamp();
+
+        const label = document.createElement("span");
+        label.style.color = "#e6edf3";
+        label.style.whiteSpace = "pre-wrap";
+        label.textContent = prefixText || "> ";
+
+        const input = document.createElement("input");
+        input.className = "inline-stdin-input";
+        input.type = "text";
+        input.autocomplete = "off";
+        input.style.minWidth = "80px";
+
+        row.append(ts, label, input);
+        consoleLog.appendChild(row);
+        consoleLog.scrollTop = consoleLog.scrollHeight;
+        input.focus();
+
+        let done = false;
+        const finish = (val) => {
+          if (done) return;
+          done = true;
+          row.remove();
+          if (val !== null) logLine((prefixText || "") + val, "ok");
+          resolve(val);
+        };
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); finish(input.value); }
+          else if (e.key === "Escape") { e.preventDefault(); finish(null); }
+        });
+      });
+    }
+
+    async function runCInteractive(code) {
+      const wrapped = instrumentCForInteractive(code);
+      const inputs = [];
+      let shownLen = 0;
+
+      for (let step = 0; step < 25; step++) {
+        setRunStatus(step === 0 ? "running..." : "continuing...", "");
+        const res = await runRemote("c", wrapped, inputs.length ? inputs.join("\n") + "\n" : "");
+        const rawOut = res.stdout || "";
+        const waiting = rawOut.endsWith("__PV_WAIT__");
+        const cleanOut = waiting ? rawOut.slice(0, -11) : rawOut;
+
+        if (res.stderr && !waiting) {
+          if (cleanOut.length > shownLen) logLine(cleanOut.slice(shownLen), "ok");
+          logLine(res.stderr.trim(), "err");
+          setRunStatus(`exit ${res.exitCode}`, "err");
+          return;
+        }
+
+        const chunk = cleanOut.slice(shownLen);
+        shownLen = cleanOut.length;
+
+        if (!waiting) {
+          if (chunk) logLine(chunk, "ok");
+          else if (step === 0) logLine("(no output)", "sys");
+          setRunStatus(res.exitCode ? `exit ${res.exitCode}` : "done", res.exitCode ? "err" : "ok");
+          return;
+        }
+
+        // Split chunk into already-finished lines + the live prompt line right before scanf
+        const lastNl = chunk.lastIndexOf("\n");
+        let promptLine = chunk;
+        if (lastNl >= 0) {
+          const donePart = chunk.slice(0, lastNl);
+          if (donePart) logLine(donePart, "ok");
+          promptLine = chunk.slice(lastNl + 1);
+        }
+
+        setRunStatus("waiting for input...", "");
+        const val = await readConsoleInputInline(promptLine);
+        if (val === null) {
+          setRunStatus("cancelled", "");
+          return;
+        }
+        inputs.push(val);
+      }
+      logLine("Stopped after 25 interactive inputs.", "sys");
+      setRunStatus("done", "ok");
+    }
+
     async function triggerRun() {
       const code = getCode();
       const stdin = stdinInput.value;
@@ -1766,6 +1868,18 @@ finally:
         refreshPreview();
       } else if (ext === "py") {
         await runPython(code, stdin);
+      } else if (ext === "c" && /\bscanf\s*\(/.test(code)) {
+        switchPanel("console");
+        clearConsole();
+        runBtn.disabled = true;
+        try {
+          await runCInteractive(code);
+        } catch (e) {
+          logLine(String(e.message || e), "err");
+          setRunStatus("remote error", "err");
+        } finally {
+          runBtn.disabled = false;
+        }
       } else if (ext === "c" || ext === "cpp" || ext === "java") {
         switchPanel("console");
         clearConsole();
