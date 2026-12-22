@@ -814,10 +814,10 @@
       font-size: 12.5px;
       padding: 2px 0;
     }
-    .tok-fn { color: #56b6c2 !important; }
+    .tok-fn { color: #45d6a6 !important; }
     .tok-esc { color: #e5c07b !important; font-weight: 500; }
-    .tok-pre { color: #c678dd !important; }
-    .tok-type { color: #4ec9b0 !important; }
+    .tok-pre { color: #c9b458 !important; }
+    .tok-type { color: #4aa8ff !important; }
     .tok-kw-bold { font-weight: 600; }
   </style>
 </head>
@@ -2110,23 +2110,23 @@ finally:
         window.require.config({ paths: { vs: `${MONACO_BASE}/vs` } });
         window.require(["vs/editor/editor.main"], () => {
           const ECLIPSE_RULES = [
-            { token: "comment", foreground: "6a9955", fontStyle: "italic" },
-            { token: "keyword", foreground: "cc7832", fontStyle: "bold" },
-            { token: "keyword.control", foreground: "cc7832", fontStyle: "bold" },
-            { token: "keyword.flow", foreground: "cc7832", fontStyle: "bold" },
-            { token: "string", foreground: "98c379" },
+            { token: "comment", foreground: "7c858f", fontStyle: "italic" },
+            { token: "keyword", foreground: "dd2867", fontStyle: "bold" },
+            { token: "keyword.control", foreground: "dd2867", fontStyle: "bold" },
+            { token: "keyword.flow", foreground: "dd2867", fontStyle: "bold" },
+            { token: "string", foreground: "2ec4b6" },
             { token: "string.escape", foreground: "e5c07b" },
-            { token: "number", foreground: "6897bb" },
-            { token: "type", foreground: "4ec9b0" },
-            { token: "type.identifier", foreground: "4ec9b0" },
-            { token: "predefined", foreground: "56b6c2" },
-            { token: "annotation", foreground: "bbb529" },
-            { token: "meta", foreground: "c678dd" },
+            { token: "number", foreground: "79c0ff" },
+            { token: "type", foreground: "4aa8ff" },
+            { token: "type.identifier", foreground: "4aa8ff" },
+            { token: "predefined", foreground: "45d6a6" },
+            { token: "annotation", foreground: "c9b458" },
+            { token: "meta", foreground: "c9b458" },
             { token: "identifier", foreground: "d8dee9" },
             { token: "delimiter", foreground: "abb2bf" },
-            { token: "tag", foreground: "e06c75" },
-            { token: "attribute.name", foreground: "d19a66" },
-            { token: "attribute.value", foreground: "98c379" }
+            { token: "tag", foreground: "dd2867" },
+            { token: "attribute.name", foreground: "4aa8ff" },
+            { token: "attribute.value", foreground: "2ec4b6" }
           ];
 
           monaco.editor.defineTheme("gh-dark", {
@@ -2206,23 +2206,23 @@ finally:
 
           editorLoading.remove();
           const ECLIPSE_DARK_RULES = [
-            { token: "comment", foreground: "6a9955", fontStyle: "italic" },
-            { token: "keyword", foreground: "cc7832", fontStyle: "bold" },
-            { token: "keyword.control", foreground: "cc7832", fontStyle: "bold" },
-            { token: "keyword.flow", foreground: "cc7832", fontStyle: "bold" },
-            { token: "string", foreground: "98c379" },
+            { token: "comment", foreground: "7c858f", fontStyle: "italic" },
+            { token: "keyword", foreground: "dd2867", fontStyle: "bold" },
+            { token: "keyword.control", foreground: "dd2867", fontStyle: "bold" },
+            { token: "keyword.flow", foreground: "dd2867", fontStyle: "bold" },
+            { token: "string", foreground: "2ec4b6" },
             { token: "string.escape", foreground: "e5c07b" },
-            { token: "number", foreground: "6897bb" },
-            { token: "type", foreground: "4ec9b0" },
-            { token: "type.identifier", foreground: "4ec9b0" },
-            { token: "predefined", foreground: "56b6c2" },
-            { token: "annotation", foreground: "bbb529" },
-            { token: "meta", foreground: "c678dd" },
+            { token: "number", foreground: "79c0ff" },
+            { token: "type", foreground: "4aa8ff" },
+            { token: "type.identifier", foreground: "4aa8ff" },
+            { token: "predefined", foreground: "45d6a6" },
+            { token: "annotation", foreground: "c9b458" },
+            { token: "meta", foreground: "c9b458" },
             { token: "identifier", foreground: "d8dee9" },
             { token: "delimiter", foreground: "abb2bf" },
-            { token: "tag", foreground: "e06c75" },
-            { token: "attribute.name", foreground: "d19a66" },
-            { token: "attribute.value", foreground: "98c379" }
+            { token: "tag", foreground: "dd2867" },
+            { token: "attribute.name", foreground: "4aa8ff" },
+            { token: "attribute.value", foreground: "2ec4b6" }
           ];
           monaco.editor.defineTheme("gh-dark", {
             base: "vs-dark",
