@@ -2371,8 +2371,8 @@ finally:
               "bool","true","false","NULL","EOF","size_t","FILE","stdin","stdout","stderr","INT_MAX","INT_MIN"
             ],
             funcs: [
-              ["printf", 'printf("${1:%s}\\n"${2});', "stdio.h"],
-              ["fprintf", 'fprintf(${1:stderr}, "${2:%s}\\n"${3});', "stdio.h"],
+              ["printf", 'printf("${1}"${2});', "stdio.h"],
+              ["fprintf", 'fprintf(${1:stderr}, "${2}"${3});', "stdio.h"],
               ["sprintf", 'sprintf(${1:buf}, "${2}"${3});', "stdio.h"],
               ["scanf", 'scanf("${1}", &${2});', "stdio.h"],
               ["fgets", "fgets(${1:buf}, sizeof(${1:buf}), stdin);", "stdio.h"],
