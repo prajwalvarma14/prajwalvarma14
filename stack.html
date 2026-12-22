@@ -2205,6 +2205,57 @@ finally:
           }
 
           editorLoading.remove();
+          const ECLIPSE_DARK_RULES = [
+            { token: "comment", foreground: "6a9955", fontStyle: "italic" },
+            { token: "keyword", foreground: "cc7832", fontStyle: "bold" },
+            { token: "keyword.control", foreground: "cc7832", fontStyle: "bold" },
+            { token: "keyword.flow", foreground: "cc7832", fontStyle: "bold" },
+            { token: "string", foreground: "98c379" },
+            { token: "string.escape", foreground: "e5c07b" },
+            { token: "number", foreground: "6897bb" },
+            { token: "type", foreground: "4ec9b0" },
+            { token: "type.identifier", foreground: "4ec9b0" },
+            { token: "predefined", foreground: "56b6c2" },
+            { token: "annotation", foreground: "bbb529" },
+            { token: "meta", foreground: "c678dd" },
+            { token: "identifier", foreground: "d8dee9" },
+            { token: "delimiter", foreground: "abb2bf" },
+            { token: "tag", foreground: "e06c75" },
+            { token: "attribute.name", foreground: "d19a66" },
+            { token: "attribute.value", foreground: "98c379" }
+          ];
+          monaco.editor.defineTheme("gh-dark", {
+            base: "vs-dark",
+            inherit: true,
+            rules: ECLIPSE_DARK_RULES,
+            colors: {
+              "editor.background": "#0d1117",
+              "editor.foreground": "#d8dee9",
+              "editorLineNumber.foreground": "#484f58",
+              "editorLineNumber.activeForeground": "#c9d1d9",
+              "editor.lineHighlightBackground": "#161b22",
+              "editor.selectionBackground": "#214283",
+              "editorCursor.foreground": "#58a6ff",
+              "editorIndentGuide.background": "#21262d",
+              "editorIndentGuide.activeBackground": "#30363d",
+              "editorWidget.background": "#161b22",
+              "editorWidget.border": "#30363d"
+            }
+          });
+          monaco.editor.defineTheme("gh-dark-cell", {
+            base: "vs-dark",
+            inherit: true,
+            rules: ECLIPSE_DARK_RULES,
+            colors: {
+              "editor.background": "#161b22",
+              "editor.foreground": "#d8dee9",
+              "editor.selectionBackground": "#214283",
+              "editorCursor.foreground": "#58a6ff",
+              "editorWidget.background": "#161b22",
+              "editorWidget.border": "#30363d"
+            }
+          });
+          monaco.editor.setTheme("gh-dark");
           monacoEditor = monaco.editor.create(editorHost, {
             model: ensureModel(activeFile),
             theme: "gh-dark",
