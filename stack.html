@@ -1773,10 +1773,13 @@ finally:
         let finalStdin = "";
         const needsStdin = /\b(scanf|fgets|getchar|gets|cin|Scanner|BufferedReader|System\.in)\b/.test(code);
         if (needsStdin) {
-          const promptMatches = [...code.matchAll(/(?:printf|System\.out\.println|System\.out\.print)\s*\(\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g)];
-          const hint = promptMatches.length
+          const inputIdx = code.search(/\b(scanf|fgets|getchar|gets|cin\s*>>|nextInt|nextLong|nextDouble|nextLine|next\(|readLine)\b/);
+          const beforeInput = inputIdx >= 0 ? code.slice(0, inputIdx) : code;
+          const promptMatches = [...beforeInput.matchAll(/(?:printf|System\.out\.println|System\.out\.print)\s*\(\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g)];
+          const rawPrompt = promptMatches.length
             ? promptMatches[promptMatches.length - 1][1].replace(/\\n|\\t/g, " ").trim()
             : ">";
+          const hint = (rawPrompt && !/^%[diufsc]/.test(rawPrompt)) ? rawPrompt : ">";
           const entered = await askInlineStdin(hint);
           if (entered === null) {
             runBtn.disabled = false;
@@ -1784,6 +1787,7 @@ finally:
             return;
           }
           finalStdin = entered;
+          clearConsole();
         }
         setRunStatus("running remote...", "");
         try {
