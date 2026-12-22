@@ -1943,6 +1943,324 @@ finally:
             }
           });
 
+          function stripStringsAndComments(src, langId) {
+            let s = src;
+            if (langId === "python") {
+              s = s.replace(new RegExp("'{3}[\\s\\S]*?'{3}|\"{3}[\\s\\S]*?\"{3}", "g"), " ")
+                   .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, " ")
+                   .replace(/#.*$/gm, " ");
+            } else {
+              s = s.replace(/\/\*[\s\S]*?\*\//g, " ")
+                   .replace(/\/\/.*$/gm, " ")
+                   .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, " ");
+            }
+            return s;
+          }
+
+          function extractLocalSymbols(src, langId, skipSet) {
+            const clean = stripStringsAndComments(src, langId);
+            const funcs = new Set();
+            const vars = new Set();
+            let m;
+            if (langId === "python") {
+              const fnRe = /\b(?:def|class)\s+([A-Za-z_]\w*)/g;
+              while ((m = fnRe.exec(clean))) funcs.add(m[1]);
+              const varRe = /\b([A-Za-z_]\w*)\s*=(?!=)/g;
+              while ((m = varRe.exec(clean))) vars.add(m[1]);
+              const forRe = /\bfor\s+([A-Za-z_]\w*)\s+in\b/g;
+              while ((m = forRe.exec(clean))) vars.add(m[1]);
+            } else {
+              const fnRe = /\b([A-Za-z_]\w*)\s*\([^)]*\)\s*\{/g;
+              while ((m = fnRe.exec(clean))) {
+                if (!skipSet.has(m[1])) funcs.add(m[1]);
+              }
+              const varRe = /\b(?:int|long|short|float|double|char|void|bool|boolean|String|var|auto|const|struct|class)\s+\*?\s*([A-Za-z_]\w*)/g;
+              while ((m = varRe.exec(clean))) {
+                if (!skipSet.has(m[1]) && !funcs.has(m[1])) vars.add(m[1]);
+              }
+            }
+            return { funcs: [...funcs], vars: [...vars] };
+          }
+
+          function registerSmartLang(langId, cfg) {
+            const kwSet = new Set(cfg.keywords);
+            monaco.languages.registerCompletionItemProvider(langId, {
+              triggerCharacters: ["."],
+              provideCompletionItems: (model, position) => {
+                const lineBefore = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
+                const word = model.getWordUntilPosition(position);
+                const range = {
+                  startLineNumber: position.lineNumber,
+                  endLineNumber: position.lineNumber,
+                  startColumn: word.startColumn,
+                  endColumn: word.endColumn
+                };
+                const K = monaco.languages.CompletionItemKind;
+                const R = monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet;
+
+                const dotMatch = lineBefore.match(/([A-Za-z_]\w*)\.\w*$/);
+                if (dotMatch && cfg.members) {
+                  const owner = dotMatch[1];
+                  const specific = cfg.members[owner] || cfg.members["*"] || [];
+                  if (specific.length) {
+                    return {
+                      suggestions: specific.map(([label, insertText, detail], i) => ({
+                        label, kind: K.Method, insertText, insertTextRules: R, detail,
+                        sortText: "0_" + String(i).padStart(2, "0") + "_" + label, range
+                      }))
+                    };
+                  }
+                }
+
+                const items = [];
+                cfg.snippets.forEach(([label, insertText, detail]) => {
+                  items.push({ label, kind: K.Snippet, insertText, insertTextRules: R, detail, sortText: "0_" + label, range });
+                });
+                cfg.keywords.forEach((kw) => {
+                  items.push({ label: kw, kind: K.Keyword, insertText: kw, sortText: "1_" + kw, range });
+                });
+                cfg.funcs.forEach(([label, insertText, detail]) => {
+                  items.push({ label, kind: K.Function, insertText, insertTextRules: R, detail, sortText: "2_" + label, range });
+                });
+
+                const { funcs, vars } = extractLocalSymbols(model.getValue(), langId, kwSet);
+                funcs.forEach((fn) => {
+                  items.push({ label: fn, kind: K.Function, insertText: fn + "(${1})", insertTextRules: R, detail: "local function", sortText: "1a_" + fn, range });
+                });
+                vars.forEach((v) => {
+                  items.push({ label: v, kind: K.Variable, insertText: v, detail: "local variable", sortText: "1b_" + v, range });
+                });
+                return { suggestions: items };
+              }
+            });
+
+            if (cfg.docs) {
+              monaco.languages.registerHoverProvider(langId, {
+                provideHover: (model, position) => {
+                  const w = model.getWordAtPosition(position);
+                  if (!w || !cfg.docs[w.word]) return null;
+                  return {
+                    range: new monaco.Range(position.lineNumber, w.startColumn, position.lineNumber, w.endColumn),
+                    contents: [{ value: cfg.docs[w.word] }]
+                  };
+                }
+              });
+            }
+          }
+
+          const C_CFG = {
+            keywords: ["if","else","for","while","do","switch","case","default","break","continue","return","int","float","double","char","void","long","short","unsigned","signed","const","static","struct","typedef","enum","union","sizeof","NULL","true","false","bool"],
+            funcs: [
+              ["printf", 'printf("${1:%s}\\n"${2});', "stdio.h"],
+              ["scanf", 'scanf("${1:%d}", &${2:var});', "stdio.h"],
+              ["fgets", "fgets(${1:buf}, sizeof(${1:buf}), stdin);", "stdio.h"],
+              ["puts", 'puts("${1:text}");', "stdio.h"],
+              ["strlen", "strlen(${1:str})", "string.h"],
+              ["strcpy", "strcpy(${1:dest}, ${2:src})", "string.h"],
+              ["strcmp", "strcmp(${1:a}, ${2:b})", "string.h"],
+              ["malloc", "malloc(${1:n} * sizeof(${2:int}))", "stdlib.h"],
+              ["calloc", "calloc(${1:n}, sizeof(${2:int}))", "stdlib.h"],
+              ["free", "free(${1:ptr});", "stdlib.h"],
+              ["sqrt", "sqrt(${1:x})", "math.h"],
+              ["pow", "pow(${1:base}, ${2:exp})", "math.h"],
+              ["abs", "abs(${1:x})", "stdlib.h"]
+            ],
+            snippets: [
+              ["if", "if (${1:condition}) {\n  ${2}\n}", "if statement"],
+              ["ifelse", "if (${1:condition}) {\n  ${2}\n} else {\n  ${3}\n}", "if / else"],
+              ["elif", "else if (${1:condition}) {\n  ${2}\n}", "else if"],
+              ["for", "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n  ${3}\n}", "for loop"],
+              ["while", "while (${1:condition}) {\n  ${2}\n}", "while loop"],
+              ["switch", "switch (${1:expr}) {\n  case ${2:1}:\n    ${3}\n    break;\n  default:\n    ${4}\n}", "switch block"],
+              ["struct", "typedef struct {\n  ${1:int x;}\n} ${2:Name};", "typedef struct"],
+              ["main", "int main(void) {\n  ${1}\n  return 0;\n}", "main function"],
+              ["inc", "#include <${1:stdio.h}>", "include header"]
+            ],
+            docs: {
+              printf: "**`int printf(const char *fmt, ...)`** — Print formatted output to stdout (`<stdio.h>`).",
+              scanf: "**`int scanf(const char *fmt, ...)`** — Read formatted input from stdin (`<stdio.h>`).",
+              malloc: "**`void* malloc(size_t bytes)`** — Allocate heap memory; pair with `free()` (`<stdlib.h>`).",
+              free: "**`void free(void *ptr)`** — Release heap memory allocated by `malloc`/`calloc`.",
+              strlen: "**`size_t strlen(const char *s)`** — Return string length excluding `\\0` (`<string.h>`)."
+            }
+          };
+          registerSmartLang("c", C_CFG);
+          registerSmartLang("cpp", {
+            ...C_CFG,
+            keywords: [...C_CFG.keywords, "std", "cout", "cin", "endl", "vector", "string", "auto", "class", "public", "private", "namespace", "using", "new", "delete", "nullptr"],
+            snippets: [
+              ...C_CFG.snippets,
+              ["cout", 'std::cout << ${1} << "\\n";', "print to stdout"],
+              ["cin", "std::cin >> ${1:var};", "read from stdin"]
+            ]
+          });
+
+          registerSmartLang("java", {
+            keywords: ["public","private","protected","class","interface","extends","implements","static","final","void","int","long","double","float","boolean","char","byte","String","new","return","if","else","for","while","do","switch","case","default","break","continue","try","catch","finally","throw","throws","import","package","this","super","null","true","false","System","Scanner","Math","Arrays","Collections","ArrayList","HashMap","StringBuilder"],
+            funcs: [
+              ["System.out.println", "System.out.println(${1});", "Print line"],
+              ["System.out.print", "System.out.print(${1});", "Print"],
+              ["System.out.printf", 'System.out.printf("${1:%s}%n"${2});', "Formatted print"],
+              ["Integer.parseInt", "Integer.parseInt(${1:str})", "Parse int"]
+            ],
+            snippets: [
+              ["sout", "System.out.println(${1});", "Print line"],
+              ["psvm", "public static void main(String[] args) {\n  ${1}\n}", "main method"],
+              ["main", "public static void main(String[] args) {\n  ${1}\n}", "main method"],
+              ["if", "if (${1:condition}) {\n  ${2}\n}", "if statement"],
+              ["ifelse", "if (${1:condition}) {\n  ${2}\n} else {\n  ${3}\n}", "if / else"],
+              ["for", "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n  ${3}\n}", "for loop"],
+              ["foreach", "for (${1:var} ${2:item} : ${3:list}) {\n  ${4}\n}", "enhanced for"],
+              ["while", "while (${1:condition}) {\n  ${2}\n}", "while loop"],
+              ["try", "try {\n  ${1}\n} catch (${2:Exception} ${3:e}) {\n  ${4:e.printStackTrace();}\n}", "try / catch"],
+              ["scanner", "Scanner ${1:sc} = new Scanner(System.in);", "stdin Scanner"]
+            ],
+            members: {
+              System: [
+                ["out.println", "out.println(${1});", "Print line"],
+                ["out.print", "out.print(${1});", "Print"],
+                ["out.printf", 'out.printf("${1:%s}%n"${2});', "Formatted print"],
+                ["in", "in", "Standard input stream"],
+                ["currentTimeMillis", "currentTimeMillis()", "Current epoch ms"]
+              ],
+              Math: [
+                ["max", "max(${1:a}, ${2:b})", "Larger of two values"],
+                ["min", "min(${1:a}, ${2:b})", "Smaller of two values"],
+                ["abs", "abs(${1:x})", "Absolute value"],
+                ["sqrt", "sqrt(${1:x})", "Square root"],
+                ["pow", "pow(${1:a}, ${2:b})", "Power a^b"],
+                ["floor", "floor(${1:x})", "Round down"],
+                ["ceil", "ceil(${1:x})", "Round up"],
+                ["random", "random()", "Random [0.0, 1.0)"],
+                ["PI", "PI", "3.14159..."]
+              ],
+              Arrays: [
+                ["sort", "sort(${1:arr});", "Sort array in-place"],
+                ["toString", "toString(${1:arr})", "Readable array string"],
+                ["fill", "fill(${1:arr}, ${2:val});", "Fill array"],
+                ["copyOf", "copyOf(${1:arr}, ${2:newLen})", "Copy array"],
+                ["binarySearch", "binarySearch(${1:arr}, ${2:key})", "Binary search"]
+              ],
+              "*": [
+                ["length()", "length()", "String length"],
+                ["charAt", "charAt(${1:i})", "Char at index"],
+                ["substring", "substring(${1:start}, ${2:end})", "Substring"],
+                ["equals", "equals(${1:other})", "Value equality"],
+                ["split", 'split("${1: }")', "Split string"],
+                ["trim()", "trim()", "Strip whitespace"],
+                ["toLowerCase()", "toLowerCase()", "Lowercase"],
+                ["toUpperCase()", "toUpperCase()", "Uppercase"],
+                ["add", "add(${1:item})", "List.add"],
+                ["get", "get(${1:i})", "List/Map.get"],
+                ["size()", "size()", "Collection size"],
+                ["nextInt()", "nextInt()", "Scanner.nextInt"],
+                ["nextLine()", "nextLine()", "Scanner.nextLine"],
+                ["next()", "next()", "Scanner.next token"]
+              ]
+            },
+            docs: {
+              System: "**`java.lang.System`** — Standard I/O streams (`System.out`, `System.in`) and runtime utilities.",
+              Scanner: "**`java.util.Scanner`** — Parse primitive types & strings from `System.in` (import `java.util.Scanner;`).",
+              ArrayList: "**`java.util.ArrayList<E>`** — Resizable array implementation of `List`."
+            }
+          });
+
+          registerSmartLang("python", {
+            keywords: ["def","class","if","elif","else","for","while","in","not","and","or","is","None","True","False","return","yield","import","from","as","try","except","finally","with","lambda","pass","break","continue","global","nonlocal","async","await","raise","assert"],
+            funcs: [
+              ["print", "print(${1})", "Print to stdout"],
+              ["input", 'input("${1}")', "Read line from stdin"],
+              ["len", "len(${1:obj})", "Item count"],
+              ["range", "range(${1:n})", "Integer sequence"],
+              ["enumerate", "enumerate(${1:iterable})", "(index, value) pairs"],
+              ["zip", "zip(${1:a}, ${2:b})", "Iterate in parallel"],
+              ["sorted", "sorted(${1:iterable})", "Return sorted list"],
+              ["sum", "sum(${1:iterable})", "Sum of items"],
+              ["min", "min(${1:iterable})", "Smallest item"],
+              ["max", "max(${1:iterable})", "Largest item"],
+              ["abs", "abs(${1:x})", "Absolute value"],
+              ["round", "round(${1:x}, ${2:2})", "Round number"],
+              ["int", "int(${1:x})", "Convert to int"],
+              ["float", "float(${1:x})", "Convert to float"],
+              ["str", "str(${1:x})", "Convert to str"],
+              ["list", "list(${1:iterable})", "Build list"],
+              ["dict", "dict(${1})", "Build dict"],
+              ["set", "set(${1:iterable})", "Build set"],
+              ["type", "type(${1:obj})", "Object type"],
+              ["isinstance", "isinstance(${1:obj}, ${2:type})", "Type check"]
+            ],
+            snippets: [
+              ["if", "if ${1:condition}:\n    ${2}", "if block"],
+              ["ifelse", "if ${1:condition}:\n    ${2}\nelse:\n    ${3}", "if / else"],
+              ["elif", "elif ${1:condition}:\n    ${2}", "elif branch"],
+              ["for", "for ${1:item} in ${2:iterable}:\n    ${3}", "for loop"],
+              ["forr", "for ${1:i} in range(${2:n}):\n    ${3}", "for range loop"],
+              ["while", "while ${1:condition}:\n    ${2}", "while loop"],
+              ["def", "def ${1:name}(${2:args}):\n    ${3:pass}", "function"],
+              ["class", "class ${1:Name}:\n    def __init__(self${2}):\n        ${3:pass}", "class"],
+              ["try", "try:\n    ${1}\nexcept ${2:Exception} as e:\n    ${3:print(e)}", "try / except"],
+              ["comp", "[${1:x} for ${2:x} in ${3:iterable}]", "list comprehension"],
+              ["ifmain", 'if __name__ == "__main__":\n    ${1}', "main guard"]
+            ],
+            members: {
+              "*": [
+                ["append", "append(${1:item})", "list.append"],
+                ["extend", "extend(${1:items})", "list.extend"],
+                ["pop", "pop(${1})", "list/dict.pop"],
+                ["sort", "sort(${1})", "list.sort in-place"],
+                ["split", 'split("${1: }")', "str.split"],
+                ["join", "join(${1:iterable})", "str.join"],
+                ["strip()", "strip()", "str.strip whitespace"],
+                ["replace", 'replace("${1:old}", "${2:new}")', "str.replace"],
+                ["lower()", "lower()", "str.lower"],
+                ["upper()", "upper()", "str.upper"],
+                ["startswith", 'startswith("${1:prefix}")', "str.startswith"],
+                ["keys()", "keys()", "dict.keys"],
+                ["values()", "values()", "dict.values"],
+                ["items()", "items()", "dict.items"],
+                ["get", 'get("${1:key}", ${2:None})', "dict.get"]
+              ]
+            },
+            docs: {
+              range: "**`range(start, stop[, step])`** — Lazy sequence of integers.",
+              enumerate: "**`enumerate(iterable, start=0)`** — Yields `(index, item)` pairs.",
+              len: "**`len(s)`** — Return the number of items in a container.",
+              zip: "**`zip(*iterables)`** — Iterate multiple sequences together in tuples."
+            }
+          });
+
+          monaco.languages.registerCompletionItemProvider("html", {
+            triggerCharacters: ["!"],
+            provideCompletionItems: (model, position) => {
+              const word = model.getWordUntilPosition(position);
+              const line = model.getLineContent(position.lineNumber);
+              const isBang = line[position.column - 2] === "!";
+              const range = {
+                startLineNumber: position.lineNumber,
+                endLineNumber: position.lineNumber,
+                startColumn: isBang ? position.column - 1 : word.startColumn,
+                endColumn: position.column
+              };
+              const K = monaco.languages.CompletionItemKind.Snippet;
+              const R = monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet;
+              return {
+                suggestions: [
+                  {
+                    label: "!",
+                    kind: K,
+                    detail: "HTML5 boilerplate",
+                    insertText: '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>${1:Document}</title>\n  <link rel="stylesheet" href="${2:style.css}" />\n</head>\n<body>\n  ${3}\n  <script src="${4:script.js}"><\\/script>\n</body>\n</html>',
+                    insertTextRules: R,
+                    sortText: "0_!",
+                    range
+                  },
+                  { label: "linkcss", kind: K, detail: "Link CSS file", insertText: '<link rel="stylesheet" href="${1:style.css}" />', insertTextRules: R, sortText: "0_linkcss", range },
+                  { label: "scriptsrc", kind: K, detail: "Link JS file", insertText: '<script src="${1:script.js}"><\\/script>', insertTextRules: R, sortText: "0_scriptsrc", range }
+                ]
+              };
+            }
+          });
+
           editorLoading.remove();
           monacoEditor = monaco.editor.create(editorHost, {
             model: ensureModel(activeFile),
@@ -1962,6 +2280,20 @@ finally:
             autoClosingQuotes: "always",
             autoSurround: "languageDefined",
             bracketPairColorization: { enabled: true },
+            snippetSuggestions: "top",
+            tabCompletion: "on",
+            linkedEditing: true,
+            autoClosingOvertype: "always",
+            suggestSelection: "first",
+            wordBasedSuggestions: "off",
+            quickSuggestions: { other: true, comments: false, strings: false },
+            snippetSuggestions: "top",
+            tabCompletion: "on",
+            linkedEditing: true,
+            autoClosingOvertype: "always",
+            suggestSelection: "first",
+            wordBasedSuggestions: "off",
+            quickSuggestions: { other: true, comments: false, strings: false },
             renderLineHighlight: "all",
             padding: { top: 12, bottom: 12 }
           });
