@@ -2698,6 +2698,53 @@ finally:
               ["match", "match ${1:val}:\n    case ${2:pattern}:\n        ${3}\n    case _:\n        ${4}", "match / case"]
             ],
             members: {
+              os: [
+                ["getcwd()", "getcwd()", "Current working dir"],
+                ["listdir", 'listdir("${1:.}")', "List directory"],
+                ["path.join", "path.join(${1:a}, ${2:b})", "Join path segments"],
+                ["path.exists", "path.exists(${1:p})", "Check path exists"],
+                ["getenv", 'getenv("${1:VAR}")', "Get env variable"],
+                ["makedirs", "makedirs(${1:path}, exist_ok=True)", "Create folders"]
+              ],
+              sys: [
+                ["stdin", "stdin", "Standard input"],
+                ["stdout", "stdout", "Standard output"],
+                ["argv", "argv", "CLI arguments"],
+                ["exit", "exit(${1:0})", "Exit program"],
+                ["maxsize", "maxsize", "Max integer size"]
+              ],
+              re: [
+                ["search", 'search(r"${1:pattern}", ${2:text})', "Find first match"],
+                ["match", 'match(r"${1:pattern}", ${2:text})', "Match from start"],
+                ["findall", 'findall(r"${1:pattern}", ${2:text})', "Find all matches"],
+                ["sub", 'sub(r"${1:pattern}", "${2:repl}", ${3:text})', "Replace matches"],
+                ["split", 'split(r"${1:pattern}", ${2:text})', "Split by regex"]
+              ],
+              datetime: [
+                ["datetime.now()", "datetime.now()", "Current date & time"],
+                ["date.today()", "date.today()", "Today's date"],
+                ["timedelta", "timedelta(days=${1:1})", "Duration delta"]
+              ],
+              collections: [
+                ["Counter", "Counter(${1:iterable})", "Count frequencies"],
+                ["defaultdict", "defaultdict(${1:list})", "Dict with default factory"],
+                ["deque", "deque(${1:iterable})", "Double-ended queue"],
+                ["namedtuple", 'namedtuple("${1:Name}", [${2:"x", "y"}])', "Named tuple"]
+              ],
+              itertools: [
+                ["permutations", "permutations(${1:iterable}, ${2:r})", "All permutations"],
+                ["combinations", "combinations(${1:iterable}, ${2:r})", "All combinations"],
+                ["product", "product(${1:a}, ${2:b})", "Cartesian product"],
+                ["chain", "chain(${1:a}, ${2:b})", "Chain iterables"],
+                ["accumulate", "accumulate(${1:iterable})", "Prefix sums"]
+              ],
+              heapq: [
+                ["heappush", "heappush(${1:heap}, ${2:item})", "Push to min-heap"],
+                ["heappop", "heappop(${1:heap})", "Pop smallest item"],
+                ["heapify", "heapify(${1:list})", "Transform list to heap"],
+                ["nlargest", "nlargest(${1:k}, ${2:iterable})", "k largest items"],
+                ["nsmallest", "nsmallest(${1:k}, ${2:iterable})", "k smallest items"]
+              ],
               math: [
                 ["sqrt", "sqrt(${1:x})", "Square root"],
                 ["ceil", "ceil(${1:x})", "Round up"],
@@ -2925,44 +2972,103 @@ finally:
       }).join("") || "<p style='color:#666'>Empty markdown cell (double-click to edit)</p>";
     }
 
-    async function runNbPython(code) {
+    function readNbCellInputInline(cellIdx, prefixText) {
+      return new Promise((resolve) => {
+        const row = nbList.children[cellIdx];
+        if (!row) return resolve(null);
+        const body = row.querySelector(".nb-body");
+
+        const wrap = document.createElement("div");
+        wrap.className = "nb-out";
+        wrap.style.display = "flex";
+        wrap.style.alignItems = "center";
+        wrap.style.gap = "4px";
+
+        const label = document.createElement("span");
+        label.style.whiteSpace = "pre-wrap";
+        label.textContent = prefixText || "";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.autocomplete = "off";
+        input.style.cssText = "flex:1;min-width:80px;background:#161b22;border:1px solid #30363d;border-radius:4px;color:#e6edf3;font-family:var(--mono);font-size:12.5px;padding:3px 7px;outline:none;";
+
+        wrap.append(label, input);
+        body.appendChild(wrap);
+        input.focus();
+
+        let done = false;
+        const finish = (val) => {
+          if (done) return;
+          done = true;
+          wrap.remove();
+          resolve(val);
+        };
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); finish(input.value); }
+          else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(null); }
+        });
+      });
+    }
+
+    async function runNbPython(code, inputs) {
       const py = await loadPyodideOnce();
       py.globals.set("__nb_code__", code);
+      py.globals.set("__nb_inputs__", inputs || []);
       const res = await py.runPythonAsync(`
-import sys, io, traceback, ast
-import builtins as _builtins, js as _js
+import sys, io, traceback, ast, builtins as _builtins
 if "__nb_ns__" not in globals():
     __nb_ns__ = {"__name__": "__main__"}
-def _browser_input(prompt=""):
-    _val = _js.prompt(str(prompt))
-    if _val is None:
-        raise EOFError("Input cancelled")
-    print(f"{prompt}{_val}")
-    return str(_val)
-_builtins.input = _browser_input
+
+class _PvNeedInput(BaseException):
+    pass
+
+_pv_list = list(__nb_inputs__)
+_pv_pos = [0]
 _out, _old = io.StringIO(), sys.stdout
 sys.stdout = _out
+
+def _pv_input(prompt=""):
+    if _pv_pos[0] >= len(_pv_list):
+        print(str(prompt) + "__PV_WAIT__", end="")
+        raise _PvNeedInput()
+    _val = str(_pv_list[_pv_pos[0]])
+    _pv_pos[0] += 1
+    print(f"{prompt}{_val}")
+    return _val
+
+_old_input = _builtins.input
+_builtins.input = _pv_input
 _err = ""
+_wait = False
 try:
+    _ns_run = dict(__nb_ns__)
     _tree = ast.parse(__nb_code__, mode="exec")
     if _tree.body and isinstance(_tree.body[-1], ast.Expr):
         _last = _tree.body.pop()
         if _tree.body:
-            exec(compile(_tree, "<cell>", "exec"), __nb_ns__)
-        _val = eval(compile(ast.Expression(_last.value), "<cell>", "eval"), __nb_ns__)
+            exec(compile(_tree, "<cell>", "exec"), _ns_run)
+        _val = eval(compile(ast.Expression(_last.value), "<cell>", "eval"), _ns_run)
         if _val is not None:
             print(repr(_val))
     else:
-        exec(compile(_tree, "<cell>", "exec"), __nb_ns__)
+        exec(compile(_tree, "<cell>", "exec"), _ns_run)
+    __nb_ns__ = _ns_run
+except _PvNeedInput:
+    _wait = True
 except Exception:
     _err = traceback.format_exc()
 finally:
     sys.stdout = _old
-(_out.getvalue(), _err)
+    _builtins.input = _old_input
+(_out.getvalue(), _err, _wait)
 `);
-      const [stdout, stderr] = res.toJs();
-      if (stderr) return { out: (stdout ? stdout + "\n" : "") + stderr.trim(), err: true };
-      return { out: stdout.replace(/\n$/, ""), err: false };
+      const [stdout, stderr, waiting] = res.toJs();
+      if (waiting) {
+        return { out: stdout.replace(/__PV_WAIT__$/, ""), err: false, waiting: true };
+      }
+      if (stderr) return { out: (stdout ? stdout + "\n" : "") + stderr.trim(), err: true, waiting: false };
+      return { out: stdout.replace(/\n$/, ""), err: false, waiting: false };
     }
 
     function updateCellVisual(idx) {
@@ -3014,7 +3120,25 @@ finally:
 
       const t0 = performance.now();
       try {
-        const r = await runNbPython(cell.code);
+        const pyInputs = [];
+        let r = null;
+        for (let step = 0; step < 25; step++) {
+          r = await runNbPython(cell.code, pyInputs);
+          if (!r.waiting) break;
+          const raw = r.out || "";
+          const lastNl = raw.lastIndexOf("\n");
+          cell.out = lastNl >= 0 ? raw.slice(0, lastNl) : "";
+          const promptLine = lastNl >= 0 ? raw.slice(lastNl + 1) : raw;
+          cell.err = false;
+          updateCellVisual(index);
+          setRunStatus("waiting for input...", "");
+          const val = await readNbCellInputInline(index, promptLine);
+          if (val === null) {
+            r = { out: (cell.out ? cell.out + "\n" : "") + "(input cancelled)", err: false };
+            break;
+          }
+          pyInputs.push(val);
+        }
         cell.count = ++nbExecCount;
         cell.out = r.out;
         cell.err = r.err;
