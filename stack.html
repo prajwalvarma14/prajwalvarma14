@@ -1752,6 +1752,16 @@ finally:
       });
     }
 
+    function instrumentJavaForInteractive(code) {
+      if (!/\b(Scanner|BufferedReader|System\.in)\b/.test(code)) return code;
+      const shim = 'System.setIn(new java.io.InputStream(){final java.io.InputStream _i=System.in;public int read()throws java.io.IOException{int b=_i.read();if(b==-1){System.out.print("__PV_WAIT__");System.out.flush();System.exit(0);}return b;}public int read(byte[] buf,int off,int len)throws java.io.IOException{int n=_i.read(buf,off,len);if(n==-1){System.out.print("__PV_WAIT__");System.out.flush();System.exit(0);}return n;}});';
+      const mainRe = /public\s+static\s+void\s+main\s*\([^)]*\)\s*(?:throws\s+[^{]+)?\{/;
+      if (mainRe.test(code)) {
+        return code.replace(mainRe, m => m + shim);
+      }
+      return code;
+    }
+
     function instrumentCForInteractive(code) {
       if (!/\bscanf\s*\(/.test(code)) return code;
       const shim = '\n#include <stdlib.h>\nstatic int _pv_eof(int _r){ if(_r==EOF){ printf("__PV_WAIT__"); fflush(stdout); exit(0); } return _r; }\n#define scanf(...) _pv_eof(scanf(__VA_ARGS__))\n';
@@ -1804,14 +1814,14 @@ finally:
       });
     }
 
-    async function runCInteractive(code) {
-      const wrapped = instrumentCForInteractive(code);
+    async function runCInteractive(code, ext = "c") {
+      const wrapped = ext === "java" ? instrumentJavaForInteractive(code) : instrumentCForInteractive(code);
       const inputs = [];
       let shownLen = 0;
 
       for (let step = 0; step < 25; step++) {
         setRunStatus(step === 0 ? "running..." : "continuing...", "");
-        const res = await runRemote("c", wrapped, inputs.length ? inputs.join("\n") + "\n" : "");
+        const res = await runRemote(ext, wrapped, inputs.length ? inputs.join("\n") + "\n" : "");
         const rawOut = res.stdout || "";
         const waiting = rawOut.endsWith("__PV_WAIT__");
         const cleanOut = waiting ? rawOut.slice(0, -11) : rawOut;
@@ -1868,12 +1878,12 @@ finally:
         refreshPreview();
       } else if (ext === "py") {
         await runPython(code, stdin);
-      } else if (ext === "c" && /\bscanf\s*\(/.test(code)) {
+      } else if ((ext === "c" && /\bscanf\s*\(/.test(code)) || (ext === "java" && /\b(Scanner|BufferedReader|System\.in)\b/.test(code))) {
         switchPanel("console");
         clearConsole();
         runBtn.disabled = true;
         try {
-          await runCInteractive(code);
+          await runCInteractive(code, ext);
         } catch (e) {
           logLine(String(e.message || e), "err");
           setRunStatus("remote error", "err");
@@ -2447,7 +2457,54 @@ finally:
                 ["printf", 'printf("${1:%s}%n"${2});', "Formatted print"],
                 ["flush()", "flush()", "Flush stream"]
               ],
+              java: [
+                ["util.*", "util.*;", "Utility classes (Scanner, ArrayList, ...)"],
+                ["util.Scanner", "util.Scanner;", "Read input from stdin"],
+                ["util.ArrayList", "util.ArrayList;", "Dynamic array"],
+                ["util.HashMap", "util.HashMap;", "Key-value map"],
+                ["util.HashSet", "util.HashSet;", "Unique set"],
+                ["util.Arrays", "util.Arrays;", "Array helpers"],
+                ["util.Collections", "util.Collections;", "Collection helpers"],
+                ["io.*", "io.*;", "I/O classes"],
+                ["math.BigInteger", "math.BigInteger;", "Arbitrary-precision int"]
+              ],
+              util: [
+                ["*", "*;", "Import all utilities"],
+                ["Scanner", "Scanner;", "Read input from stdin"],
+                ["ArrayList", "ArrayList;", "Dynamic array"],
+                ["LinkedList", "LinkedList;", "Doubly-linked list"],
+                ["HashMap", "HashMap;", "Key-value map"],
+                ["HashSet", "HashSet;", "Unique set"],
+                ["TreeMap", "TreeMap;", "Sorted map"],
+                ["TreeSet", "TreeSet;", "Sorted set"],
+                ["Arrays", "Arrays;", "Array helpers"],
+                ["Collections", "Collections;", "Collection helpers"],
+                ["PriorityQueue", "PriorityQueue;", "Heap / priority queue"],
+                ["ArrayDeque", "ArrayDeque;", "Deque / queue"],
+                ["Stack", "Stack;", "LIFO stack"],
+                ["Random", "Random;", "Random generator"]
+              ],
+              String: [
+                ["valueOf", "valueOf(${1:x})", "Convert to String"],
+                ["format", 'format("${1:%s}", ${2:arg})', "Formatted String"],
+                ["join", 'join("${1:, }", ${2:items})', "Join strings"]
+              ],
+              Double: [
+                ["parseDouble", "parseDouble(${1:str})", "String to double"],
+                ["valueOf", "valueOf(${1:x})", "To Double"],
+                ["MAX_VALUE", "MAX_VALUE", "Max double"],
+                ["MIN_VALUE", "MIN_VALUE", "Min positive double"]
+              ],
+              Long: [
+                ["parseLong", "parseLong(${1:str})", "String to long"],
+                ["valueOf", "valueOf(${1:x})", "To Long"],
+                ["MAX_VALUE", "MAX_VALUE", "Max long"],
+                ["MIN_VALUE", "MIN_VALUE", "Min long"]
+              ],
               System: [
+                ["out", "out", "Standard output stream"],
+                ["err", "err", "Standard error stream"],
+                ["in", "in", "Standard input stream"],
                 ["out.println", "out.println(${1});", "Print line"],
                 ["out.print", "out.print(${1});", "Print"],
                 ["out.printf", 'out.printf("${1:%s}%n"${2});', "Formatted print"],
@@ -2770,6 +2827,7 @@ finally:
             suggestSelection: "first",
             wordBasedSuggestions: "off",
             quickSuggestions: { other: true, comments: false, strings: false },
+            suggestOnTriggerCharacters: true,
             snippetSuggestions: "top",
             tabCompletion: "on",
             linkedEditing: true,
@@ -2777,6 +2835,7 @@ finally:
             suggestSelection: "first",
             wordBasedSuggestions: "off",
             quickSuggestions: { other: true, comments: false, strings: false },
+            suggestOnTriggerCharacters: true,
             renderLineHighlight: "all",
             padding: { top: 12, bottom: 12 }
           });
