@@ -1258,29 +1258,47 @@ int main(void) {
       return d.toTimeString().slice(0, 8);
     }
 
-    function logLine(text, kind) {
-      const row = document.createElement("div");
-      row.className = "log-row " + (kind || "");
-      const ts = document.createElement("span");
-      ts.className = "ts";
-      ts.textContent = nowStamp();
-      const body = document.createElement("span");
-      body.textContent = text;
-      row.append(ts, body);
-      consoleLog.appendChild(row);
+    const consoleBuckets = {};
+    function consoleKey(file) {
+      const f = file || activeFile;
+      const e = extOf(f);
+      return (e === "html" || e === "css" || e === "js") ? "__web__" : f;
+    }
+
+    function renderConsoleBucket() {
+      const items = consoleBuckets[consoleKey()] || [];
+      consoleLog.innerHTML = "";
+      let errs = 0;
+      items.forEach(({ ts, text, kind }) => {
+        const row = document.createElement("div");
+        row.className = "log-row " + (kind || "");
+        const t = document.createElement("span");
+        t.className = "ts";
+        t.textContent = ts;
+        const body = document.createElement("span");
+        body.textContent = text;
+        row.append(t, body);
+        consoleLog.appendChild(row);
+        if (kind === "err") errs += 1;
+      });
       consoleLog.scrollTop = consoleLog.scrollHeight;
-      logCount += 1;
-      if (kind === "err") errCount += 1;
+      logCount = items.length;
+      errCount = errs;
       logPill.textContent = String(logCount);
       logPill.classList.toggle("has-err", errCount > 0);
     }
 
-    function clearConsole() {
-      consoleLog.innerHTML = "";
-      logCount = 0;
-      errCount = 0;
-      logPill.textContent = "0";
-      logPill.classList.remove("has-err");
+    function logLine(text, kind, explicitKey) {
+      const k = explicitKey || consoleKey();
+      if (!consoleBuckets[k]) consoleBuckets[k] = [];
+      consoleBuckets[k].push({ ts: nowStamp(), text, kind: kind || "" });
+      if (k === consoleKey()) renderConsoleBucket();
+    }
+
+    function clearConsole(explicitKey) {
+      const k = explicitKey || consoleKey();
+      consoleBuckets[k] = [];
+      if (k === consoleKey()) renderConsoleBucket();
     }
 
     function switchPanel(panel) {
@@ -1347,7 +1365,7 @@ int main(void) {
 
     window.addEventListener("message", (ev) => {
       if (!ev.data || ev.data.source !== "pv-preview") return;
-      logLine(ev.data.text, ev.data.level);
+      logLine(ev.data.text, ev.data.level, "__web__");
     });
 
     function getCode() {
@@ -1411,9 +1429,7 @@ int main(void) {
         return;
       }
 
-      const group = isBottomDock ? "compiled" : "web";
-      if (window._lastConsoleGroup && window._lastConsoleGroup !== group) clearConsole();
-      window._lastConsoleGroup = group;
+      renderConsoleBucket();
       stdinBox.style.display = isBottomDock ? "block" : "none";
       ptabPreview.style.display = isBottomDock ? "none" : "inline-flex";
       reloadBtn.style.display = isBottomDock ? "none" : "inline-flex";
