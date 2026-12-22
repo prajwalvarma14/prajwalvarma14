@@ -1411,6 +1411,10 @@ int main(void) {
         return;
       }
 
+      const group = isBottomDock ? "compiled" : "web";
+      if (window._lastConsoleGroup && window._lastConsoleGroup !== group) clearConsole();
+      window._lastConsoleGroup = group;
+      stdinBox.style.display = isBottomDock ? "block" : "none";
       ptabPreview.style.display = isBottomDock ? "none" : "inline-flex";
       reloadBtn.style.display = isBottomDock ? "none" : "inline-flex";
       popoutBtn.style.display = isBottomDock ? "none" : "inline-flex";
