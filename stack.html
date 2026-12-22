@@ -793,6 +793,27 @@
       padding: 1px 5px;
       border-radius: 4px;
     }
+    .inline-stdin-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px;
+      border-bottom: 1px solid #161b22;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .inline-stdin-prompt { color: var(--accent); white-space: nowrap; }
+    .inline-stdin-input {
+      flex: 1;
+      min-width: 120px;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      padding: 2px 0;
+    }
   </style>
 </head>
 <body>
@@ -1684,6 +1705,53 @@ finally:
       document.body.appendChild(frame);
     }
 
+    function askInlineStdin(promptLabel) {
+      return new Promise((resolve) => {
+        const row = document.createElement("div");
+        row.className = "inline-stdin-row";
+
+        const ts = document.createElement("span");
+        ts.className = "ts";
+        ts.style.color = "#484f58";
+        ts.style.fontSize = "11px";
+        ts.textContent = nowStamp();
+
+        const label = document.createElement("span");
+        label.className = "inline-stdin-prompt";
+        label.textContent = (promptLabel || ">") + " ";
+
+        const input = document.createElement("input");
+        input.className = "inline-stdin-input";
+        input.type = "text";
+        input.placeholder = "type input and press Enter (spaces for multiple values)";
+        input.autocomplete = "off";
+
+        row.append(ts, label, input);
+        consoleLog.appendChild(row);
+        consoleLog.scrollTop = consoleLog.scrollHeight;
+        input.focus();
+
+        let done = false;
+        const finish = (val) => {
+          if (done) return;
+          done = true;
+          row.remove();
+          if (val !== null) logLine(`${promptLabel || ">"} ${val}`, "sys");
+          resolve(val);
+        };
+
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            finish(input.value);
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            finish(null);
+          }
+        });
+      });
+    }
+
     async function triggerRun() {
       const code = getCode();
       const stdin = stdinInput.value;
@@ -1704,16 +1772,18 @@ finally:
         runBtn.disabled = true;
         let finalStdin = "";
         const needsStdin = /\b(scanf|fgets|getchar|gets|cin|Scanner|BufferedReader|System\.in)\b/.test(code);
-        if (needsStdin && !finalStdin.trim()) {
+        if (needsStdin) {
           const promptMatches = [...code.matchAll(/(?:printf|System\.out\.println|System\.out\.print)\s*\(\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g)];
           const hint = promptMatches.length
             ? promptMatches[promptMatches.length - 1][1].replace(/\\n|\\t/g, " ").trim()
-            : "Program input (stdin)";
-          const entered = window.prompt(hint + "\n(For loops or multiple inputs, separate values with spaces — e.g. 10 20 30)");
-          if (entered !== null) {
-            finalStdin = entered;
-            /* smart popup handles stdin directly */
+            : ">";
+          const entered = await askInlineStdin(hint);
+          if (entered === null) {
+            runBtn.disabled = false;
+            setRunStatus("cancelled", "");
+            return;
           }
+          finalStdin = entered;
         }
         setRunStatus("running remote...", "");
         try {
