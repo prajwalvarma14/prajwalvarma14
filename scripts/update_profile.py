@@ -575,10 +575,10 @@ def write_toolkit_svgs(active_techs: set[str]) -> None:
 
     def key_state(name: str, base_color: str) -> tuple[str, str, str, str]:
         is_on = name in active_techs
-        rim_opacity = "1" if is_on else ".22"
-        body_opacity = "1" if is_on else ".55"
-        text_fill = "#ffffff" if is_on else "#94a6bd"
-        led = f'<circle cx="55" cy="9" r="2.2" fill="{base_color}"/>' if is_on else ""
+        rim_opacity = ".85"
+        body_opacity = "1"
+        text_fill = "#ffffff"
+        led = ""
         return rim_opacity, body_opacity, text_fill, led
 
     def render_key_def(rim_opacity_default: str = ".7") -> str:
