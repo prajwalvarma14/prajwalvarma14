@@ -2373,10 +2373,10 @@ finally:
             funcs: [
               ["printf", 'printf("${1:%s}\\n"${2});', "stdio.h"],
               ["fprintf", 'fprintf(${1:stderr}, "${2:%s}\\n"${3});', "stdio.h"],
-              ["sprintf", 'sprintf(${1:buf}, "${2:%s}"${3});', "stdio.h"],
-              ["scanf", 'scanf("${1:%d}", &${2:var});', "stdio.h"],
+              ["sprintf", 'sprintf(${1:buf}, "${2}"${3});', "stdio.h"],
+              ["scanf", 'scanf("${1}", &${2});', "stdio.h"],
               ["fgets", "fgets(${1:buf}, sizeof(${1:buf}), stdin);", "stdio.h"],
-              ["puts", 'puts("${1:text}");', "stdio.h"],
+              ["puts", 'puts("${1}");', "stdio.h"],
               ["putchar", "putchar(${1:ch});", "stdio.h"],
               ["getchar", "getchar()", "stdio.h"],
               ["strlen", "strlen(${1:str})", "string.h"],
@@ -2438,7 +2438,7 @@ finally:
             funcs: [
               ["System.out.println", "System.out.println(${1});", "Print line"],
               ["System.out.print", "System.out.print(${1});", "Print"],
-              ["System.out.printf", 'System.out.printf("${1:%s}%n"${2});', "Formatted print"],
+              ["System.out.printf", 'System.out.printf("${1}"${2});', "Formatted print"],
               ["Integer.parseInt", "Integer.parseInt(${1:str})", "String to int"],
               ["Double.parseDouble", "Double.parseDouble(${1:str})", "String to double"],
               ["Arrays.sort", "Arrays.sort(${1:arr});", "Sort array"],
@@ -2449,7 +2449,7 @@ finally:
               ["sout", "System.out.println(${1});", "Print line"],
               ["println", "System.out.println(${1});", "System.out.println"],
               ["print", "System.out.print(${1});", "System.out.print"],
-              ["printf", 'System.out.printf("${1:%s}%n"${2});', "System.out.printf"],
+              ["printf", 'System.out.printf("${1}"${2});', "System.out.printf"],
               ["psvm", "public static void main(String[] args) {\n  ${1}\n}", "main method"],
               ["main", "public static void main(String[] args) {\n  ${1}\n}", "main method"],
               ["if", "if (${1:condition}) {\n  ${2}\n}", "if statement"],
@@ -2463,13 +2463,13 @@ finally:
             members: {
               java: [["util.*", "util.*;", "Utility package"], ["util.Scanner", "util.Scanner;", "Scanner"], ["util.ArrayList", "util.ArrayList;", "ArrayList"], ["util.HashMap", "util.HashMap;", "HashMap"], ["util.Arrays", "util.Arrays;", "Arrays"], ["io.*", "io.*;", "I/O package"]],
               util: [["*", "*;", "All utilities"], ["Scanner", "Scanner;", "Scanner"], ["ArrayList", "ArrayList;", "ArrayList"], ["HashMap", "HashMap;", "HashMap"], ["HashSet", "HashSet;", "HashSet"], ["Arrays", "Arrays;", "Arrays"], ["Collections", "Collections;", "Collections"], ["Stack", "Stack;", "Stack"], ["PriorityQueue", "PriorityQueue;", "PriorityQueue"]],
-              System: [["out", "out", "Output stream"], ["err", "err", "Error stream"], ["in", "in", "Input stream"], ["out.println", "out.println(${1});", "Print line"], ["out.print", "out.print(${1});", "Print"], ["out.printf", 'out.printf("${1:%s}%n"${2});', "Formatted print"], ["currentTimeMillis", "currentTimeMillis()", "Epoch ms"], ["exit", "exit(${1:0});", "Exit"]],
-              out: [["println", "println(${1});", "Print line"], ["print", "print(${1});", "Print"], ["printf", 'printf("${1:%s}%n"${2});', "Formatted print"], ["flush()", "flush()", "Flush"]],
+              System: [["out", "out", "Output stream"], ["err", "err", "Error stream"], ["in", "in", "Input stream"], ["out.println", "out.println(${1});", "Print line"], ["out.print", "out.print(${1});", "Print"], ["out.printf", 'out.printf("${1}"${2});', "Formatted print"], ["currentTimeMillis", "currentTimeMillis()", "Epoch ms"], ["exit", "exit(${1:0});", "Exit"]],
+              out: [["println", "println(${1});", "Print line"], ["print", "print(${1});", "Print"], ["printf", 'printf("${1}"${2});', "Formatted print"], ["flush()", "flush()", "Flush"]],
               Math: [["max", "max(${1:a}, ${2:b})", "Max"], ["min", "min(${1:a}, ${2:b})", "Min"], ["abs", "abs(${1:x})", "Abs"], ["sqrt", "sqrt(${1:x})", "Sqrt"], ["pow", "pow(${1:a}, ${2:b})", "Power"], ["PI", "PI", "Pi"]],
               Arrays: [["sort", "sort(${1:arr});", "Sort"], ["toString", "toString(${1:arr})", "Format"], ["fill", "fill(${1:arr}, ${2:val});", "Fill"], ["binarySearch", "binarySearch(${1:arr}, ${2:key})", "Binary search"]],
               Collections: [["sort", "sort(${1:list});", "Sort"], ["reverse", "reverse(${1:list});", "Reverse"], ["max", "max(${1:list})", "Max"], ["min", "min(${1:list})", "Min"]],
               Integer: [["parseInt", "parseInt(${1:s})", "Parse int"], ["valueOf", "valueOf(${1:x})", "Box"], ["MAX_VALUE", "MAX_VALUE", "Max int"], ["MIN_VALUE", "MIN_VALUE", "Min int"]],
-              "*": [["length()", "length()", "String length"], ["charAt", "charAt(${1:i})", "Char"], ["substring", "substring(${1:a}, ${2:b})", "Slice"], ["equals", "equals(${1:o})", "Equals"], ["split", 'split("${1: }")', "Split"], ["trim()", "trim()", "Trim"], ["add", "add(${1:x})", "Add"], ["get", "get(${1:i})", "Get"], ["put", "put(${1:k}, ${2:v})", "Put"], ["size()", "size()", "Size"], ["nextInt()", "nextInt()", "Read int"], ["nextLine()", "nextLine()", "Read line"], ["next()", "next()", "Read token"]]
+              "*": [["length()", "length()", "String length"], ["charAt", "charAt(${1:i})", "Char"], ["substring", "substring(${1:a}, ${2:b})", "Slice"], ["equals", "equals(${1:o})", "Equals"], ["split", 'split("${1}")', "Split"], ["trim()", "trim()", "Trim"], ["add", "add(${1:x})", "Add"], ["get", "get(${1:i})", "Get"], ["put", "put(${1:k}, ${2:v})", "Put"], ["size()", "size()", "Size"], ["nextInt()", "nextInt()", "Read int"], ["nextLine()", "nextLine()", "Read line"], ["next()", "next()", "Read token"]]
             },
             docs: {
               System: "**`java.lang.System`** — Standard I/O (`System.out`, `System.in`).",
@@ -2514,7 +2514,7 @@ finally:
               math: [["sqrt", "sqrt(${1:x})", "Sqrt"], ["ceil", "ceil(${1:x})", "Ceil"], ["floor", "floor(${1:x})", "Floor"], ["gcd", "gcd(${1:a}, ${2:b})", "GCD"], ["pi", "pi", "Pi"]],
               collections: [["Counter", "Counter(${1:it})", "Counter"], ["defaultdict", "defaultdict(${1:list})", "defaultdict"], ["deque", "deque(${1:it})", "deque"]],
               json: [["loads", "loads(${1:s})", "Parse JSON"], ["dumps", "dumps(${1:obj}, indent=2)", "Dump JSON"]],
-              "*": [["append", "append(${1:x})", "list.append"], ["pop", "pop(${1})", "pop"], ["sort", "sort(${1})", "sort"], ["split", 'split("${1: }")', "str.split"], ["join", "join(${1:it})", "str.join"], ["strip()", "strip()", "str.strip"], ["replace", 'replace("${1:a}", "${2:b}")', "str.replace"], ["keys()", "keys()", "dict.keys"], ["values()", "values()", "dict.values"], ["items()", "items()", "dict.items"], ["get", 'get("${1:k}", ${2:None})', "dict.get"]]
+              "*": [["append", "append(${1:x})", "list.append"], ["pop", "pop(${1})", "pop"], ["sort", "sort(${1})", "sort"], ["split", 'split("${1}")', "str.split"], ["join", "join(${1:it})", "str.join"], ["strip()", "strip()", "str.strip"], ["replace", 'replace("${1}", "${2}")', "str.replace"], ["keys()", "keys()", "dict.keys"], ["values()", "values()", "dict.values"], ["items()", "items()", "dict.items"], ["get", 'get("${1}", ${2})', "dict.get"]]
             },
             docs: {
               range: "**`range(start, stop[, step])`** — Integer sequence.",
@@ -2533,9 +2533,9 @@ finally:
               const K = monaco.languages.CompletionItemKind.Snippet;
               const R = monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet;
               return { suggestions: [
-                { label: "!", kind: K, detail: "HTML5 boilerplate", insertText: '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>${1:Document}</title>\n  <link rel="stylesheet" href="${2:style.css}" />\n</head>\n<body>\n  ${3}\n  <script src="${4:script.js}"><\\/script>\n</body>\n</html>', insertTextRules: R, sortText: "0_!", range },
-                { label: "linkcss", kind: K, detail: "Link CSS", insertText: '<link rel="stylesheet" href="${1:style.css}" />', insertTextRules: R, sortText: "0_linkcss", range },
-                { label: "scriptsrc", kind: K, detail: "Link JS", insertText: '<script src="${1:script.js}"><\\/script>', insertTextRules: R, sortText: "0_scriptsrc", range }
+                { label: "!", kind: K, detail: "HTML5 boilerplate", insertText: '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1" />\n  <title>${1:Document}</title>\n  <link rel="stylesheet" href="${2}" />\n</head>\n<body>\n  ${3}\n  <script src="${4}"><\\/script>\n</body>\n</html>', insertTextRules: R, sortText: "0_!", range },
+                { label: "linkcss", kind: K, detail: "Link CSS", insertText: '<link rel="stylesheet" href="${1}" />', insertTextRules: R, sortText: "0_linkcss", range },
+                { label: "scriptsrc", kind: K, detail: "Link JS", insertText: '<script src="${1}"><\\/script>', insertTextRules: R, sortText: "0_scriptsrc", range }
               ]};
             }
           });
