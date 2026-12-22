@@ -41,8 +41,7 @@ I’m a **CSE (AI/ML) undergraduate** at Vidyavardhaka College of Engineering in
 My strongest skill is **cognitive endurance**. I’m happy to spend hours tracking down a bug that only appears when the whole system runs together. I’ve competed in several hackathons and won one.
 
 <p>
-  <img src="./assets/toolkit.svg" width="284" alt="Python, C, JavaScript and HTML" />
-  <img src="./assets/toolkit-2.svg" width="284" alt="CSS, Unity, IoT and ESP32" />
+  <img src="https://skillicons.dev/icons?i=python,c,javascript,html,css,unity,arduino" alt="Skills" />
 </p>
 
 <br clear="right" />
