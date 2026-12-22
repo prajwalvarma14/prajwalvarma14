@@ -1702,9 +1702,20 @@ finally:
         switchPanel("console");
         clearConsole();
         runBtn.disabled = true;
+        let finalStdin = stdin;
+        const needsStdin = /\b(scanf|fgets|getchar|gets|cin|Scanner|BufferedReader|System\.in)\b/.test(code);
+        if (needsStdin && !finalStdin.trim()) {
+          const entered = window.prompt("Program input (stdin) — separate multiple values with spaces:");
+          if (entered !== null) {
+            finalStdin = entered;
+            stdinInput.value = entered;
+            stdinBox.classList.add("open");
+            stdinArrow.innerHTML = "&#9662;";
+          }
+        }
         setRunStatus("running remote...", "");
         try {
-          const res = await runRemote(ext, code, stdin);
+          const res = await runRemote(ext, code, finalStdin);
           if (res.stdout) logLine(res.stdout.trim(), "ok");
           if (res.stderr) logLine(res.stderr.trim(), COMPILER_ENDPOINT ? "err" : "sys");
           setRunStatus(res.exitCode ? `exit ${res.exitCode}` : (COMPILER_ENDPOINT ? "done" : "hook ready"), res.exitCode ? "err" : "ok");
@@ -2218,6 +2229,9 @@ finally:
             ],
             snippets: [
               ["sout", "System.out.println(${1});", "Print line"],
+              ["println", "System.out.println(${1});", "System.out.println"],
+              ["print", "System.out.print(${1});", "System.out.print"],
+              ["printf", 'System.out.printf("${1:%s}%n"${2});', "System.out.printf"],
               ["souf", 'System.out.printf("${1:%s}%n", ${2});', "Formatted print"],
               ["psvm", "public static void main(String[] args) {\n  ${1}\n}", "main method"],
               ["main", "public static void main(String[] args) {\n  ${1}\n}", "main method"],
@@ -2237,6 +2251,12 @@ finally:
               ["set", "Set<${1:Integer}> ${2:set} = new HashSet<>();", "HashSet"]
             ],
             members: {
+              out: [
+                ["println", "println(${1});", "Print line"],
+                ["print", "print(${1});", "Print without newline"],
+                ["printf", 'printf("${1:%s}%n"${2});', "Formatted print"],
+                ["flush()", "flush()", "Flush stream"]
+              ],
               System: [
                 ["out.println", "out.println(${1});", "Print line"],
                 ["out.print", "out.print(${1});", "Print"],
@@ -2661,8 +2681,16 @@ finally:
       py.globals.set("__nb_code__", code);
       const res = await py.runPythonAsync(`
 import sys, io, traceback, ast
+import builtins as _builtins, js as _js
 if "__nb_ns__" not in globals():
     __nb_ns__ = {"__name__": "__main__"}
+def _browser_input(prompt=""):
+    _val = _js.prompt(str(prompt))
+    if _val is None:
+        raise EOFError("Input cancelled")
+    print(f"{prompt}{_val}")
+    return str(_val)
+_builtins.input = _browser_input
 _out, _old = io.StringIO(), sys.stdout
 sys.stdout = _out
 _err = ""
