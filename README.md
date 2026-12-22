@@ -40,15 +40,20 @@ I’m a **CSE (AI/ML) undergraduate** at Vidyavardhaka College of Engineering in
 
 My strongest skill is **cognitive endurance**. I’m happy to spend hours tracking down a bug that only appears when the whole system runs together. I’ve competed in several hackathons and won one.
 
-<p align="center">
-  <a href="https://github.com/prajwalvarma14?tab=repositories" title="Python — where raw data, AI pipelines, and stubborn automation come alive"><img src="https://skillicons.dev/icons?i=python" width="44" alt="Python" /></a>&nbsp;
-  <a href="https://github.com/prajwalvarma14?tab=repositories" title="C — close to the silicon, zero hand-holding, pure signal"><img src="https://skillicons.dev/icons?i=c" width="44" alt="C" /></a>&nbsp;
-  <a href="https://github.com/prajwalvarma14?tab=repositories" title="JavaScript — turning static pages into tools people actually touch"><img src="https://skillicons.dev/icons?i=javascript" width="44" alt="JavaScript" /></a>&nbsp;
-  <a href="https://github.com/prajwalvarma14?tab=repositories" title="HTML — the skeleton under every interface I ship"><img src="https://skillicons.dev/icons?i=html" width="44" alt="HTML" /></a>&nbsp;
-  <a href="https://github.com/prajwalvarma14?tab=repositories" title="CSS — making complex systems feel calm at first glance"><img src="https://skillicons.dev/icons?i=css" width="44" alt="CSS" /></a>&nbsp;
-  <a href="https://github.com/prajwalvarma14?tab=repositories" title="Unity — interactive 3D worlds and spatial thinking"><img src="https://skillicons.dev/icons?i=unity" width="44" alt="Unity" /></a>&nbsp;
-  <a href="https://github.com/prajwalvarma14?tab=repositories" title="IoT & ESP32 — software that leaves the screen and reads the physical world"><img src="https://skillicons.dev/icons?i=arduino" width="44" alt="IoT and ESP32" /></a>&nbsp;
-</p>
+<div align="center">
+  <table>
+    <tr>
+    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="Python — where raw data, AI pipelines, and stubborn automation come alive"><img src="https://skillicons.dev/icons?i=python" width="44" alt="Python" /></a><br /><sub><b>Python</b></sub></td>
+    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="C — close to the silicon, zero hand-holding, pure signal"><img src="https://skillicons.dev/icons?i=c" width="44" alt="C" /></a><br /><sub><b>C</b></sub></td>
+    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="JavaScript — turning static pages into tools people actually touch"><img src="https://skillicons.dev/icons?i=javascript" width="44" alt="JS" /></a><br /><sub><b>JS</b></sub></td>
+    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="HTML — the skeleton under every interface I ship"><img src="https://skillicons.dev/icons?i=html" width="44" alt="HTML" /></a><br /><sub><b>HTML</b></sub></td>
+    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="CSS — making complex systems feel calm at first glance"><img src="https://skillicons.dev/icons?i=css" width="44" alt="CSS" /></a><br /><sub><b>CSS</b></sub></td>
+    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="Unity — interactive 3D worlds and spatial thinking"><img src="https://skillicons.dev/icons?i=unity" width="44" alt="Unity" /></a><br /><sub><b>Unity</b></sub></td>
+    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="IoT & ESP32 — software that leaves the screen and reads the physical world"><img src="https://skillicons.dev/icons?i=arduino" width="44" alt="IoT" /></a><br /><sub><b>IoT</b></sub></td>
+    </tr>
+  </table>
+  <sub>Hover any icon for a note · Built with Python, C, Web, Unity &amp; IoT</sub>
+</div>
 
 <br clear="right" />
 
