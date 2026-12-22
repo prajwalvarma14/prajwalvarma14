@@ -668,7 +668,7 @@
     <div class="st-group">
       <span id="st-cursor">Ln 1, Col 1</span>
       <span id="st-lang">HTML</span>
-      <button class="st-btn" id="st-wrap" title="Toggle word wrap">Wrap: Off</button>
+      <button class="st-btn" id="st-wrap" title="Toggle word wrap">Wrap: On</button>
       <button class="st-btn" id="st-font-dec" title="Decrease font">A-</button>
       <button class="st-btn" id="st-font-inc" title="Increase font">A+</button>
     </div>
@@ -929,7 +929,7 @@ int main(void) {
     let logCount = 0;
     let errCount = 0;
     let fontSize = 13.5;
-    let wordWrap = false;
+    let wordWrap = true;
     let monacoEditor = null;
     let monacoModels = {};
     let fallbackEl = null;
@@ -1022,8 +1022,13 @@ int main(void) {
     function switchPanel(panel) {
       ptabPreview.classList.toggle("active", panel === "preview");
       ptabConsole.classList.toggle("active", panel === "console");
-      previewPane.style.display = panel === "preview" ? "flex" : "none";
-      consolePane.style.display = panel === "console" ? "flex" : "none";
+      if (panel === "preview") {
+        previewPane.style.cssText = "flex:1;min-height:0;display:flex;flex-direction:column;";
+        consolePane.style.display = "none";
+      } else {
+        previewPane.style.cssText = "flex:0 0 0;height:0;overflow:hidden;visibility:hidden;";
+        consolePane.style.display = "flex";
+      }
     }
 
     function getPreviewEntry() {
@@ -1073,7 +1078,7 @@ int main(void) {
         previewEl.srcdoc = `<!doctype html><html><body style="font-family:sans-serif;padding:24px;color:#57606a;">No HTML file yet. Click <b>+</b> to create <code>index.html</code>.</body></html>`;
         return;
       }
-      previewEl.srcdoc = bundleHtml(entry, true);
+      previewEl.srcdoc = bundleHtml(entry, true) + `\n<!-- rev:${Date.now()}_${Math.random()} -->`;
     }
 
     window.addEventListener("message", (ev) => {
@@ -1441,7 +1446,7 @@ finally:
       sidebarEl.classList.toggle("hidden");
       resizerSide.classList.toggle("hidden");
     });
-    ptabPreview.addEventListener("click", () => { switchPanel("preview"); refreshPreview(); });
+    ptabPreview.addEventListener("click", () => { switchPanel("preview"); });
     ptabConsole.addEventListener("click", () => switchPanel("console"));
     runBtn.addEventListener("click", triggerRun);
     reloadBtn.addEventListener("click", () => { refreshPreview(); setRunStatus("reloaded", "ok"); });
@@ -1599,6 +1604,7 @@ finally:
             tabSize: 2,
             automaticLayout: true,
             minimap: { enabled: false },
+            wordWrap: "on",
             scrollBeyondLastLine: false,
             smoothScrolling: true,
             cursorBlinking: "smooth",
