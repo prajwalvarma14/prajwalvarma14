@@ -4,127 +4,63 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>prajwalvarma14 / stack</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
   <style>
     :root {
       --bg: #0d1117;
+      --bg-deep: #010409;
       --surface: #161b22;
+      --hover: #21262d;
       --border: #30363d;
       --text: #e6edf3;
       --muted: #8b949e;
       --accent: #58a6ff;
       --ok: #3fb950;
       --err: #f85149;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
     }
     * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-    }
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 40px 24px 56px;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 24px;
-      font-size: 14px;
-    }
-    .brand { color: var(--muted); }
-    .brand strong { color: var(--text); font-weight: 600; }
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      margin-left: 16px;
-    }
-    .nav-links a:hover { color: var(--text); }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 32px;
-    }
-    .tab {
-      background: none;
-      border: 0;
-      border-bottom: 2px solid transparent;
-      color: var(--muted);
-      font-size: 14px;
-      padding: 0 0 10px;
-      cursor: pointer;
-    }
-    .tab:hover { color: var(--text); }
-    .tab.active {
-      color: var(--text);
-      border-bottom-color: var(--text);
-      font-weight: 500;
-    }
-    h1 {
-      font-size: 32px;
-      margin: 0 0 6px;
-      letter-spacing: -0.02em;
-    }
-    .tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
-    .summary {
-      font-size: 16px;
-      margin: 0 0 28px;
-      max-width: 68ch;
-    }
-    .cols {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-      border-top: 1px solid var(--border);
-      padding-top: 20px;
-      margin-bottom: 24px;
-    }
-    .label {
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    .cols p {
-      margin: 0;
-      font-size: 14px;
-      color: #c9d1d9;
-    }
-    .editor-box {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #010409;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
       overflow: hidden;
     }
-    .editor-head {
+
+    /* Top bar */
+    .topbar {
+      height: 44px;
+      flex-shrink: 0;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
       background: var(--surface);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
     }
-    .actions {
+    .brand {
       display: flex;
       align-items: center;
       gap: 8px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .brand strong { color: var(--text); font-weight: 600; }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
     }
     .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       background: transparent;
       border: 1px solid var(--border);
       color: var(--text);
@@ -134,230 +70,664 @@
       cursor: pointer;
       text-decoration: none;
       font-family: inherit;
+      white-space: nowrap;
     }
-    .btn:hover { background: #21262d; }
+    .btn:hover { background: var(--hover); }
     .btn.primary {
       background: #238636;
       border-color: #2ea043;
-      color: #ffffff;
+      color: #fff;
       font-weight: 500;
     }
     .btn.primary:hover { background: #2ea043; }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
-    textarea.code {
-      width: 100%;
-      min-height: 150px;
-      border: 0;
-      outline: none;
-      resize: vertical;
-      background: #010409;
-      color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      line-height: 1.55;
-      padding: 14px 16px;
-      tab-size: 2;
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+    .ext-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      padding: 0 4px;
+      white-space: nowrap;
     }
-    pre.code {
-      margin: 0;
-      padding: 14px 16px;
-      overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      line-height: 1.55;
-      color: var(--text);
+    .ext-link:hover { color: var(--text); }
+
+    /* Main IDE shell */
+    .shell {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 205px 1fr;
     }
-    .out-box {
-      border-top: 1px solid var(--border);
-      background: #0d1117;
+
+    /* Sidebar explorer */
+    .sidebar {
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
     }
-    .out-head {
-      padding: 6px 12px;
+    .side-head {
+      padding: 10px 12px 6px;
       font-size: 11px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
-      border-bottom: 1px solid #21262d;
+    }
+    .file-list {
       display: flex;
+      flex-direction: column;
+      padding: 0 6px 12px;
+      gap: 1px;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
-    }
-    .out-text {
-      margin: 0;
-      padding: 12px 16px;
-      min-height: 44px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      white-space: pre-wrap;
-      color: #c9d1d9;
-    }
-    .out-text.err { color: var(--err); }
-    .out-text.ok { color: var(--ok); }
-    iframe.preview {
+      gap: 8px;
       width: 100%;
-      height: 180px;
+      background: none;
       border: 0;
-      background: #ffffff;
-      display: block;
+      border-radius: 6px;
+      color: #c9d1d9;
+      font-size: 13px;
+      padding: 6px 8px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--mono);
     }
-    footer {
+    .file-item:hover { background: var(--surface); }
+    .file-item.active {
+      background: #1f2937;
+      color: var(--text);
+    }
+    .file-left {
       display: flex;
-      justify-content: space-between;
-      margin-top: 32px;
-      padding-top: 16px;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .badge-mini {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: inherit;
+    }
+    .side-note {
+      margin-top: auto;
+      padding: 12px;
       border-top: 1px solid var(--border);
       font-size: 12px;
       color: var(--muted);
+      line-height: 1.45;
     }
-    @media (max-width: 640px) {
-      .cols { grid-template-columns: 1fr; gap: 18px; }
-      header { flex-direction: column; align-items: flex-start; }
-      .nav-links a { margin: 0 14px 0 0; }
+    .side-note strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    /* Workspace split */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+    .tabbar {
+      height: 36px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding-right: 10px;
+    }
+    .active-tab {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      background: var(--bg-deep);
+      border-right: 1px solid var(--border);
+      border-top: 2px solid var(--accent);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+    .tab-meta {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-left: 12px;
+    }
+
+    /* Info strip (collapsible feel, super compact) */
+    .info-strip {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 22px;
+      padding: 9px 14px;
+      background: #0b0f14;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      color: #c9d1d9;
+    }
+    .info-strip span b {
+      color: var(--muted);
+      font-weight: 500;
+      margin-right: 4px;
+    }
+
+    /* Split panes */
+    .panes {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+    .panes.single { grid-template-columns: 1fr; }
+    .editor-pane {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-deep);
+      border-right: 1px solid var(--border);
+    }
+    .panes.single .editor-pane { border-right: 0; }
+    .editor-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Fallback textarea if CDN fails */
+    textarea.fallback {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      outline: none;
+      resize: none;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+      padding: 14px 16px;
+      tab-size: 2;
+    }
+
+    /* CodeMirror GitHub Dark theme */
+    .CodeMirror {
+      height: 100% !important;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .CodeMirror-gutters {
+      background: var(--bg-deep);
+      border-right: 1px solid #1f242c;
+      padding-right: 4px;
+    }
+    .CodeMirror-linenumber { color: #484f58; }
+    .CodeMirror-cursor { border-left: 2px solid var(--accent); }
+    .CodeMirror-selected { background: #1f3a5f !important; }
+    .CodeMirror-activeline-background { background: rgba(110, 118, 129, 0.12); }
+    .CodeMirror-matchingbracket {
+      color: #fff !important;
+      background: rgba(88, 166, 255, 0.25);
+      border-bottom: 1px solid var(--accent);
+    }
+    .cm-keyword { color: #ff7b72; }
+    .cm-def, .cm-variable-2 { color: #d2a8ff; }
+    .cm-variable { color: #e6edf3; }
+    .cm-property { color: #79c0ff; }
+    .cm-string, .cm-string-2 { color: #a5d6ff; }
+    .cm-number, .cm-atom { color: #79c0ff; }
+    .cm-comment { color: #8b949e; font-style: italic; }
+    .cm-operator { color: #ff7b72; }
+    .cm-tag { color: #7ee787; }
+    .cm-attribute { color: #79c0ff; }
+    .cm-builtin, .cm-type { color: #ffa657; }
+    .cm-meta { color: #ffa657; }
+
+    /* Output / preview pane */
+    .output-pane {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    .out-head {
+      height: 32px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: #0b0f14;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .out-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .tiny-btn {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .tiny-btn:hover { color: var(--text); }
+    .out-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 12px 14px;
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      color: #c9d1d9;
+    }
+    .out-body.ok { color: #e6edf3; }
+    .out-body.err { color: var(--err); }
+    iframe.preview {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #ffffff;
+    }
+
+    /* Status bar */
+    .statusbar {
+      height: 24px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .status-group { display: flex; align-items: center; gap: 14px; }
+    .status-ok { color: var(--ok); }
+    .status-err { color: var(--err); }
+
+    @media (max-width: 860px) {
+      body { overflow: auto; height: auto; min-height: 100%; }
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        max-height: none;
+      }
+      .file-list {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 4px 8px 10px;
+      }
+      .file-item { width: auto; flex-shrink: 0; }
+      .side-note { display: none; }
+      .panes { grid-template-columns: 1fr; }
+      .editor-pane { border-right: 0; border-bottom: 1px solid var(--border); }
+      .editor-wrap { height: 320px; }
+      .output-pane { height: 220px; }
+      .tab-meta { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand"><strong>prajwalvarma14</strong> / stack</div>
-      <div class="nav-links">
-        <a href="https://github.com/prajwalvarma14">GitHub</a>
-        <a href="./index.html?game=bansuri">432 Hz Bansuri</a>
+  <header class="topbar">
+    <div class="brand"><strong>prajwalvarma14</strong> / stack</div>
+    <div class="top-actions">
+      <a class="btn" id="ext-btn" href="https://godbolt.org/" target="_blank" rel="noopener" style="display:none">Compiler Explorer &#8599;</a>
+      <button class="btn" id="reset-btn" title="Restore default snippet">Reset</button>
+      <button class="btn" id="copy-btn">Copy</button>
+      <button class="btn" id="dl-btn" title="Ctrl+S">Download</button>
+      <button class="btn primary" id="run-btn" title="Ctrl+Enter">&#9654; Run</button>
+      <span class="sep"></span>
+      <a class="ext-link" href="https://github.com/prajwalvarma14">GitHub</a>
+      <a class="ext-link" href="./index.html?game=bansuri">Bansuri</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-head">Files</div>
+      <div class="file-list" id="file-list"></div>
+      <div class="side-note" id="side-note"></div>
+    </aside>
+
+    <main class="workspace">
+      <div class="tabbar">
+        <div class="active-tab" id="active-tab"></div>
+        <div class="tab-meta" id="tab-meta"></div>
       </div>
-    </header>
 
-    <nav class="tabs" id="tabs" aria-label="Stack"></nav>
-    <main id="content"></main>
+      <div class="info-strip" id="info-strip"></div>
 
-    <footer>
-      <span>Use &larr; / &rarr; keys to switch tabs</span>
-      <span>VVCE Mysuru</span>
-    </footer>
+      <div class="panes" id="panes">
+        <section class="editor-pane">
+          <div class="editor-wrap" id="editor-wrap"></div>
+        </section>
+
+        <section class="output-pane" id="output-pane">
+          <div class="out-head">
+            <span id="out-title">Output</span>
+            <div class="out-head-right">
+              <span id="out-meta"></span>
+              <button class="tiny-btn" id="clear-btn">Clear</button>
+            </div>
+          </div>
+          <pre class="out-body" id="out-body">Click Run (or press Ctrl+Enter).</pre>
+          <iframe class="preview" id="preview" sandbox="" style="display:none"></iframe>
+        </section>
+      </div>
+    </main>
   </div>
 
+  <footer class="statusbar">
+    <div class="status-group">
+      <span id="st-cursor">Ln 1, Col 1</span>
+      <span id="st-mode">python</span>
+    </div>
+    <div class="status-group">
+      <span id="st-save"></span>
+      <span id="st-runtime">ready</span>
+      <span>UTF-8</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/xml/xml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/css/css.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/clike/clike.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/comment/comment.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/selection/active-line.min.js"></script>
   <script>
     const ITEMS = [
       {
         slug: "python",
         label: "Python",
-        tag: "backend · automation · ai/ml",
-        summary: "My default language for scripts, APIs, ML experiments, and open-source backend fixes.",
-        where: "Automation scripts, Flask/Django backends, data tools, and quick prototypes.",
-        why: "Readable syntax and great libraries — easy to test an idea fast and debug later.",
         file: "example.py",
+        cmMode: "python",
+        color: "#3572A5",
         mode: "python",
-        code: `def greet(name):\n    return f"Hello, {name}!"\n\nfor item in ["Python", "Open Source", "Mysuru"]:\n    print(greet(item))`
+        tag: "backend · ai/ml",
+        summary: "My default language for scripts, APIs, ML experiments, and open-source backend fixes.",
+        where: "Automation scripts, Flask/Django backends, and data tools.",
+        why: "Readable syntax and great libraries — easy to test fast and debug later.",
+        code: `def greet(name):\n    return f"Hello, {name}!"\n\nfor item in ["Python", "Open Source", "Mysuru"]:\n    print(greet(item))\n`
       },
       {
         slug: "c",
         label: "C",
-        tag: "systems · foundations",
-        summary: "The language that taught me how memory, pointers, and low-level logic actually work.",
-        where: "College coursework, data structures, and understanding how programs talk to hardware.",
-        why: "Nothing is hidden from you — when something breaks, you learn why it broke.",
         file: "example.c",
+        cmMode: "text/x-csrc",
+        color: "#555555",
         mode: "remote",
         externalUrl: "https://godbolt.org/",
-        externalLabel: "Compiler Explorer",
-        code: `#include <stdio.h>\n\nint main(void) {\n    printf("Hello from C!\\n");\n    return 0;\n}`
+        tag: "systems · foundations",
+        summary: "Taught me how memory, pointers, and low-level logic actually work.",
+        where: "Coursework, data structures, and understanding hardware.",
+        why: "Nothing is hidden — when something breaks, you learn why.",
+        code: `#include <stdio.h>\n\nint main(void) {\n    printf("Hello from C!\\n");\n    return 0;\n}\n`
       },
       {
         slug: "java",
         label: "Java",
-        tag: "oop · desktop",
-        summary: "Where I practice structured, object-oriented code and build desktop utilities.",
-        where: "OOP coursework and desktop tools like my file organizer project in Eclipse.",
-        why: "Strict types catch small mistakes before you even run the program.",
         file: "Main.java",
+        cmMode: "text/x-java",
+        color: "#b07219",
         mode: "remote",
         externalUrl: "https://godbolt.org/",
-        externalLabel: "Compiler Explorer",
-        code: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from Java!");\n    }\n}`
+        tag: "oop · desktop",
+        summary: "Where I practice structured OOP and build desktop utilities.",
+        where: "OOP coursework and desktop tools built in Eclipse.",
+        why: "Strict types catch small mistakes before you even run it.",
+        code: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from Java!");\n    }\n}\n`
       },
       {
         slug: "javascript",
         label: "JavaScript",
-        tag: "web · interactivity",
-        summary: "What makes my web pages actually respond when someone clicks, types, or interacts with them.",
-        where: "Simple web apps, interactive pages like this one, and adding features on top of HTML and CSS.",
-        why: "Runs straight in the browser with no extra install — easy to share a link and let anyone try it.",
         file: "example.js",
+        cmMode: "javascript",
+        color: "#f1e05a",
         mode: "js",
-        code: `function greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("visitor"));`
+        tag: "web · interactivity",
+        summary: "What makes web pages respond when someone clicks, types, or interacts.",
+        where: "Web apps and interactive pages like this one.",
+        why: "Runs straight in the browser with no extra install.",
+        code: `function greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("visitor"));\nconsole.log("2 + 2 =", 2 + 2);\n`
       },
       {
         slug: "html",
         label: "HTML",
-        tag: "web · structure",
-        summary: "The backbone of every web page — clear, semantic markup before any styling.",
-        where: "Project pages, GitHub Pages sites, simple forms, and readable layouts.",
-        why: "Simple HTML works on every phone and browser, even on slow connections.",
-        file: "example.html",
+        file: "index.html",
+        cmMode: "htmlmixed",
+        color: "#e34c26",
         mode: "html",
-        code: `<main style="font-family: sans-serif; padding: 16px;">\n  <h2 style="margin: 0 0 6px;">Hello!</h2>\n  <p style="margin: 0; color: #555;">Edit this HTML and watch it update live.</p>\n</main>`
+        tag: "web · structure",
+        summary: "The backbone of every web page — clear markup before styling.",
+        where: "Project pages, GitHub Pages sites, and simple forms.",
+        why: "Works on every phone and browser, even on slow connections.",
+        code: `<main style="font-family: sans-serif; padding: 20px;">\n  <h2 style="margin: 0 0 8px;">Hello!</h2>\n  <p style="margin: 0; color: #555;">\n    Edit this HTML and watch the preview update live.\n  </p>\n</main>\n`
       },
       {
         slug: "css",
         label: "CSS",
-        tag: "web · layout & design",
-        summary: "Turns plain HTML into something clean, spaced, and comfortable to read.",
-        where: "Responsive layouts, dark themes, cards, and clean typography.",
-        why: "A little spacing and contrast goes much further than heavy animations.",
-        file: "example.css",
+        file: "style.css",
+        cmMode: "css",
+        color: "#563d7c",
         mode: "css",
-        code: `.card {\n  font-family: sans-serif;\n  padding: 16px;\n  border: 1px solid #d0d7de;\n  border-radius: 8px;\n  background: #f6f8fa;\n}\n.card h3 { margin: 0 0 4px; color: #0969da; }\n.card p { margin: 0; color: #57606a; font-size: 14px; }`
+        tag: "web · design",
+        summary: "Turns plain HTML into something clean, spaced, and comfortable to read.",
+        where: "Responsive layouts, dark themes, cards, and typography.",
+        why: "Good spacing and contrast go further than heavy animations.",
+        code: `.card {\n  font-family: sans-serif;\n  padding: 18px;\n  border: 1px solid #d0d7de;\n  border-radius: 10px;\n  background: #f6f8fa;\n}\n.card h3 {\n  margin: 0 0 6px;\n  color: #0969da;\n}\n.card p {\n  margin: 0;\n  color: #57606a;\n  font-size: 14px;\n}\n`
       },
       {
         slug: "unity",
         label: "Unity",
-        tag: "3d · interactive prototypes",
-        summary: "Used for building interactive 3D scenes and testing ideas people can explore.",
-        where: "Hackathon prototypes and small 3D experiments.",
-        why: "Great way to turn an abstract idea into something visual fast.",
-        file: "notes.txt",
+        file: "notes.cs",
+        cmMode: "text/x-csharp",
+        color: "#178600",
         mode: "readonly",
-        code: `// Unity projects use C# scripts inside a full 3D scene.\n// Can't run a full scene here — check my GitHub repos for builds.`
+        tag: "3d · prototypes",
+        summary: "Building interactive 3D scenes and visual hackathon prototypes.",
+        where: "Hackathon prototypes and small 3D experiments.",
+        why: "Fast way to turn an abstract idea into something visual.",
+        code: `// Unity uses C# scripts inside a full 3D scene.\n// This scratchpad lets you draft snippets — check my repos for builds.\nusing UnityEngine;\n\npublic class Mover : MonoBehaviour {\n    public float speed = 3f;\n\n    void Update() {\n        transform.Translate(Vector3.forward * speed * Time.deltaTime);\n    }\n}\n`
       },
       {
         slug: "iot",
         label: "IoT",
-        tag: "esp32 · sensors · hardware",
-        summary: "Connecting small microcontrollers like ESP32 to real-world sensors and wireless devices.",
-        where: "ESP32 firmware experiments, BLE/Wi-Fi setups, and hardware prototypes.",
-        why: "Writing code that reacts to physical hardware feels completely different from pure software.",
         file: "blink.ino",
+        cmMode: "text/x-c++src",
+        color: "#00979d",
         mode: "readonly",
-        code: `void setup() {\n  pinMode(2, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(2, HIGH);\n  delay(500);\n  digitalWrite(2, LOW);\n  delay(500);\n}`
+        tag: "esp32 · hardware",
+        summary: "Connecting ESP32 microcontrollers to sensors and wireless devices.",
+        where: "ESP32 firmware, BLE/Wi-Fi setups, and hardware prototypes.",
+        why: "Code that reacts to real hardware feels completely different.",
+        code: `// ESP32 built-in LED blink sketch\nvoid setup() {\n  pinMode(2, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(2, HIGH);\n  delay(500);\n  digitalWrite(2, LOW);\n  delay(500);\n}\n`
       },
       {
         slug: "workbench",
         label: "Workbench",
-        tag: "daily tools",
-        summary: "The editors and assistants I use alongside the languages above.",
-        where: "Eclipse (Java), Antigravity IDE (coding & debugging), and Codex (code drafts and refactors).",
-        why: "Good tools save time on boilerplate so I can focus on understanding the actual bug.",
         file: "tools.txt",
+        cmMode: "text/plain",
+        color: "#8b949e",
         mode: "readonly",
-        code: `IDE      : Eclipse, Antigravity\nAssist   : Codex\nTerminal : Git Bash on Windows (SSH-signed commits)`
+        tag: "daily tools",
+        summary: "The editors and tools I use alongside the languages above.",
+        where: "Eclipse (Java), Antigravity IDE, and Codex.",
+        why: "Good tools handle boilerplate so I can focus on the actual bug.",
+        code: `IDE       : Eclipse, Antigravity\nAssistant : Codex\nTerminal  : Git Bash on Windows (SSH-signed commits)\nLocation  : VVCE, Mysuru\n`
       }
     ];
 
-    const tabsEl = document.getElementById("tabs");
-    const contentEl = document.getElementById("content");
-    const edited = {};
-    let currentIdx = 0;
-    let runCounter = 0;
-    let pyodidePromise = null;
-
-    // ---------------------------------------------------------
-    // Hook for C & Java remote execution (add your own backend)
-    // Example: POST { lang, code } to your own Cloudflare Worker
-    // or self-hosted runner and return { output, isError }.
-    // ---------------------------------------------------------
+    // ---------------------------------------------------------------
+    // Hook for C & Java remote execution (connect your own backend)
+    // Expects return shape: { output: string, isError: boolean }
+    // ---------------------------------------------------------------
     async function runRemote(lang, code) {
       return {
         isError: false,
-        output: `No backend connected for ${lang.toUpperCase()} yet.\nEdit runRemote() in stack.html to connect your own runner, or use Compiler Explorer.`
+        output: `No backend connected for ${lang.toUpperCase()} yet.\nEdit runRemote() in stack.html to connect your own runner, or click Compiler Explorer.`
       };
+    }
+
+    const STORAGE_KEY = "pv_stack_ide_v1";
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
+
+    let currentItem = ITEMS[0];
+    let cm = null;
+    let fallbackEl = null;
+    let pyodidePromise = null;
+    let runCounter = 0;
+    let previewTimer = null;
+
+    const fileListEl = document.getElementById("file-list");
+    const sideNoteEl = document.getElementById("side-note");
+    const activeTabEl = document.getElementById("active-tab");
+    const tabMetaEl = document.getElementById("tab-meta");
+    const infoStripEl = document.getElementById("info-strip");
+    const panesEl = document.getElementById("panes");
+    const editorWrap = document.getElementById("editor-wrap");
+    const outputPane = document.getElementById("output-pane");
+    const outTitle = document.getElementById("out-title");
+    const outMeta = document.getElementById("out-meta");
+    const outBody = document.getElementById("out-body");
+    const previewEl = document.getElementById("preview");
+    const runBtn = document.getElementById("run-btn");
+    const extBtn = document.getElementById("ext-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const copyBtn = document.getElementById("copy-btn");
+    const dlBtn = document.getElementById("dl-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const stCursor = document.getElementById("st-cursor");
+    const stMode = document.getElementById("st-mode");
+    const stSave = document.getElementById("st-save");
+    const stRuntime = document.getElementById("st-runtime");
+
+    function getCode() {
+      return cm ? cm.getValue() : (fallbackEl ? fallbackEl.value : currentItem.code);
+    }
+
+    function setCode(val) {
+      if (cm) cm.setValue(val);
+      else if (fallbackEl) fallbackEl.value = val;
+    }
+
+    function persist(val) {
+      if (val === currentItem.code) delete saved[currentItem.slug];
+      else saved[currentItem.slug] = val;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch {}
+      stSave.textContent = saved[currentItem.slug] !== undefined ? "edited · saved locally" : "";
+    }
+
+    function setStatus(text, kind) {
+      stRuntime.textContent = text;
+      stRuntime.className = kind === "ok" ? "status-ok" : (kind === "err" ? "status-err" : "");
+    }
+
+    function cssPreviewDoc(css) {
+      return `<!doctype html><html><head><style>body{margin:18px;background:#fff;}${css}</style></head><body><div class="card"><h3>Sample Card</h3><p>Edit style.css to restyle this card live.</p></div></body></html>`;
+    }
+
+    function updatePreviewNow() {
+      const code = getCode();
+      if (currentItem.mode === "html") previewEl.srcdoc = code;
+      else if (currentItem.mode === "css") previewEl.srcdoc = cssPreviewDoc(code);
+    }
+
+    function initEditorOnce() {
+      if (window.CodeMirror) {
+        cm = CodeMirror(editorWrap, {
+          value: "",
+          mode: "python",
+          lineNumbers: true,
+          indentUnit: 2,
+          tabSize: 2,
+          indentWithTabs: false,
+          autoCloseBrackets: true,
+          matchBrackets: true,
+          styleActiveLine: true,
+          extraKeys: {
+            "Ctrl-Enter": () => triggerRun(),
+            "Cmd-Enter": () => triggerRun(),
+            "Ctrl-/": "toggleComment",
+            "Cmd-/": "toggleComment",
+            "Ctrl-S": () => downloadCurrent(),
+            "Cmd-S": () => downloadCurrent(),
+            "Tab": (ed) => {
+              if (ed.somethingSelected()) ed.indentSelection("add");
+              else ed.replaceSelection("  ", "end");
+            }
+          }
+        });
+        cm.on("change", () => {
+          persist(cm.getValue());
+          if (currentItem.mode === "html" || currentItem.mode === "css") {
+            clearTimeout(previewTimer);
+            previewTimer = setTimeout(updatePreviewNow, 220);
+          }
+        });
+        cm.on("cursorActivity", () => {
+          const p = cm.getCursor();
+          stCursor.textContent = `Ln ${p.line + 1}, Col ${p.ch + 1}`;
+        });
+      } else {
+        fallbackEl = document.createElement("textarea");
+        fallbackEl.className = "fallback";
+        fallbackEl.spellcheck = false;
+        editorWrap.appendChild(fallbackEl);
+        fallbackEl.addEventListener("input", () => {
+          persist(fallbackEl.value);
+          if (currentItem.mode === "html" || currentItem.mode === "css") {
+            clearTimeout(previewTimer);
+            previewTimer = setTimeout(updatePreviewNow, 220);
+          }
+        });
+      }
     }
 
     function loadPyodideOnce() {
@@ -376,10 +746,12 @@
       return pyodidePromise;
     }
 
-    async function runPython(code, outEl, btn) {
-      btn.disabled = true;
-      outEl.className = "out-text";
-      outEl.textContent = pyodidePromise ? "Running..." : "Loading Python (first time takes ~2–3s)...";
+    async function runPython(code) {
+      runBtn.disabled = true;
+      setStatus(pyodidePromise ? "running python..." : "loading python...", "");
+      outBody.className = "out-body";
+      outBody.textContent = pyodidePromise ? "Running..." : "Loading Python runtime (first time ~2–3s)...";
+      const t0 = performance.now();
       try {
         const py = await loadPyodideOnce();
         py.globals.set("__user_code__", code);
@@ -398,27 +770,35 @@ finally:
 (_buf.getvalue(), _err)
 `);
         const [stdout, stderr] = result.toJs();
+        const ms = Math.round(performance.now() - t0);
+        outMeta.textContent = `${ms} ms`;
         if (stderr) {
-          outEl.className = "out-text err";
-          outEl.textContent = (stdout ? stdout + "\n" : "") + stderr.trim();
+          outBody.className = "out-body err";
+          outBody.textContent = (stdout ? stdout + "\n" : "") + stderr.trim();
+          setStatus("error", "err");
         } else {
-          outEl.className = "out-text ok";
-          outEl.textContent = stdout.trim() || "(no output)";
+          outBody.className = "out-body ok";
+          outBody.textContent = stdout.trim() || "(no output)";
+          setStatus("done", "ok");
         }
       } catch (e) {
-        outEl.className = "out-text err";
-        outEl.textContent = String(e.message || e);
+        outBody.className = "out-body err";
+        outBody.textContent = String(e.message || e);
+        setStatus("error", "err");
       } finally {
-        btn.disabled = false;
+        runBtn.disabled = false;
       }
     }
 
-    function runJS(code, outEl) {
+    function runJS(code) {
       const id = ++runCounter;
-      outEl.className = "out-text";
-      outEl.textContent = "Running...";
-      const oldFrame = document.getElementById("js-runner");
-      if (oldFrame) oldFrame.remove();
+      const t0 = performance.now();
+      setStatus("running js...", "");
+      outBody.className = "out-body";
+      outBody.textContent = "Running...";
+
+      const old = document.getElementById("js-runner");
+      if (old) old.remove();
 
       const frame = document.createElement("iframe");
       frame.id = "js-runner";
@@ -428,12 +808,11 @@ finally:
       const onMsg = (ev) => {
         if (!ev.data || ev.data.id !== id) return;
         window.removeEventListener("message", onMsg);
-        if (ev.data.isError) {
-          outEl.className = "out-text err";
-        } else {
-          outEl.className = "out-text ok";
-        }
-        outEl.textContent = ev.data.text || "(no output)";
+        const ms = Math.round(performance.now() - t0);
+        outMeta.textContent = `${ms} ms`;
+        outBody.className = "out-body " + (ev.data.isError ? "err" : "ok");
+        outBody.textContent = ev.data.text || "(no output)";
+        setStatus(ev.data.isError ? "error" : "done", ev.data.isError ? "err" : "ok");
       };
       window.addEventListener("message", onMsg);
 
@@ -445,158 +824,137 @@ finally:
         console.warn = console.log;
         console.error = (...a) => lines.push("Error: " + a.map(fmt).join(" "));
         let isError = false;
-        try {
-          eval(${safeCode});
-        } catch (e) {
-          isError = true;
-          lines.push(String(e));
-        }
+        try { eval(${safeCode}); } catch (e) { isError = true; lines.push(String(e)); }
         parent.postMessage({ id: ${id}, isError, text: lines.join("\\n") }, "*");
       <\/script>`;
       document.body.appendChild(frame);
     }
 
-    function cssPreviewDoc(css) {
-      return `<!doctype html><html><head><style>body{margin:16px;background:#ffffff;}${css}</style></head><body><div class="card"><h3>Sample Card</h3><p>Edit the CSS above to restyle this card live.</p></div></body></html>`;
+    async function triggerRun() {
+      const code = getCode();
+      if (currentItem.mode === "js") {
+        runJS(code);
+      } else if (currentItem.mode === "python") {
+        await runPython(code);
+      } else if (currentItem.mode === "html" || currentItem.mode === "css") {
+        updatePreviewNow();
+        setStatus("preview updated", "ok");
+      } else if (currentItem.mode === "remote") {
+        runBtn.disabled = true;
+        setStatus("calling hook...", "");
+        outBody.className = "out-body";
+        outBody.textContent = "Running...";
+        const res = await runRemote(currentItem.slug, code);
+        outBody.className = "out-body " + (res.isError ? "err" : "");
+        outBody.textContent = res.output;
+        setStatus(res.isError ? "error" : "hook ready", res.isError ? "err" : "");
+        runBtn.disabled = false;
+      }
     }
 
-    function escapeHtml(s) {
-      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    function downloadCurrent() {
+      const blob = new Blob([getCode()], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = currentItem.file;
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus(`downloaded ${currentItem.file}`, "ok");
     }
 
-    function render(slug) {
-      const idx = Math.max(0, ITEMS.findIndex(x => x.slug === slug));
-      currentIdx = idx;
-      const item = ITEMS[idx];
+    function select(slug) {
+      currentItem = ITEMS.find(x => x.slug === slug) || ITEMS[0];
+      history.replaceState(null, "", `?tech=${currentItem.slug}`);
 
-      history.replaceState(null, "", `?tech=${item.slug}`);
-      tabsEl.innerHTML = ITEMS.map((it, i) =>
-        `<button class="tab ${i === idx ? "active" : ""}" data-slug="${it.slug}">${it.label}</button>`
-      ).join("");
-
-      const currentCode = edited[item.slug] ?? item.code;
-      const editable = item.mode !== "readonly";
-      const showRun = item.mode === "js" || item.mode === "python" || item.mode === "remote";
-      const showPreview = item.mode === "html" || item.mode === "css";
-
-      contentEl.innerHTML = `
-        <h1>${item.label}</h1>
-        <div class="tag">${item.tag}</div>
-        <p class="summary">${item.summary}</p>
-        <div class="cols">
-          <div><div class="label">Where I use it</div><p>${item.where}</p></div>
-          <div><div class="label">Why I like it</div><p>${item.why}</p></div>
-        </div>
-        <div class="editor-box">
-          <div class="editor-head">
-            <span>${item.file}</span>
-            <div class="actions">
-              ${item.externalUrl ? `<a class="btn" href="${item.externalUrl}" target="_blank" rel="noopener">${item.externalLabel} &#8599;</a>` : ""}
-              ${editable ? `<button class="btn" id="reset-btn">Reset</button>` : ""}
-              <button class="btn" id="copy-btn">Copy</button>
-              ${showRun ? `<button class="btn primary" id="run-btn">Run</button>` : ""}
-            </div>
-          </div>
-          ${editable
-            ? `<textarea class="code" id="editor" spellcheck="false"></textarea>`
-            : `<pre class="code">${escapeHtml(item.code)}</pre>`}
-          ${showRun ? `
-            <div class="out-box">
-              <div class="out-head"><span>Output</span><span id="out-note">${item.mode === "remote" ? "backend hook" : "in-browser"}</span></div>
-              <pre class="out-text" id="out">Click Run to execute.</pre>
-            </div>` : ""}
-          ${showPreview ? `
-            <div class="out-box">
-              <div class="out-head"><span>Live Preview</span><span>sandboxed</span></div>
-              <iframe class="preview" id="preview" sandbox=""></iframe>
-            </div>` : ""}
-        </div>
-      `;
-
-      const copyBtn = document.getElementById("copy-btn");
-      const editor = document.getElementById("editor");
-      const resetBtn = document.getElementById("reset-btn");
-      const runBtn = document.getElementById("run-btn");
-      const outEl = document.getElementById("out");
-      const preview = document.getElementById("preview");
-
-      if (editor) {
-        editor.value = currentCode;
-        editor.addEventListener("input", () => {
-          edited[item.slug] = editor.value;
-          if (preview) {
-            preview.srcdoc = item.mode === "html" ? editor.value : cssPreviewDoc(editor.value);
-          }
-        });
-        editor.addEventListener("keydown", (e) => {
-          if (e.key === "Tab") {
-            e.preventDefault();
-            const start = editor.selectionStart;
-            const end = editor.selectionEnd;
-            editor.value = editor.value.slice(0, start) + "  " + editor.value.slice(end);
-            editor.selectionStart = editor.selectionEnd = start + 2;
-            edited[item.slug] = editor.value;
-          }
-        });
-      }
-
-      if (preview) {
-        preview.srcdoc = item.mode === "html" ? currentCode : cssPreviewDoc(currentCode);
-      }
-
-      if (resetBtn && editor) {
-        resetBtn.addEventListener("click", () => {
-          delete edited[item.slug];
-          editor.value = item.code;
-          if (preview) {
-            preview.srcdoc = item.mode === "html" ? item.code : cssPreviewDoc(item.code);
-          }
-          if (outEl) {
-            outEl.className = "out-text";
-            outEl.textContent = "Click Run to execute.";
-          }
-        });
-      }
-
-      copyBtn.addEventListener("click", async () => {
-        const text = editor ? editor.value : item.code;
-        await navigator.clipboard.writeText(text);
-        copyBtn.textContent = "Copied";
-        setTimeout(() => copyBtn.textContent = "Copy", 1200);
+      fileListEl.innerHTML = ITEMS.map(it => {
+        const badge = (it.mode === "js" || it.mode === "python") ? "run"
+          : (it.mode === "html" || it.mode === "css") ? "live"
+          : (it.mode === "remote") ? "ext" : "";
+        return `<button class="file-item ${it.slug === currentItem.slug ? "active" : ""}" data-slug="${it.slug}">
+          <span class="file-left"><span class="dot" style="background:${it.color}"></span><span>${it.file}</span></span>
+          ${badge ? `<span class="badge-mini">${badge}</span>` : ""}
+        </button>`;
+      }).join("");
+      fileListEl.querySelectorAll(".file-item").forEach(b => {
+        b.addEventListener("click", () => select(b.dataset.slug));
       });
 
-      if (runBtn && editor && outEl) {
-        runBtn.addEventListener("click", async () => {
-          const code = editor.value;
-          if (item.mode === "js") {
-            runJS(code, outEl);
-          } else if (item.mode === "python") {
-            await runPython(code, outEl, runBtn);
-          } else if (item.mode === "remote") {
-            runBtn.disabled = true;
-            outEl.className = "out-text";
-            outEl.textContent = "Running...";
-            const res = await runRemote(item.slug, code);
-            outEl.className = "out-text" + (res.isError ? " err" : "");
-            outEl.textContent = res.output;
-            runBtn.disabled = false;
-          }
-        });
-      }
+      sideNoteEl.innerHTML = `<strong>${currentItem.label}</strong>${currentItem.summary}`;
+      activeTabEl.innerHTML = `<span class="dot" style="background:${currentItem.color}"></span><span>${currentItem.file}</span>`;
+      tabMetaEl.textContent = currentItem.tag;
+      infoStripEl.innerHTML = `<span><b>Use:</b>${currentItem.where}</span><span><b>Why:</b>${currentItem.why}</span>`;
 
-      tabsEl.querySelectorAll(".tab").forEach(btn => {
-        btn.addEventListener("click", () => render(btn.dataset.slug));
-      });
+      stMode.textContent = currentItem.label.toLowerCase();
+      setStatus("ready", "");
+      outMeta.textContent = "";
+
+      if (cm) cm.setOption("mode", currentItem.cmMode);
+      const text = saved[currentItem.slug] !== undefined ? saved[currentItem.slug] : currentItem.code;
+      setCode(text);
+      stSave.textContent = saved[currentItem.slug] !== undefined ? "edited · saved locally" : "";
+      if (cm) setTimeout(() => cm.refresh(), 0);
+
+      const isPreview = currentItem.mode === "html" || currentItem.mode === "css";
+      const isReadonly = currentItem.mode === "readonly";
+
+      extBtn.style.display = currentItem.externalUrl ? "inline-flex" : "none";
+      if (currentItem.externalUrl) extBtn.href = currentItem.externalUrl;
+
+      runBtn.style.display = isReadonly ? "none" : "inline-flex";
+      runBtn.textContent = isPreview ? "Refresh" : "▶ Run";
+
+      if (isReadonly) {
+        panesEl.className = "panes single";
+        outputPane.style.display = "none";
+      } else {
+        panesEl.className = "panes";
+        outputPane.style.display = "flex";
+        if (isPreview) {
+          outTitle.textContent = "Live Preview";
+          outBody.style.display = "none";
+          clearBtn.style.display = "none";
+          previewEl.style.display = "block";
+          updatePreviewNow();
+        } else {
+          outTitle.textContent = currentItem.mode === "remote" ? "Output · backend hook" : "Output";
+          outBody.style.display = "block";
+          clearBtn.style.display = "inline-block";
+          previewEl.style.display = "none";
+          outBody.className = "out-body";
+          outBody.textContent = "Click Run (or press Ctrl+Enter).";
+        }
+      }
     }
 
-    document.addEventListener("keydown", (e) => {
-      if (document.activeElement && document.activeElement.tagName === "TEXTAREA") return;
-      if (e.key === "ArrowRight") render(ITEMS[(currentIdx + 1) % ITEMS.length].slug);
-      if (e.key === "ArrowLeft") render(ITEMS[(currentIdx - 1 + ITEMS.length) % ITEMS.length].slug);
+    runBtn.addEventListener("click", triggerRun);
+    resetBtn.addEventListener("click", () => {
+      delete saved[currentItem.slug];
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch {}
+      setCode(currentItem.code);
+      stSave.textContent = "";
+      if (currentItem.mode === "html" || currentItem.mode === "css") updatePreviewNow();
+      else {
+        outBody.className = "out-body";
+        outBody.textContent = "Reset to default.";
+      }
+      setStatus("reset", "");
+    });
+    copyBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(getCode());
+      copyBtn.textContent = "Copied";
+      setTimeout(() => copyBtn.textContent = "Copy", 1200);
+    });
+    dlBtn.addEventListener("click", downloadCurrent);
+    clearBtn.addEventListener("click", () => {
+      outBody.className = "out-body";
+      outBody.textContent = "";
+      outMeta.textContent = "";
     });
 
+    initEditorOnce();
     const params = new URLSearchParams(location.search);
-    render(params.get("tech") || "python");
+    select(params.get("tech") || "python");
   </script>
 </body>
 </html>
