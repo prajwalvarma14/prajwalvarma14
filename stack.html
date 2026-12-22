@@ -689,7 +689,7 @@
     //       stdin -> text from the "Input (stdin)" box in Console
     //     Must return: { stdout: string, stderr: string, exitCode: number }
     // =========================================================================
-    const COMPILER_ENDPOINT = ""; // e.g. "https://your-worker.workers.dev/run"
+    const COMPILER_ENDPOINT = "https://prajwal-runner.prajwalvarma14.workers.dev";
 
     async function runRemote(lang, code, stdin) {
       if (!COMPILER_ENDPOINT) {
