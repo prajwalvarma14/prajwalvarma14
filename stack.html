@@ -888,7 +888,7 @@
               <span>Input (stdin)</span>
               <span id="stdin-arrow">&#9652;</span>
             </div>
-            <textarea class="stdin-input" id="stdin-input" placeholder="Optional program input (used by Python input() and your C/Java backend)..."></textarea>
+            <textarea class="stdin-input" id="stdin-input" placeholder="Enter inputs separated by spaces or new lines (e.g. 10 20 30)"></textarea>
           </div>
         </div>
       </section>
@@ -1705,7 +1705,11 @@ finally:
         let finalStdin = stdin;
         const needsStdin = /\b(scanf|fgets|getchar|gets|cin|Scanner|BufferedReader|System\.in)\b/.test(code);
         if (needsStdin && !finalStdin.trim()) {
-          const entered = window.prompt("Program input (stdin) — separate multiple values with spaces:");
+          const promptMatches = [...code.matchAll(/(?:printf|System\.out\.println|System\.out\.print)\s*\(\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g)];
+          const hint = promptMatches.length
+            ? promptMatches[promptMatches.length - 1][1].replace(/\\n|\\t/g, " ").trim()
+            : "Program input (stdin)";
+          const entered = window.prompt(hint + "\n(For loops or multiple inputs, separate values with spaces — e.g. 10 20 30)");
           if (entered !== null) {
             finalStdin = entered;
             stdinInput.value = entered;
