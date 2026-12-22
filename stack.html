@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prajwal Varma — Engineering Field Notes</title>
+  <style>
+    :root {
+      --bg: #080d14;
+      --panel: #0f1722;
+      --panel-2: #131e2d;
+      --border: #233349;
+      --text: #eaf1ff;
+      --muted: #94a6bd;
+      --cyan: #77e2ec;
+      --gold: #ffcf87;
+      --mint: #4dcca0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 20% 0%, #101e33 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      line-height: 1.55;
+      padding: 28px 18px 48px;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan);
+    }
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .back-links { display: flex; gap: 10px; font-size: 12.5px; }
+    .back-links a {
+      color: var(--muted); text-decoration: none; padding: 6px 12px;
+      border: 1px solid var(--border); border-radius: 999px; transition: 0.18s;
+    }
+    .back-links a:hover { color: var(--text); border-color: var(--cyan); }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 18px;
+    }
+    .tab {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: 0.18s; font-family: inherit;
+    }
+    .tab:hover { color: var(--text); border-color: #3a5272; transform: translateY(-1px); }
+    .tab.active {
+      color: #08101a; background: var(--cyan); border-color: var(--cyan);
+      box-shadow: 0 6px 20px rgba(119, 226, 236, 0.22);
+    }
+    .card {
+      background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+      border: 1px solid var(--border); border-radius: 16px; padding: 26px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      animation: fadeUp 0.22s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .card-title { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; }
+    .tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; color: var(--gold); border: 1px solid rgba(255, 207, 135, 0.35);
+      padding: 3px 10px; border-radius: 999px;
+    }
+    .lead { font-size: 15px; color: #d6e2f5; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+    @media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .box {
+      background: rgba(8, 13, 20, 0.55); border: 1px solid var(--border);
+      border-radius: 12px; padding: 15px 16px;
+    }
+    .label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--mint); margin-bottom: 6px;
+    }
+    .box p { font-size: 13.5px; color: var(--muted); }
+    .code-wrap {
+      background: #060a10; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .code-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 14px; border-bottom: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; color: var(--muted);
+    }
+    .copy-btn {
+      background: transparent; color: var(--cyan); border: 1px solid rgba(119, 226, 236, 0.35);
+      border-radius: 6px; padding: 3px 9px; font-size: 11px; cursor: pointer; font-family: inherit;
+    }
+    .copy-btn:hover { background: rgba(119, 226, 236, 0.12); }
+    pre {
+      padding: 15px 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.55;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #dbeafe;
+    }
+    footer {
+      margin-top: 22px; text-align: center; font-size: 12px; color: var(--muted);
+    }
+    .wb-list { display: grid; gap: 10px; margin-top: 8px; }
+    .wb-item {
+      background: rgba(8, 13, 20, 0.55); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px; font-size: 13.5px; color: var(--muted);
+    }
+    .wb-item strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="kicker">Engineering Field Notes // Prajwal Varma</span>
+        <h1>How I Actually Think With Each Tool</h1>
+      </div>
+      <div class="back-links">
+        <a href="https://github.com/prajwalvarma14">GitHub Profile ↗</a>
+        <a href="./?game=bansuri">432 Hz Bansuri ↗</a>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs" aria-label="Stack selector"></nav>
+    <main id="content"></main>
+
+    <footer>
+      Use <b>←</b> / <b>→</b> arrow keys to flip cards · Mysuru, India · Jack of all trades, still better than a master of one.
+    </footer>
+  </div>
+
+  <script>
+    const NOTES = {
+      python: {
+        name: "Python",
+        tag: "AI · Automation · Data Integrity",
+        lead: "My default tool for turning messy real-world inputs into deterministic, testable pipelines.",
+        model: "Separate deterministic math and validation from LLM guesswork. Let Python verify quotes, units, and edge cases explicitly before trusting any output.",
+        lesson: "In data pipelines, silent defaults ('else: Alluvium') lie politely. Explicit lookup maps with honest 'No Data' fallbacks save downstream users from bad decisions.",
+        file: "explicit_mapping.py",
+        code: `LABELS = {"Alluvium": "Alluvium", "Hard-Rock": "Hard Rock"}\n\ndef normalize_class(raw):\n    # Never silently turn missing/unknown values into a valid category\n    return LABELS.get(raw, "No Data")`
+      },
+      c: {
+        name: "C",
+        tag: "Systems · Embedded · Performance",
+        lead: "Close to the silicon — forces you to think about every byte, buffer, and failure mode.",
+        model: "Design for constrained memory first: fixed buffers, predictable stack usage, and zero silent overflows before adding features.",
+        lesson: "Writing embedded inference by hand taught me how quickly overhead adds up — keeping state compact and ASCII-safe keeps hardware communication rock solid.",
+        file: "bounds_safe.c",
+        code: `int clamp_pct(int v) {\n    if (v < 0) return 0;\n    if (v > 100) return 100;\n    return v;\n}`
+      },
+      java: {
+        name: "Java",
+        tag: "OOP · Desktop Tooling · Structure",
+        lead: "Clear types and explicit contracts that keep growing projects understandable weeks later.",
+        model: "Model the domain with small, honest classes before writing UI glue. Strong typing catches mismatches before runtime ever sees them.",
+        lesson: "Good architecture isn't fancy patterns — it's making the wrong state hard to represent and easy to debug inside Eclipse.",
+        file: "Result.java",
+        code: `public record ValidationResult(boolean ok, String reason) {\n    public static ValidationResult pass() { return new ValidationResult(true, "ok"); }\n    public static ValidationResult fail(String r) { return new ValidationResult(false, r); }\n}`
+      },
+      javascript: {
+        name: "JavaScript",
+        tag: "Interactive Web · Fallbacks · UX",
+        lead: "Turning static pages into resilient tools people can actually touch — even on shaky mobile networks.",
+        model: "Assume the browser environment will misbehave (blocked cameras, flaky permissions, narrow screens) and always ship a graceful fallback path.",
+        lesson: "On public links, redact sensitive fields before rendering rather than assuming users won't inspect what lands on the page.",
+        file: "fallback_flow.js",
+        code: `async function startScanner(onFail) {\n  try {\n    return await navigator.mediaDevices.getUserMedia({ video: true });\n  } catch {\n    return onFail(); // drop straight to photo upload or manual ID entry\n  }\n}`
+      },
+      html: {
+        name: "HTML",
+        tag: "Semantics · Accessibility · Structure",
+        lead: "The clean, readable skeleton under every interface — works even before a single line of JS runs.",
+        model: "Use the right native element first (<button>, <details>, <main>, <nav>). Native semantics buy accessibility and keyboard support for free.",
+        lesson: "Progressive disclosure with <details> keeps dense technical pages calm and scannable without hiding substance.",
+        file: "disclosure.html",
+        code: `<details>\n  <summary>Why this fallback exists</summary>\n  <p>Works even when camera permissions are blocked on mobile.</p>\n</details>`
+      },
+      css: {
+        name: "CSS",
+        tag: "Clarity · Hierarchy · Dark Mode",
+        lead: "Visual restraint makes complex engineering tools feel calm at first glance.",
+        model: "Lock a small set of CSS custom properties for surface, border, and accent contrast first — spacing and hierarchy do more work than heavy animations.",
+        lesson: "A single well-placed contrast shift beats five competing glowing animations every time.",
+        file: "tokens.css",
+        code: `:root {\n  --bg: #080d14;\n  --panel: #0f1722;\n  --border: #233349;\n  --accent: #77e2ec;\n}`
+      },
+      unity: {
+        name: "Unity",
+        tag: "3D · Spatial Thinking · Prototyping",
+        lead: "Interactive 3D worlds where user intuition and spatial feedback matter as much as code.",
+        model: "Prototype the core interaction loop first inside an empty scene — if it isn't clear and responsive in greybox, shaders won't save it.",
+        lesson: "Thinking in scenes and frame budgets sharpens how I design feedback, pacing, and user clarity across non-game products too.",
+        file: "InteractionHint.cs",
+        code: `// Show context-sensitive guidance only when the player hesitates\nvoid UpdateHint(float idleSeconds) {\n    hintPanel.SetActive(idleSeconds > 2.5f);\n}`
+      },
+      iot: {
+        name: "IoT & ESP32",
+        tag: "Hardware · Sensors · Field Reality",
+        lead: "Software that leaves the screen and has to survive real wires, noise, and dropouts.",
+        model: "Treat every sensor reading as guilty until sanity-checked. Quarantine physically impossible spikes and disconnects instead of smoothing them away.",
+        lesson: "Seeing industrial IoT up close during our WeMate Solutions visit reinforced the same rule: reliability in the field beats perfect synthetic demos.",
+        file: "sensor_guard.py",
+        code: `def is_valid_temp_c(reading):\n    # Quarantine impossible glitches instead of interpolating over faults\n    return reading is not None and 0.0 <= reading <= 125.0`
+      },
+      workbench: {
+        name: "Workbench",
+        tag: "Eclipse · Antigravity · Codex",
+        lead: "The everyday environment behind my Java, AI, and rapid-iteration builds.",
+        items: [
+          ["Eclipse", "Java development, OOP coursework, and step-through debugging."],
+          ["Antigravity", "Primary AI-native IDE for fast prototyping and day-to-day builds."],
+          ["Codex", "Codebase-aware refactoring, automation scripts, and multi-file implementation."]
+        ]
+      }
+    };
+
+    const keys = Object.keys(NOTES);
+    const tabsEl = document.getElementById("tabs");
+    const contentEl = document.getElementById("content");
+
+    function render(key) {
+      if (!NOTES[key]) key = "python";
+      const d = NOTES[key];
+
+      const url = new URL(window.location.href);
+      url.searchParams.set("tech", key);
+      window.history.replaceState({}, "", url);
+
+      tabsEl.innerHTML = keys.map(k =>
+        `<button class="tab ${k === key ? "active" : ""}" data-key="${k}">${NOTES[k].name}</button>`
+      ).join("");
+
+      tabsEl.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => render(btn.dataset.key));
+      });
+
+      if (d.items) {
+        contentEl.innerHTML = `
+          <section class="card">
+            <div class="card-top">
+              <div class="card-title">${d.name}</div>
+              <span class="tag">${d.tag}</span>
+            </div>
+            <p class="lead">${d.lead}</p>
+            <div class="wb-list">
+              ${d.items.map(([n, desc]) => `<div class="wb-item"><strong>${n}</strong> — ${desc}</div>`).join("")}
+            </div>
+          </section>`;
+        return;
+      }
+
+      contentEl.innerHTML = `
+        <section class="card">
+          <div class="card-top">
+            <div class="card-title">${d.name}</div>
+            <span class="tag">${d.tag}</span>
+          </div>
+          <p class="lead">${d.lead}</p>
+          <div class="grid">
+            <div class="box">
+              <div class="label">Mental Model</div>
+              <p>${d.model}</p>
+            </div>
+            <div class="box">
+              <div class="label">Real Lesson Learned</div>
+              <p>${d.lesson}</p>
+            </div>
+          </div>
+          <div class="code-wrap">
+            <div class="code-bar">
+              <span>${d.file}</span>
+              <button class="copy-btn" id="copyBtn">Copy</button>
+            </div>
+            <pre><code id="codeBlock"></code></pre>
+          </div>
+        </section>`;
+
+      document.getElementById("codeBlock").textContent = d.code;
+      document.getElementById("copyBtn").addEventListener("click", async (e) => {
+        try {
+          await navigator.clipboard.writeText(d.code);
+          e.target.textContent = "Copied";
+          setTimeout(() => (e.target.textContent = "Copy"), 1400);
+        } catch {
+          e.target.textContent = "Select & Copy";
+        }
+      });
+    }
+
+    const initial = new URLSearchParams(window.location.search).get("tech")?.toLowerCase() || "python";
+    render(initial);
+
+    window.addEventListener("keydown", (e) => {
+      const cur = new URLSearchParams(window.location.search).get("tech")?.toLowerCase() || "python";
+      const idx = keys.indexOf(cur);
+      if (e.key === "ArrowRight") render(keys[(idx + 1) % keys.length]);
+      if (e.key === "ArrowLeft") render(keys[(idx - 1 + keys.length) % keys.length]);
+    });
+  </script>
+</body>
+</html>
