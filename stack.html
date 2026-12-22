@@ -1185,6 +1185,7 @@ int main(void) {
       files = raw ? JSON.parse(raw) : { ...DEFAULT_FILES };
     } catch {
       files = { ...DEFAULT_FILES };
+      if (typeof nbCells !== "undefined") { nbCells = structuredClone(DEFAULT_CELLS); nbExecCount = 0; nbEditingMd.clear(); saveNb(); }
     }
     if (!Object.keys(files).length) files = { ...DEFAULT_FILES };
 
@@ -1350,6 +1351,9 @@ int main(void) {
     });
 
     function getCode() {
+      if (extOf(activeFile) === "py" && typeof nbCells !== "undefined") {
+        return nbCells.map(c => c.type === "markdown" ? c.code.split("\n").map(l => "# " + l).join("\n") : c.code).join("\n\n# %%\n");
+      }
       if (monacoEditor && monacoModels[activeFile]) return monacoModels[activeFile].getValue();
       if (fallbackEl) return fallbackEl.value;
       return files[activeFile] || "";
@@ -1776,6 +1780,7 @@ finally:
       Object.values(monacoModels).forEach(m => m.dispose());
       monacoModels = {};
       files = { ...DEFAULT_FILES };
+      if (typeof nbCells !== "undefined") { nbCells = structuredClone(DEFAULT_CELLS); nbExecCount = 0; nbEditingMd.clear(); saveNb(); }
       openTabs = ["index.html", "style.css", "script.js", "main.py"];
       activeFile = "index.html";
       saveFiles();
@@ -1795,10 +1800,12 @@ finally:
     stFontDec.addEventListener("click", () => {
       fontSize = Math.max(11, fontSize - 1);
       if (monacoEditor) monacoEditor.updateOptions({ fontSize });
+      if (typeof nbEditors !== "undefined") nbEditors.forEach(ed => ed.updateOptions({ fontSize }));
     });
     stFontInc.addEventListener("click", () => {
       fontSize = Math.min(20, fontSize + 1);
       if (monacoEditor) monacoEditor.updateOptions({ fontSize });
+      if (typeof nbEditors !== "undefined") nbEditors.forEach(ed => ed.updateOptions({ fontSize }));
     });
 
     newFileBtn.addEventListener("click", () => {
@@ -1919,7 +1926,7 @@ finally:
           editorLoading.remove();
           monacoEditor = monaco.editor.create(editorHost, {
             model: ensureModel(activeFile),
-            theme: "gh-dark-cell",
+            theme: "gh-dark",
             fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
             fontSize: fontSize,
             lineHeight: 22,
