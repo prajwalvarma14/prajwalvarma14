@@ -85,6 +85,7 @@ I tiled <strong>14 contiguous 2×2 cm QR codes</strong> across a 28 cm band so e
 ### Open source
 
 <!-- contributions:start -->
+<img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/core-stack-org/core-stack-backend/pull/1623"><strong>core-stack-org/core-stack-backend</strong>&nbsp;#1623</a>&nbsp;<code>OPEN</code> — Preserve No Data for unknown aquifer_class values<br>
 <img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/medic/cht-agent/pull/177"><strong>medic/cht-agent</strong>&nbsp;#177</a>&nbsp;<code>OPEN</code> — Add AI coding tool validation comparison (#54)<br>
 <img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/suitenumerique/docs/pull/3132"><strong>suitenumerique/docs</strong>&nbsp;#3132</a>&nbsp;<code>OPEN</code> — Use unique sequential email in InvitationFactory
 <!-- contributions:end -->
@@ -101,8 +102,8 @@ At **U&I**, I volunteer as a peer tutor and organize events for **40–50 people
 <br clear="right" />
 
 <!-- bansuri:start -->
-<a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,Dha,-"><img src="./assets/bansuri.svg" width="460" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>
-<sub>7-day cadence: <strong>Dha</strong> &nbsp;·&nbsp; <a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,Dha,-">Play 432 Hz bansuri &amp; listen to recordings ↗</a></sub>
+<a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,Dha,Ni"><img src="./assets/bansuri.svg" width="460" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>
+<sub>7-day cadence: <strong>Dha · Ni</strong> &nbsp;·&nbsp; <a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,Dha,Ni">Play 432 Hz bansuri &amp; listen to recordings ↗</a></sub>
 <!-- bansuri:end -->
 
 ### Tech for good

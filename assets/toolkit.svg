@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="284" height="68" viewBox="0 0 284 68">
-  <title>Python, C, JavaScript, HTML (active: CSS, HTML, JavaScript)</title>
+  <title>Python, C, JavaScript, HTML (active: Python)</title>
   <defs><linearGradient id="cap" x2="0" y2="1"><stop stop-color="#21334a"/><stop offset="1" stop-color="#121b2a"/></linearGradient><g id="key"><rect x="1" y="4" width="63" height="61" rx="10" fill="#080d16" stroke="#344358"/><rect x="1" y="1" width="63" height="59" rx="10" fill="url(#cap)" stroke="#42536a"/><path d="M11 1h43" stroke="currentColor" stroke-width="1.6" opacity=".25"/></g></defs>
   <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="10.2" font-weight="600" text-anchor="middle">
     <g transform="translate(3)" color="#77e2ec">
