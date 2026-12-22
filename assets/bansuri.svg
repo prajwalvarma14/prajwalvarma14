@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 472 62" width="472" height="62">
-  <title>7-day GitHub cadence mapped to 432 Hz Bansuri (Dha · Ni)</title>
+  <title>7-day GitHub cadence mapped to 432 Hz Bansuri (Pa · Dha)</title>
   <defs>
     <linearGradient id="bamboo" x1="0" y1="0" x2="0" y2="1">
       <stop stop-color="#f2dfa6"/><stop offset=".45" stop-color="#d8b972"/><stop offset="1" stop-color="#9e7b3d"/>
@@ -39,16 +39,16 @@
   <circle cx="236" cy="24" r="4.8" fill="#12100d" stroke="#7a5b32" stroke-width="0.9"/>
   <circle cx="266" cy="24" r="4.8" fill="#12100d" stroke="#7a5b32" stroke-width="0.9"/>
   <circle cx="306" cy="24" r="4.8" fill="#12100d" stroke="#7a5b32" stroke-width="0.9"/>
-  <circle cx="336" cy="24" r="4.8" fill="#12100d" stroke="#7a5b32" stroke-width="0.9"/>
+  <circle cx="336" cy="24" r="4.8" fill="#ffcf87" stroke="#fff2ba" stroke-width="1.8"/>
   <circle cx="366" cy="24" r="4.8" fill="#ffcf87" stroke="#fff2ba" stroke-width="1.8"/>
-  <circle cx="412" cy="24" r="4.8" fill="#ffcf87" stroke="#fff2ba" stroke-width="1.8"/>
+  <circle cx="412" cy="24" r="4.8" fill="#12100d" stroke="#7a5b32" stroke-width="0.9"/>
   <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="8.4" font-weight="700" text-anchor="middle">
     <text x="206" y="53" fill="#8b9ab0">Sa</text>
     <text x="236" y="53" fill="#8b9ab0">Re</text>
     <text x="266" y="53" fill="#8b9ab0">Ga</text>
     <text x="306" y="53" fill="#8b9ab0">Ma</text>
-    <text x="336" y="53" fill="#8b9ab0">Pa</text>
+    <text x="336" y="53" fill="#ffcf87">Pa</text>
     <text x="366" y="53" fill="#ffcf87">Dha</text>
-    <text x="412" y="53" fill="#ffcf87">Ni</text>
+    <text x="412" y="53" fill="#8b9ab0">Ni</text>
   </g>
 </svg>
