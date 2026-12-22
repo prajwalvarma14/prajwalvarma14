@@ -1,348 +1,602 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prajwal Varma — Tools &amp; Stack</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>prajwalvarma14 / stack</title>
   <style>
     :root {
       --bg: #0d1117;
       --surface: #161b22;
-      --line: #21262d;
+      --border: #30363d;
       --text: #e6edf3;
       --muted: #8b949e;
-      --subtle: #6e7681;
-      --code-bg: #0b0f14;
+      --accent: #58a6ff;
+      --ok: #3fb950;
+      --err: #f85149;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-      font-size: 15px;
-      line-height: 1.65;
-      padding: 40px 20px 64px;
+      line-height: 1.5;
     }
-    .page { max-width: 720px; margin: 0 auto; }
-
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 24px 56px;
+    }
     header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
+      font-size: 14px;
     }
-    .title {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text);
+    .brand { color: var(--muted); }
+    .brand strong { color: var(--text); font-weight: 600; }
+    .nav-links a {
+      color: var(--muted);
       text-decoration: none;
+      margin-left: 16px;
     }
-    .title span { color: var(--muted); font-weight: 400; }
-    nav.top-links { display: flex; gap: 18px; font-size: 13px; }
-    nav.top-links a { color: var(--muted); text-decoration: none; }
-    nav.top-links a:hover { color: var(--text); text-decoration: underline; }
-
+    .nav-links a:hover { color: var(--text); }
     .tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
-      border-bottom: 1px solid var(--line);
+      gap: 18px;
+      border-bottom: 1px solid var(--border);
       margin-bottom: 32px;
     }
     .tab {
       background: none;
-      border: none;
+      border: 0;
       border-bottom: 2px solid transparent;
       color: var(--muted);
-      font-family: inherit;
       font-size: 14px;
-      font-weight: 500;
       padding: 0 0 10px;
-      margin-bottom: -1px;
       cursor: pointer;
     }
     .tab:hover { color: var(--text); }
     .tab.active {
       color: var(--text);
       border-bottom-color: var(--text);
+      font-weight: 500;
     }
-
     h1 {
-      font-size: 30px;
-      font-weight: 650;
+      font-size: 32px;
+      margin: 0 0 6px;
       letter-spacing: -0.02em;
-      margin-bottom: 6px;
     }
-    .meta {
+    .tag {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
-      color: var(--subtle);
-      margin-bottom: 20px;
+      color: var(--muted);
+      margin-bottom: 18px;
     }
-    .intro {
+    .summary {
       font-size: 16px;
-      color: #c9d1d9;
-      margin-bottom: 28px;
+      margin: 0 0 28px;
+      max-width: 68ch;
     }
-
-    .notes {
+    .cols {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 22px;
-      padding: 22px 0;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 28px;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      margin-bottom: 24px;
     }
-    @media (min-width: 640px) {
-      .notes { grid-template-columns: 1fr 1fr; gap: 36px; }
-    }
-    .notes h2 {
-      font-size: 12px;
-      font-weight: 600;
+    .label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--subtle);
+      color: var(--muted);
       margin-bottom: 8px;
     }
-    .notes p { font-size: 14.5px; color: #c9d1d9; }
-
-    .snippet {
-      background: var(--code-bg);
-      border: 1px solid var(--line);
-      border-radius: 6px;
+    .cols p {
+      margin: 0;
+      font-size: 14px;
+      color: #c9d1d9;
+    }
+    .editor-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #010409;
       overflow: hidden;
     }
-    .snippet-head {
+    .editor-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 14px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
       background: var(--surface);
-      border-bottom: 1px solid var(--line);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       color: var(--muted);
     }
-    .copy-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-family: inherit;
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
       font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
       cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
     }
-    .copy-btn:hover { color: var(--text); }
-    pre {
-      padding: 16px;
-      overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    .btn:hover { background: #21262d; }
+    .btn.primary {
+      background: #238636;
+      border-color: #2ea043;
+      color: #ffffff;
+      font-weight: 500;
+    }
+    .btn.primary:hover { background: #2ea043; }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+    textarea.code {
+      width: 100%;
+      min-height: 150px;
+      border: 0;
+      outline: none;
+      resize: vertical;
+      background: #010409;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
-      line-height: 1.6;
-      color: #e6edf3;
+      line-height: 1.55;
+      padding: 14px 16px;
+      tab-size: 2;
     }
-
-    .wb-row {
-      padding: 15px 0;
-      border-bottom: 1px solid var(--line);
+    pre.code {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text);
     }
-    .wb-row:first-child { border-top: 1px solid var(--line); }
-    .wb-row strong { display: block; font-size: 15px; margin-bottom: 2px; }
-    .wb-row span { font-size: 14px; color: var(--muted); }
-
-    footer {
-      margin-top: 40px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
+    .out-box {
+      border-top: 1px solid var(--border);
+      background: #0d1117;
+    }
+    .out-head {
+      padding: 6px 12px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid #21262d;
       display: flex;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12.5px;
-      color: var(--subtle);
+    }
+    .out-text {
+      margin: 0;
+      padding: 12px 16px;
+      min-height: 44px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      color: #c9d1d9;
+    }
+    .out-text.err { color: var(--err); }
+    .out-text.ok { color: var(--ok); }
+    iframe.preview {
+      width: 100%;
+      height: 180px;
+      border: 0;
+      background: #ffffff;
+      display: block;
+    }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    @media (max-width: 640px) {
+      .cols { grid-template-columns: 1fr; gap: 18px; }
+      header { flex-direction: column; align-items: flex-start; }
+      .nav-links a { margin: 0 14px 0 0; }
     }
   </style>
 </head>
 <body>
-  <div class="page">
+  <div class="wrap">
     <header>
-      <a class="title" href="https://github.com/prajwalvarma14">prajwalvarma14 <span>/ stack</span></a>
-      <nav class="top-links">
+      <div class="brand"><strong>prajwalvarma14</strong> / stack</div>
+      <div class="nav-links">
         <a href="https://github.com/prajwalvarma14">GitHub</a>
-        <a href="./?game=bansuri">432 Hz Bansuri</a>
-      </nav>
+        <a href="./index.html?game=bansuri">432 Hz Bansuri</a>
+      </div>
     </header>
 
-    <div class="tabs" id="tabs" role="tablist"></div>
+    <nav class="tabs" id="tabs" aria-label="Stack"></nav>
     <main id="content"></main>
 
     <footer>
-      <span>Use ← / → keys to switch tabs</span>
+      <span>Use &larr; / &rarr; keys to switch tabs</span>
       <span>VVCE Mysuru</span>
     </footer>
   </div>
 
   <script>
-    const NOTES = {
-      python: {
-        name: "Python",
-        meta: "scripts · ai · open source",
-        intro: "The language I use most for quick automation, AI projects, and fixing bugs in open-source repos.",
-        used: "Used in my daily AI news digest, GitHub issue analyzer, hackathon builds, and bug fixes in suitenumerique/docs and core-stack-backend.",
-        like: "Easy to read, fast to test ideas, and great for connecting APIs and processing data without a lot of setup.",
+    const ITEMS = [
+      {
+        slug: "python",
+        label: "Python",
+        tag: "backend · automation · ai/ml",
+        summary: "My default language for scripts, APIs, ML experiments, and open-source backend fixes.",
+        where: "Automation scripts, Flask/Django backends, data tools, and quick prototypes.",
+        why: "Readable syntax and great libraries — easy to test an idea fast and debug later.",
         file: "example.py",
-        code: `# Show "No Data" instead of guessing when a value is missing\nlabels = {"Alluvium": "Alluvium", "Hard-Rock": "Hard Rock"}\nvalue = labels.get(raw_value, "No Data")`
+        mode: "python",
+        code: `def greet(name):\n    return f"Hello, {name}!"\n\nfor item in ["Python", "Open Source", "Mysuru"]:\n    print(greet(item))`
       },
-      c: {
-        name: "C",
-        meta: "basics · logic · microcontrollers",
-        intro: "Helped me understand how code actually runs close to memory and hardware.",
-        used: "College fundamentals, problem solving, and writing code for ESP32 / microcontroller projects.",
-        like: "Forces you to be clear about data types, loops, and memory instead of relying on shortcuts.",
+      {
+        slug: "c",
+        label: "C",
+        tag: "systems · foundations",
+        summary: "The language that taught me how memory, pointers, and low-level logic actually work.",
+        where: "College coursework, data structures, and understanding how programs talk to hardware.",
+        why: "Nothing is hidden from you — when something breaks, you learn why it broke.",
         file: "example.c",
-        code: `#include <stdio.h>\n\nint main(void) {\n    int score = 95;\n    printf("Score: %d\\n", score);\n    return 0;\n}`
+        mode: "remote",
+        externalUrl: "https://godbolt.org/",
+        externalLabel: "Compiler Explorer",
+        code: `#include <stdio.h>\n\nint main(void) {\n    printf("Hello from C!\\n");\n    return 0;\n}`
       },
-      java: {
-        name: "Java",
-        meta: "oop · coursework · desktop apps",
-        intro: "My go-to language for object-oriented programming and structured projects in college.",
-        used: "Coursework, practicing classes and methods, and building small desktop tools inside Eclipse.",
-        like: "Everything is organized into classes, so it's easier to keep bigger projects neat and debuggable.",
+      {
+        slug: "java",
+        label: "Java",
+        tag: "oop · desktop",
+        summary: "Where I practice structured, object-oriented code and build desktop utilities.",
+        where: "OOP coursework and desktop tools like my file organizer project in Eclipse.",
+        why: "Strict types catch small mistakes before you even run the program.",
         file: "Main.java",
-        code: `public class Main {\n    public static void main(String[] args) {\n        String name = "Prajwal";\n        System.out.println("Hi, " + name);\n    }\n}`
+        mode: "remote",
+        externalUrl: "https://godbolt.org/",
+        externalLabel: "Compiler Explorer",
+        code: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from Java!");\n    }\n}`
       },
-      javascript: {
-        name: "JavaScript",
-        meta: "web · interactivity",
-        intro: "What makes my web pages actually respond when someone clicks, types, or interacts with them.",
-        used: "Simple web apps, interactive pages like this one, and adding features on top of HTML and CSS.",
-        like: "Runs straight in the browser with no extra install — easy to share a link and let anyone try it.",
+      {
+        slug: "javascript",
+        label: "JavaScript",
+        tag: "web · interactivity",
+        summary: "What makes my web pages actually respond when someone clicks, types, or interacts with them.",
+        where: "Simple web apps, interactive pages like this one, and adding features on top of HTML and CSS.",
+        why: "Runs straight in the browser with no extra install — easy to share a link and let anyone try it.",
         file: "example.js",
+        mode: "js",
         code: `function greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("visitor"));`
       },
-      html: {
-        name: "HTML",
-        meta: "page structure",
-        intro: "The basic structure behind every website and GitHub README layout I make.",
-        used: "Web pages, hackathon prototypes, and organizing sections, tables, and links in my GitHub profile.",
-        like: "Simple, readable tags that work everywhere right out of the box.",
+      {
+        slug: "html",
+        label: "HTML",
+        tag: "web · structure",
+        summary: "The backbone of every web page — clear, semantic markup before any styling.",
+        where: "Project pages, GitHub Pages sites, simple forms, and readable layouts.",
+        why: "Simple HTML works on every phone and browser, even on slow connections.",
         file: "example.html",
-        code: `<details>\n  <summary>Click to read more</summary>\n  <p>Clean way to keep a page short and readable.</p>\n</details>`
+        mode: "html",
+        code: `<main style="font-family: sans-serif; padding: 16px;">\n  <h2 style="margin: 0 0 6px;">Hello!</h2>\n  <p style="margin: 0; color: #555;">Edit this HTML and watch it update live.</p>\n</main>`
       },
-      css: {
-        name: "CSS",
-        meta: "styling · layout",
-        intro: "How I make pages look clean, calm, and easy to read on both laptops and phones.",
-        used: "Colors, spacing, dark mode themes, and responsive layouts for my web projects.",
-        like: "Even small changes to spacing and font size make a huge difference in how professional a page feels.",
+      {
+        slug: "css",
+        label: "CSS",
+        tag: "web · layout & design",
+        summary: "Turns plain HTML into something clean, spaced, and comfortable to read.",
+        where: "Responsive layouts, dark themes, cards, and clean typography.",
+        why: "A little spacing and contrast goes much further than heavy animations.",
         file: "example.css",
-        code: `body {\n  background: #0d1117;\n  color: #e6edf3;\n  line-height: 1.6;\n}`
+        mode: "css",
+        code: `.card {\n  font-family: sans-serif;\n  padding: 16px;\n  border: 1px solid #d0d7de;\n  border-radius: 8px;\n  background: #f6f8fa;\n}\n.card h3 { margin: 0 0 4px; color: #0969da; }\n.card p { margin: 0; color: #57606a; font-size: 14px; }`
       },
-      unity: {
-        name: "Unity",
-        meta: "3d · interactive scenes",
-        intro: "Where I explore 3D ideas, games, and interactive visual experiences.",
-        used: "Prototyping interactive scenes and learning how user movement, lighting, and feedback feel in 3D space.",
-        like: "Good way to mix creativity and coding in the same tool.",
-        file: "note.txt",
-        code: `Focus:\n- Building simple interactive 3D scenes\n- Testing game feel and clear visual feedback`
+      {
+        slug: "unity",
+        label: "Unity",
+        tag: "3d · interactive prototypes",
+        summary: "Used for building interactive 3D scenes and testing ideas people can explore.",
+        where: "Hackathon prototypes and small 3D experiments.",
+        why: "Great way to turn an abstract idea into something visual fast.",
+        file: "notes.txt",
+        mode: "readonly",
+        code: `// Unity projects use C# scripts inside a full 3D scene.\n// Can't run a full scene here — check my GitHub repos for builds.`
       },
-      iot: {
-        name: "IoT",
-        meta: "esp32 · sensors · hardware",
-        intro: "Connecting code to the real world using boards like ESP32 and physical sensors.",
-        used: "Hardware hackathon builds and learning real-world industrial IoT use cases during a visit to WeMate Solutions.",
-        like: "It's way more interesting when your code lights something up or reads a real sensor instead of staying on a screen.",
-        file: "note.txt",
-        code: `What I've worked with:\n- ESP32 boards and sensor readings\n- Checking bad/missing readings before trusting them\n- Industry IoT visit: WeMate Solutions`
+      {
+        slug: "iot",
+        label: "IoT",
+        tag: "esp32 · sensors · hardware",
+        summary: "Connecting small microcontrollers like ESP32 to real-world sensors and wireless devices.",
+        where: "ESP32 firmware experiments, BLE/Wi-Fi setups, and hardware prototypes.",
+        why: "Writing code that reacts to physical hardware feels completely different from pure software.",
+        file: "blink.ino",
+        mode: "readonly",
+        code: `void setup() {\n  pinMode(2, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(2, HIGH);\n  delay(500);\n  digitalWrite(2, LOW);\n  delay(500);\n}`
       },
-      workbench: {
-        name: "Workbench",
-        meta: "tools I use daily",
-        intro: "The main editors and AI tools I use while coding and building projects.",
-        tools: [
-          ["Eclipse", "For Java coding, OOP coursework, and debugging."],
-          ["Antigravity", "My main editor for building and testing projects."],
-          ["Codex", "Helps me review repos, refactor across multiple files, and automate workflows."]
-        ]
+      {
+        slug: "workbench",
+        label: "Workbench",
+        tag: "daily tools",
+        summary: "The editors and assistants I use alongside the languages above.",
+        where: "Eclipse (Java), Antigravity IDE (coding & debugging), and Codex (code drafts and refactors).",
+        why: "Good tools save time on boilerplate so I can focus on understanding the actual bug.",
+        file: "tools.txt",
+        mode: "readonly",
+        code: `IDE      : Eclipse, Antigravity\nAssist   : Codex\nTerminal : Git Bash on Windows (SSH-signed commits)`
       }
-    };
+    ];
 
-    const keys = Object.keys(NOTES);
     const tabsEl = document.getElementById("tabs");
     const contentEl = document.getElementById("content");
+    const edited = {};
+    let currentIdx = 0;
+    let runCounter = 0;
+    let pyodidePromise = null;
 
-    function render(key) {
-      if (!NOTES[key]) key = "python";
-      const d = NOTES[key];
+    // ---------------------------------------------------------
+    // Hook for C & Java remote execution (add your own backend)
+    // Example: POST { lang, code } to your own Cloudflare Worker
+    // or self-hosted runner and return { output, isError }.
+    // ---------------------------------------------------------
+    async function runRemote(lang, code) {
+      return {
+        isError: false,
+        output: `No backend connected for ${lang.toUpperCase()} yet.\nEdit runRemote() in stack.html to connect your own runner, or use Compiler Explorer.`
+      };
+    }
 
-      const url = new URL(window.location.href);
-      url.searchParams.set("tech", key);
-      window.history.replaceState({}, "", url);
+    function loadPyodideOnce() {
+      if (pyodidePromise) return pyodidePromise;
+      pyodidePromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js";
+        s.onload = () => {
+          window.loadPyodide({
+            indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.5/full/"
+          }).then(resolve).catch(reject);
+        };
+        s.onerror = () => reject(new Error("Could not load Python runtime."));
+        document.head.appendChild(s);
+      });
+      return pyodidePromise;
+    }
 
-      tabsEl.innerHTML = keys.map(k =>
-        `<button class="tab ${k === key ? "active" : ""}" role="tab" data-key="${k}">${NOTES[k].name}</button>`
+    async function runPython(code, outEl, btn) {
+      btn.disabled = true;
+      outEl.className = "out-text";
+      outEl.textContent = pyodidePromise ? "Running..." : "Loading Python (first time takes ~2–3s)...";
+      try {
+        const py = await loadPyodideOnce();
+        py.globals.set("__user_code__", code);
+        const result = await py.runPythonAsync(`
+import sys, io, traceback
+_buf = io.StringIO()
+_old = sys.stdout
+sys.stdout = _buf
+_err = ""
+try:
+    exec(__user_code__, {})
+except Exception:
+    _err = traceback.format_exc()
+finally:
+    sys.stdout = _old
+(_buf.getvalue(), _err)
+`);
+        const [stdout, stderr] = result.toJs();
+        if (stderr) {
+          outEl.className = "out-text err";
+          outEl.textContent = (stdout ? stdout + "\n" : "") + stderr.trim();
+        } else {
+          outEl.className = "out-text ok";
+          outEl.textContent = stdout.trim() || "(no output)";
+        }
+      } catch (e) {
+        outEl.className = "out-text err";
+        outEl.textContent = String(e.message || e);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function runJS(code, outEl) {
+      const id = ++runCounter;
+      outEl.className = "out-text";
+      outEl.textContent = "Running...";
+      const oldFrame = document.getElementById("js-runner");
+      if (oldFrame) oldFrame.remove();
+
+      const frame = document.createElement("iframe");
+      frame.id = "js-runner";
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.style.display = "none";
+
+      const onMsg = (ev) => {
+        if (!ev.data || ev.data.id !== id) return;
+        window.removeEventListener("message", onMsg);
+        if (ev.data.isError) {
+          outEl.className = "out-text err";
+        } else {
+          outEl.className = "out-text ok";
+        }
+        outEl.textContent = ev.data.text || "(no output)";
+      };
+      window.addEventListener("message", onMsg);
+
+      const safeCode = JSON.stringify(code);
+      frame.srcdoc = `<script>
+        const lines = [];
+        const fmt = (a) => typeof a === "object" ? JSON.stringify(a) : String(a);
+        console.log = (...a) => lines.push(a.map(fmt).join(" "));
+        console.warn = console.log;
+        console.error = (...a) => lines.push("Error: " + a.map(fmt).join(" "));
+        let isError = false;
+        try {
+          eval(${safeCode});
+        } catch (e) {
+          isError = true;
+          lines.push(String(e));
+        }
+        parent.postMessage({ id: ${id}, isError, text: lines.join("\\n") }, "*");
+      <\/script>`;
+      document.body.appendChild(frame);
+    }
+
+    function cssPreviewDoc(css) {
+      return `<!doctype html><html><head><style>body{margin:16px;background:#ffffff;}${css}</style></head><body><div class="card"><h3>Sample Card</h3><p>Edit the CSS above to restyle this card live.</p></div></body></html>`;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function render(slug) {
+      const idx = Math.max(0, ITEMS.findIndex(x => x.slug === slug));
+      currentIdx = idx;
+      const item = ITEMS[idx];
+
+      history.replaceState(null, "", `?tech=${item.slug}`);
+      tabsEl.innerHTML = ITEMS.map((it, i) =>
+        `<button class="tab ${i === idx ? "active" : ""}" data-slug="${it.slug}">${it.label}</button>`
       ).join("");
 
-      tabsEl.querySelectorAll(".tab").forEach(b => {
-        b.addEventListener("click", () => render(b.dataset.key));
-      });
-
-      if (d.tools) {
-        contentEl.innerHTML = `
-          <h1>${d.name}</h1>
-          <div class="meta">${d.meta}</div>
-          <p class="intro">${d.intro}</p>
-          <div>
-            ${d.tools.map(([n, desc]) => `<div class="wb-row"><strong>${n}</strong><span>${desc}</span></div>`).join("")}
-          </div>`;
-        return;
-      }
+      const currentCode = edited[item.slug] ?? item.code;
+      const editable = item.mode !== "readonly";
+      const showRun = item.mode === "js" || item.mode === "python" || item.mode === "remote";
+      const showPreview = item.mode === "html" || item.mode === "css";
 
       contentEl.innerHTML = `
-        <h1>${d.name}</h1>
-        <div class="meta">${d.meta}</div>
-        <p class="intro">${d.intro}</p>
-        <div class="notes">
-          <div>
-            <h2>Where I use it</h2>
-            <p>${d.used}</p>
-          </div>
-          <div>
-            <h2>Why I like it</h2>
-            <p>${d.like}</p>
-          </div>
+        <h1>${item.label}</h1>
+        <div class="tag">${item.tag}</div>
+        <p class="summary">${item.summary}</p>
+        <div class="cols">
+          <div><div class="label">Where I use it</div><p>${item.where}</p></div>
+          <div><div class="label">Why I like it</div><p>${item.why}</p></div>
         </div>
-        <div class="snippet">
-          <div class="snippet-head">
-            <span>${d.file}</span>
-            <button class="copy-btn" id="copyBtn">Copy</button>
+        <div class="editor-box">
+          <div class="editor-head">
+            <span>${item.file}</span>
+            <div class="actions">
+              ${item.externalUrl ? `<a class="btn" href="${item.externalUrl}" target="_blank" rel="noopener">${item.externalLabel} &#8599;</a>` : ""}
+              ${editable ? `<button class="btn" id="reset-btn">Reset</button>` : ""}
+              <button class="btn" id="copy-btn">Copy</button>
+              ${showRun ? `<button class="btn primary" id="run-btn">Run</button>` : ""}
+            </div>
           </div>
-          <pre><code id="codeBlock"></code></pre>
-        </div>`;
+          ${editable
+            ? `<textarea class="code" id="editor" spellcheck="false"></textarea>`
+            : `<pre class="code">${escapeHtml(item.code)}</pre>`}
+          ${showRun ? `
+            <div class="out-box">
+              <div class="out-head"><span>Output</span><span id="out-note">${item.mode === "remote" ? "backend hook" : "in-browser"}</span></div>
+              <pre class="out-text" id="out">Click Run to execute.</pre>
+            </div>` : ""}
+          ${showPreview ? `
+            <div class="out-box">
+              <div class="out-head"><span>Live Preview</span><span>sandboxed</span></div>
+              <iframe class="preview" id="preview" sandbox=""></iframe>
+            </div>` : ""}
+        </div>
+      `;
 
-      document.getElementById("codeBlock").textContent = d.code;
-      document.getElementById("copyBtn").addEventListener("click", async (e) => {
-        try {
-          await navigator.clipboard.writeText(d.code);
-          e.target.textContent = "Copied";
-          setTimeout(() => (e.target.textContent = "Copy"), 1200);
-        } catch {
-          e.target.textContent = "Copy failed";
-        }
+      const copyBtn = document.getElementById("copy-btn");
+      const editor = document.getElementById("editor");
+      const resetBtn = document.getElementById("reset-btn");
+      const runBtn = document.getElementById("run-btn");
+      const outEl = document.getElementById("out");
+      const preview = document.getElementById("preview");
+
+      if (editor) {
+        editor.value = currentCode;
+        editor.addEventListener("input", () => {
+          edited[item.slug] = editor.value;
+          if (preview) {
+            preview.srcdoc = item.mode === "html" ? editor.value : cssPreviewDoc(editor.value);
+          }
+        });
+        editor.addEventListener("keydown", (e) => {
+          if (e.key === "Tab") {
+            e.preventDefault();
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            editor.value = editor.value.slice(0, start) + "  " + editor.value.slice(end);
+            editor.selectionStart = editor.selectionEnd = start + 2;
+            edited[item.slug] = editor.value;
+          }
+        });
+      }
+
+      if (preview) {
+        preview.srcdoc = item.mode === "html" ? currentCode : cssPreviewDoc(currentCode);
+      }
+
+      if (resetBtn && editor) {
+        resetBtn.addEventListener("click", () => {
+          delete edited[item.slug];
+          editor.value = item.code;
+          if (preview) {
+            preview.srcdoc = item.mode === "html" ? item.code : cssPreviewDoc(item.code);
+          }
+          if (outEl) {
+            outEl.className = "out-text";
+            outEl.textContent = "Click Run to execute.";
+          }
+        });
+      }
+
+      copyBtn.addEventListener("click", async () => {
+        const text = editor ? editor.value : item.code;
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied";
+        setTimeout(() => copyBtn.textContent = "Copy", 1200);
+      });
+
+      if (runBtn && editor && outEl) {
+        runBtn.addEventListener("click", async () => {
+          const code = editor.value;
+          if (item.mode === "js") {
+            runJS(code, outEl);
+          } else if (item.mode === "python") {
+            await runPython(code, outEl, runBtn);
+          } else if (item.mode === "remote") {
+            runBtn.disabled = true;
+            outEl.className = "out-text";
+            outEl.textContent = "Running...";
+            const res = await runRemote(item.slug, code);
+            outEl.className = "out-text" + (res.isError ? " err" : "");
+            outEl.textContent = res.output;
+            runBtn.disabled = false;
+          }
+        });
+      }
+
+      tabsEl.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => render(btn.dataset.slug));
       });
     }
 
-    render(new URLSearchParams(window.location.search).get("tech")?.toLowerCase() || "python");
-
-    window.addEventListener("keydown", (e) => {
-      const cur = new URLSearchParams(window.location.search).get("tech")?.toLowerCase() || "python";
-      const i = keys.indexOf(cur);
-      if (e.key === "ArrowRight") render(keys[(i + 1) % keys.length]);
-      if (e.key === "ArrowLeft") render(keys[(i - 1 + keys.length) % keys.length]);
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowRight") render(ITEMS[(currentIdx + 1) % ITEMS.length].slug);
+      if (e.key === "ArrowLeft") render(ITEMS[(currentIdx - 1 + ITEMS.length) % ITEMS.length].slug);
     });
+
+    const params = new URLSearchParams(location.search);
+    render(params.get("tech") || "python");
   </script>
 </body>
 </html>
