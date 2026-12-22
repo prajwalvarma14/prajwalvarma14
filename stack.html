@@ -794,10 +794,6 @@
         <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.75A.75.75 0 0 1 2.75 2h10.5a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75H2.75a.75.75 0 0 1-.75-.75V2.75Zm1.5.75v9h2.75v-9H3.5Zm4.25 0v9h4.75v-9H7.75Z"/></svg>
       </button>
       <div class="brand"><strong>prajwalvarma14</strong> / workspace</div>
-      <div class="mode-switch">
-        <button class="mode-btn active" id="mode-editor">Editor</button>
-        <button class="mode-btn" id="mode-notebook">Notebook</button>
-      </div>
     </div>
 
     <div class="top-center">
@@ -889,35 +885,28 @@
         </div>
       </section>
     </div>
-  </div>
-
-  <div class="nb-shell" id="nb-shell">
-    <div class="nb-toolbar">
-      <div class="nb-bar-group">
-        <button class="nb-tbtn" id="nb-add-below" title="Insert cell below (+)">+</button>
-        <button class="nb-tbtn" id="nb-dup" title="Duplicate cell">&#10697;</button>
-        <button class="nb-tbtn" id="nb-run-sel" title="Run cell (Shift+Enter)">&#9654;</button>
-        <button class="nb-tbtn" id="nb-restart" title="Restart kernel">&#8635;</button>
-        <button class="nb-tbtn" id="nb-run-all" title="Run all cells">&#9193;</button>
-        <select class="nb-select" id="nb-type-sel" title="Cell type">
-          <option value="code">Code</option>
-          <option value="markdown">Markdown</option>
-        </select>
-        <select class="nb-select" id="nb-lang-sel" title="Cell language">
-          <option value="python">Python 3 (ipykernel)</option>
-          <option value="javascript">JavaScript</option>
-          <option value="c">C (GCC)</option>
-          <option value="java">Java</option>
-        </select>
-        <button class="nb-tbtn" id="nb-clear-all" title="Clear all outputs" style="font-size:11.5px;color:#8b949e">Clear</button>
+    <div class="nb-shell" id="nb-shell">
+      <div class="nb-toolbar">
+        <div class="nb-bar-group">
+          <button class="nb-tbtn" id="nb-add-below" title="Insert cell below (+)">+</button>
+          <button class="nb-tbtn" id="nb-dup" title="Duplicate cell">&#10697;</button>
+          <button class="nb-tbtn" id="nb-run-sel" title="Run cell (Shift+Enter)">&#9654;</button>
+          <button class="nb-tbtn" id="nb-restart" title="Restart kernel">&#8635;</button>
+          <button class="nb-tbtn" id="nb-run-all" title="Run all cells">&#9193;</button>
+          <select class="nb-select" id="nb-type-sel" title="Cell type">
+            <option value="code">Code</option>
+            <option value="markdown">Markdown</option>
+          </select>
+          <button class="nb-tbtn" id="nb-clear-all" title="Clear all outputs" style="font-size:11.5px;color:#8b949e">Clear</button>
+        </div>
+        <div class="nb-kernel">
+          <span>Python 3 (ipykernel)</span>
+          <span class="nb-kdot" id="nb-kdot" title="Kernel status"></span>
+        </div>
       </div>
-      <div class="nb-kernel">
-        <span id="nb-kernel-label">Python 3 (ipykernel)</span>
-        <span class="nb-kdot" id="nb-kdot" title="Kernel status"></span>
+      <div class="nb-scroll">
+        <div class="nb-sheet" id="nb-list"></div>
       </div>
-    </div>
-    <div class="nb-scroll">
-      <div class="nb-sheet" id="nb-list"></div>
     </div>
   </div>
 
@@ -1383,23 +1372,37 @@ int main(void) {
         fallbackEl.value = files[activeFile] || "";
       }
 
-      const isCodeOnly = (ext === "py" || ext === "c" || ext === "cpp" || ext === "java");
+      const isPy = (ext === "py");
       const isBottomDock = (ext === "c" || ext === "cpp" || ext === "java");
-      ptabPreview.style.display = isCodeOnly ? "none" : "inline-flex";
-      reloadBtn.style.display = isCodeOnly ? "none" : "inline-flex";
-      popoutBtn.style.display = isCodeOnly ? "none" : "inline-flex";
+
+      mainArea.style.display = isPy ? "none" : "flex";
+      if (typeof nbShell !== "undefined" && nbShell) {
+        nbShell.style.display = isPy ? "flex" : "none";
+      }
+      runBtn.style.display = isPy ? "none" : "inline-flex";
+
+      if (isPy) {
+        if (typeof renderNb === "function") {
+          renderNb();
+          selectNbCell(nbActiveIdx, true);
+        }
+        return;
+      }
+
+      ptabPreview.style.display = isBottomDock ? "none" : "inline-flex";
+      reloadBtn.style.display = isBottomDock ? "none" : "inline-flex";
+      popoutBtn.style.display = isBottomDock ? "none" : "inline-flex";
 
       mainArea.classList.toggle("bottom-dock", isBottomDock);
       if (isBottomDock) {
         editorCol.style.flex = "1.45";
         rightCol.style.flex = "0.55";
+        switchPanel("console");
       } else {
         editorCol.style.flex = "1.15";
         rightCol.style.flex = "0.85";
+        if (ext === "html" || ext === "css") switchPanel("preview");
       }
-
-      if (isCodeOnly) switchPanel("console");
-      else if (ext === "html" || ext === "css") switchPanel("preview");
       if (monacoEditor) requestAnimationFrame(() => monacoEditor.layout());
     }
 
@@ -1920,13 +1923,12 @@ finally:
     bootMonaco();
 
     // =========================================================================
-    //  3. JUPYTER NOTEBOOK 7 MODE (Monaco per cell + Shift+Enter flow)
+    //  3. JUPYTER NOTEBOOK 7 MODE (auto-active for Python files)
     // =========================================================================
-    const NB_KEY = "pv_jnb_v2";
+    const NB_KEY = "pv_jnb_py_v3";
     const DEFAULT_CELLS = [
-      { id: "c1", type: "code", lang: "python", code: 'print("Hello World")', out: "", err: false, count: null },
-      { id: "c2", type: "code", lang: "python", code: 'x = 10
-print("x * 5 =", x * 5)', out: "", err: false, count: null }
+      { id: "c1", type: "code", code: 'print("Hello World")', out: "", err: false, count: null },
+      { id: "c2", type: "code", code: 'x = 10\nprint("x * 5 =", x * 5)', out: "", err: false, count: null }
     ];
 
     let nbCells = [];
@@ -1943,14 +1945,9 @@ print("x * 5 =", x * 5)', out: "", err: false, count: null }
     let nbEditingMd = new Set();
     let nbEditors = new Map();
 
-    const ideShell = document.getElementById("ide-shell");
     const nbShell = document.getElementById("nb-shell");
     const nbList = document.getElementById("nb-list");
-    const modeEditorBtn = document.getElementById("mode-editor");
-    const modeNotebookBtn = document.getElementById("mode-notebook");
     const nbTypeSel = document.getElementById("nb-type-sel");
-    const nbLangSel = document.getElementById("nb-lang-sel");
-    const nbKernelLabel = document.getElementById("nb-kernel-label");
     const nbKdot = document.getElementById("nb-kdot");
 
     function saveNb() {
@@ -1961,52 +1958,22 @@ print("x * 5 =", x * 5)', out: "", err: false, count: null }
       nbKdot.classList.toggle("busy", busy);
     }
 
-    function syncNbToolbar() {
-      const c = nbCells[nbActiveIdx];
-      if (!c) return;
-      nbTypeSel.value = c.type;
-      nbLangSel.value = c.lang || "python";
-      nbLangSel.style.display = c.type === "code" ? "inline-block" : "none";
-      const labels = { python: "Python 3 (ipykernel)", javascript: "JavaScript", c: "C (GCC)", java: "Java" };
-      nbKernelLabel.textContent = labels[c.lang || "python"] || "Python 3";
-    }
-
     function selectNbCell(idx, shouldFocus) {
       nbActiveIdx = Math.max(0, Math.min(nbCells.length - 1, idx));
       nbList.querySelectorAll(".nb-cell").forEach((el, i) => {
         el.classList.toggle("active", i === nbActiveIdx);
       });
-      syncNbToolbar();
-      if (shouldFocus) {
-        const c = nbCells[nbActiveIdx];
+      const c = nbCells[nbActiveIdx];
+      if (c) nbTypeSel.value = c.type;
+      if (shouldFocus && c) {
         const ed = nbEditors.get(c.id);
         if (ed) ed.focus();
       }
     }
 
-    function setAppMode(mode) {
-      const isNb = mode === "notebook";
-      modeEditorBtn.classList.toggle("active", !isNb);
-      modeNotebookBtn.classList.toggle("active", isNb);
-      ideShell.style.display = isNb ? "none" : "flex";
-      nbShell.style.display = isNb ? "flex" : "none";
-      document.querySelector(".top-center").style.visibility = isNb ? "hidden" : "visible";
-      toggleSideBtn.style.visibility = isNb ? "hidden" : "visible";
-      if (isNb) {
-        renderNb();
-        selectNbCell(nbActiveIdx, true);
-      } else if (monacoEditor) {
-        setTimeout(() => monacoEditor.layout(), 0);
-      }
-    }
-
-    modeEditorBtn.addEventListener("click", () => setAppMode("editor"));
-    modeNotebookBtn.addEventListener("click", () => setAppMode("notebook"));
-
     function renderMdHtml(md) {
       const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      return esc(md).split("
-").map(line => {
+      return esc(md).split("\n").map(line => {
         if (line.startsWith("### ")) return `<h3>${line.slice(4)}</h3>`;
         if (line.startsWith("## ")) return `<h2>${line.slice(3)}</h2>`;
         if (line.startsWith("# ")) return `<h1>${line.slice(2)}</h1>`;
@@ -2015,36 +1982,6 @@ print("x * 5 =", x * 5)', out: "", err: false, count: null }
           .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
         return html ? `<p>${html}</p>` : "";
       }).join("") || "<p style='color:#666'>Empty markdown cell (double-click to edit)</p>";
-    }
-
-    function runNbJS(code) {
-      return new Promise((resolve) => {
-        const id = ++runCounter;
-        const old = document.getElementById("nb-js-runner");
-        if (old) old.remove();
-        const frame = document.createElement("iframe");
-        frame.id = "nb-js-runner";
-        frame.setAttribute("sandbox", "allow-scripts");
-        frame.style.display = "none";
-        const onMsg = (ev) => {
-          if (!ev.data || ev.data.id !== id) return;
-          window.removeEventListener("message", onMsg);
-          resolve({ out: ev.data.text || "", err: !!ev.data.isError });
-        };
-        window.addEventListener("message", onMsg);
-        const safeCode = JSON.stringify(code);
-        frame.srcdoc = `<script>
-          const lines = [];
-          const fmt = (a) => { try { return typeof a === "object" ? JSON.stringify(a) : String(a); } catch { return String(a); } };
-          console.log = (...a) => lines.push(a.map(fmt).join(" "));
-          console.warn = console.log;
-          console.error = (...a) => lines.push("Error: " + a.map(fmt).join(" "));
-          let isError = false;
-          try { eval(${safeCode}); } catch (e) { isError = true; lines.push(String(e)); }
-          parent.postMessage({ id: ${id}, isError, text: lines.join("\n") }, "*");
-        <\/script>`;
-        document.body.appendChild(frame);
-      });
     }
 
     async function runNbPython(code) {
@@ -2075,10 +2012,8 @@ finally:
 (_out.getvalue(), _err)
 `);
       const [stdout, stderr] = res.toJs();
-      if (stderr) return { out: (stdout ? stdout + "
-" : "") + stderr.trim(), err: true };
-      return { out: stdout.replace(/
-$/, ""), err: false };
+      if (stderr) return { out: (stdout ? stdout + "\n" : "") + stderr.trim(), err: true };
+      return { out: stdout.replace(/\n$/, ""), err: false };
     }
 
     function updateCellVisual(idx) {
@@ -2102,6 +2037,17 @@ $/, ""), err: false };
       }
     }
 
+    function advanceFrom(index) {
+      if (index === nbCells.length - 1) {
+        nbCells.push({ id: "c" + Date.now() + Math.random(), type: "code", code: "", out: "", err: false, count: null });
+        saveNb();
+        renderNb();
+        selectNbCell(nbCells.length - 1, true);
+      } else {
+        selectNbCell(index + 1, true);
+      }
+    }
+
     async function runCell(index, advanceAfter) {
       const cell = nbCells[index];
       if (!cell) return;
@@ -2112,24 +2058,14 @@ $/, ""), err: false };
         return;
       }
       cell.running = true;
-      cell.out = (cell.lang === "python" && !pyodidePromise) ? "Loading Python kernel (~2s)..." : "";
+      cell.out = !pyodidePromise ? "Loading Python kernel (~2s)..." : "";
       cell.err = false;
       setKernelBusy(true);
       updateCellVisual(index);
 
       const t0 = performance.now();
       try {
-        let r;
-        if (cell.lang === "python") {
-          r = await runNbPython(cell.code);
-        } else if (cell.lang === "javascript") {
-          r = await runNbJS(cell.code);
-        } else {
-          const res = await runRemote(cell.lang, cell.code, "");
-          const txt = [res.stdout, res.stderr].filter(Boolean).join("
-").trim();
-          r = { out: txt, err: !!res.exitCode };
-        }
+        const r = await runNbPython(cell.code);
         cell.count = ++nbExecCount;
         cell.out = r.out;
         cell.err = r.err;
@@ -2147,27 +2083,14 @@ $/, ""), err: false };
       if (advanceAfter) advanceFrom(index);
     }
 
-    function advanceFrom(index) {
-      if (index === nbCells.length - 1) {
-        const lang = nbCells[index]?.lang || "python";
-        nbCells.push({ id: "c" + Date.now() + Math.random(), type: "code", lang, code: "", out: "", err: false, count: null });
-        saveNb();
-        renderNb();
-        selectNbCell(nbCells.length - 1, true);
-      } else {
-        selectNbCell(index + 1, true);
-      }
-    }
-
-    function insertCellAt(idx, lang) {
-      const cell = { id: "c" + Date.now() + Math.random(), type: "code", lang: lang || "python", code: "", out: "", err: false, count: null };
-      nbCells.splice(idx, 0, cell);
+    function insertCellAt(idx) {
+      nbCells.splice(idx, 0, { id: "c" + Date.now() + Math.random(), type: "code", code: "", out: "", err: false, count: null });
       saveNb();
       renderNb();
       selectNbCell(idx, true);
     }
 
-    function mountCellMonaco(host, cell, idx) {
+    function mountCellMonaco(host, cell) {
       if (!window.monaco) {
         const ta = document.createElement("textarea");
         ta.className = "fallback";
@@ -2178,10 +2101,9 @@ $/, ""), err: false };
         host.appendChild(ta);
         return;
       }
-      const modeMap = { python: "python", javascript: "javascript", c: "c", java: "java", markdown: "markdown" };
       const ed = monaco.editor.create(host, {
         value: cell.code,
-        language: cell.type === "markdown" ? "markdown" : (modeMap[cell.lang] || "python"),
+        language: cell.type === "markdown" ? "markdown" : "python",
         theme: "gh-dark",
         fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
         fontSize: 13,
@@ -2268,8 +2190,7 @@ $/, ""), err: false };
         };
         fbar.append(
           mkBtn("&#10697;", "Duplicate cell", "", () => {
-            const copy = { ...cell, id: "c" + Date.now() + Math.random(), out: "", count: null };
-            nbCells.splice(idx + 1, 0, copy);
+            nbCells.splice(idx + 1, 0, { ...cell, id: "c" + Date.now() + Math.random(), out: "", count: null });
             saveNb(); renderNb(); selectNbCell(idx + 1, true);
           }),
           mkBtn("&#8593;", "Move up", "", () => {
@@ -2282,7 +2203,7 @@ $/, ""), err: false };
             [nbCells[idx + 1], nbCells[idx]] = [nbCells[idx], nbCells[idx + 1]];
             saveNb(); renderNb(); selectNbCell(idx + 1, true);
           }),
-          mkBtn("+", "Insert cell below", "", () => insertCellAt(idx + 1, cell.lang)),
+          mkBtn("+", "Insert cell below", "", () => insertCellAt(idx + 1)),
           mkBtn("&#128465;", "Delete cell", "del", () => {
             if (nbCells.length <= 1) return;
             nbCells.splice(idx, 1);
@@ -2308,7 +2229,7 @@ $/, ""), err: false };
           host.className = "nb-monaco-host";
           inBox.append(fbar, host);
           body.appendChild(inBox);
-          mountCellMonaco(host, cell, idx);
+          mountCellMonaco(host, cell);
         }
 
         if (cell.type === "code" && cell.out) {
@@ -2321,12 +2242,11 @@ $/, ""), err: false };
         row.append(gut, body);
         nbList.appendChild(row);
       });
-      syncNbToolbar();
+      const cur = nbCells[nbActiveIdx];
+      if (cur) nbTypeSel.value = cur.type;
     }
 
-    document.getElementById("nb-add-below").addEventListener("click", () => {
-      insertCellAt(nbActiveIdx + 1, nbCells[nbActiveIdx]?.lang || "python");
-    });
+    document.getElementById("nb-add-below").addEventListener("click", () => insertCellAt(nbActiveIdx + 1));
     document.getElementById("nb-dup").addEventListener("click", () => {
       const c = nbCells[nbActiveIdx];
       if (!c) return;
@@ -2360,12 +2280,6 @@ $/, ""), err: false };
       if (!c) return;
       c.type = nbTypeSel.value;
       if (c.type === "markdown") nbEditingMd.add(c.id);
-      saveNb(); renderNb(); selectNbCell(nbActiveIdx, true);
-    });
-    nbLangSel.addEventListener("change", () => {
-      const c = nbCells[nbActiveIdx];
-      if (!c) return;
-      c.lang = nbLangSel.value;
       saveNb(); renderNb(); selectNbCell(nbActiveIdx, true);
     });
   </script>
