@@ -43,16 +43,26 @@ My strongest skill is **cognitive endurance**. I’m happy to spend hours tracki
 <div align="center">
   <table>
     <tr>
-    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="Python — where raw data, AI pipelines, and stubborn automation come alive"><img src="https://skillicons.dev/icons?i=python" width="44" alt="Python" /></a><br /><sub><b>Python</b></sub></td>
-    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="C — close to the silicon, zero hand-holding, pure signal"><img src="https://skillicons.dev/icons?i=c" width="44" alt="C" /></a><br /><sub><b>C</b></sub></td>
-    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="JavaScript — turning static pages into tools people actually touch"><img src="https://skillicons.dev/icons?i=javascript" width="44" alt="JS" /></a><br /><sub><b>JS</b></sub></td>
-    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="HTML — the skeleton under every interface I ship"><img src="https://skillicons.dev/icons?i=html" width="44" alt="HTML" /></a><br /><sub><b>HTML</b></sub></td>
-    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="CSS — making complex systems feel calm at first glance"><img src="https://skillicons.dev/icons?i=css" width="44" alt="CSS" /></a><br /><sub><b>CSS</b></sub></td>
-    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="Unity — interactive 3D worlds and spatial thinking"><img src="https://skillicons.dev/icons?i=unity" width="44" alt="Unity" /></a><br /><sub><b>Unity</b></sub></td>
-    <td align="center" width="76"><a href="https://github.com/prajwalvarma14?tab=repositories" title="IoT & ESP32 — software that leaves the screen and reads the physical world"><img src="https://skillicons.dev/icons?i=arduino" width="44" alt="IoT" /></a><br /><sub><b>IoT</b></sub></td>
+    <td align="center" width="70"><a href="https://github.com/prajwalvarma14?tab=repositories" title="Python — where raw data, AI pipelines, and stubborn automation come alive"><img src="https://skillicons.dev/icons?i=python" width="42" alt="Python" /></a><br /><sub><b>Python</b></sub></td>
+    <td align="center" width="70"><a href="https://github.com/prajwalvarma14?tab=repositories" title="C — close to the silicon, zero hand-holding, pure signal"><img src="https://skillicons.dev/icons?i=c" width="42" alt="C" /></a><br /><sub><b>C</b></sub></td>
+    <td align="center" width="70"><a href="https://github.com/prajwalvarma14?tab=repositories" title="Java — structured OOP and desktop tooling built to stay solid"><img src="https://skillicons.dev/icons?i=java" width="42" alt="Java" /></a><br /><sub><b>Java</b></sub></td>
+    <td align="center" width="70"><a href="https://github.com/prajwalvarma14?tab=repositories" title="JavaScript — turning static pages into tools people actually touch"><img src="https://skillicons.dev/icons?i=javascript" width="42" alt="JS" /></a><br /><sub><b>JS</b></sub></td>
+    <td align="center" width="70"><a href="https://github.com/prajwalvarma14?tab=repositories" title="HTML — the skeleton under every interface I ship"><img src="https://skillicons.dev/icons?i=html" width="42" alt="HTML" /></a><br /><sub><b>HTML</b></sub></td>
+    <td align="center" width="70"><a href="https://github.com/prajwalvarma14?tab=repositories" title="CSS — making complex systems feel calm at first glance"><img src="https://skillicons.dev/icons?i=css" width="42" alt="CSS" /></a><br /><sub><b>CSS</b></sub></td>
+    <td align="center" width="70"><a href="https://github.com/prajwalvarma14?tab=repositories" title="Unity — interactive 3D worlds and spatial thinking"><img src="https://skillicons.dev/icons?i=unity" width="42" alt="Unity" /></a><br /><sub><b>Unity</b></sub></td>
+    <td align="center" width="70"><a href="https://github.com/prajwalvarma14?tab=repositories" title="IoT & ESP32 — software that leaves the screen and reads the physical world"><img src="https://skillicons.dev/icons?i=arduino" width="42" alt="IoT" /></a><br /><sub><b>IoT</b></sub></td>
     </tr>
   </table>
-  <sub>Hover any icon for a note · Built with Python, C, Web, Unity &amp; IoT</sub>
+  <details>
+    <summary><sub><b>Workbench</b> &nbsp;·&nbsp; Eclipse &nbsp;·&nbsp; Antigravity &nbsp;·&nbsp; Codex &nbsp;<i>(hover icons for notes)</i></sub></summary>
+    <br/>
+    <table>
+      <tr><th align="left">Tool</th><th align="left">How I use it</th></tr>
+      <tr><td><b>Eclipse</b></td><td>Java development, structured debugging &amp; coursework</td></tr>
+      <tr><td><b>Antigravity</b></td><td>Primary AI-native IDE for rapid prototyping &amp; iteration</td></tr>
+      <tr><td><b>Codex</b></td><td>Codebase-aware refactoring, automation &amp; multi-file implementation</td></tr>
+    </table>
+  </details>
 </div>
 
 <br clear="right" />
