@@ -3,138 +3,184 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Prajwal Varma — Engineering Field Notes</title>
+  <title>Prajwal Varma — Tools &amp; Stack</title>
   <style>
     :root {
-      --bg: #080d14;
-      --panel: #0f1722;
-      --panel-2: #131e2d;
-      --border: #233349;
-      --text: #eaf1ff;
-      --muted: #94a6bd;
-      --cyan: #77e2ec;
-      --gold: #ffcf87;
-      --mint: #4dcca0;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --line: #21262d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --subtle: #6e7681;
+      --code-bg: #0b0f14;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at 20% 0%, #101e33 0%, var(--bg) 52%);
+      background: var(--bg);
       color: var(--text);
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-      min-height: 100vh;
-      line-height: 1.55;
-      padding: 28px 18px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      padding: 40px 20px 64px;
     }
-    .wrap { max-width: 880px; margin: 0 auto; }
+    .page { max-width: 720px; margin: 0 auto; }
+
     header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
     }
-    .brand { display: flex; flex-direction: column; gap: 2px; }
-    .kicker {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan);
+    .title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
     }
-    h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-    .back-links { display: flex; gap: 10px; font-size: 12.5px; }
-    .back-links a {
-      color: var(--muted); text-decoration: none; padding: 6px 12px;
-      border: 1px solid var(--border); border-radius: 999px; transition: 0.18s;
-    }
-    .back-links a:hover { color: var(--text); border-color: var(--cyan); }
+    .title span { color: var(--muted); font-weight: 400; }
+    nav.top-links { display: flex; gap: 18px; font-size: 13px; }
+    nav.top-links a { color: var(--muted); text-decoration: none; }
+    nav.top-links a:hover { color: var(--text); text-decoration: underline; }
+
     .tabs {
-      display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 32px;
     }
     .tab {
-      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; transition: 0.18s; font-family: inherit;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 0 0 10px;
+      margin-bottom: -1px;
+      cursor: pointer;
     }
-    .tab:hover { color: var(--text); border-color: #3a5272; transform: translateY(-1px); }
+    .tab:hover { color: var(--text); }
     .tab.active {
-      color: #08101a; background: var(--cyan); border-color: var(--cyan);
-      box-shadow: 0 6px 20px rgba(119, 226, 236, 0.22);
+      color: var(--text);
+      border-bottom-color: var(--text);
     }
-    .card {
-      background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
-      border: 1px solid var(--border); border-radius: 16px; padding: 26px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
-      animation: fadeUp 0.22s ease;
+
+    h1 {
+      font-size: 30px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
     }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .card-top {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
-      gap: 10px; margin-bottom: 14px;
-    }
-    .card-title { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; }
-    .tag {
+    .meta {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px; color: var(--gold); border: 1px solid rgba(255, 207, 135, 0.35);
-      padding: 3px 10px; border-radius: 999px;
+      font-size: 12px;
+      color: var(--subtle);
+      margin-bottom: 20px;
     }
-    .lead { font-size: 15px; color: #d6e2f5; margin-bottom: 20px; }
-    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
-    @media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
-    .box {
-      background: rgba(8, 13, 20, 0.55); border: 1px solid var(--border);
-      border-radius: 12px; padding: 15px 16px;
+    .intro {
+      font-size: 16px;
+      color: #c9d1d9;
+      margin-bottom: 28px;
     }
-    .label {
+
+    .notes {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+    @media (min-width: 640px) {
+      .notes { grid-template-columns: 1fr 1fr; gap: 36px; }
+    }
+    .notes h2 {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--subtle);
+      margin-bottom: 8px;
+    }
+    .notes p { font-size: 14.5px; color: #c9d1d9; }
+
+    .snippet {
+      background: var(--code-bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .snippet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--mint); margin-bottom: 6px;
-    }
-    .box p { font-size: 13.5px; color: var(--muted); }
-    .code-wrap {
-      background: #060a10; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
-    }
-    .code-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 14px; border-bottom: 1px solid var(--border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px; color: var(--muted);
+      font-size: 12px;
+      color: var(--muted);
     }
     .copy-btn {
-      background: transparent; color: var(--cyan); border: 1px solid rgba(119, 226, 236, 0.35);
-      border-radius: 6px; padding: 3px 9px; font-size: 11px; cursor: pointer; font-family: inherit;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
     }
-    .copy-btn:hover { background: rgba(119, 226, 236, 0.12); }
+    .copy-btn:hover { color: var(--text); }
     pre {
-      padding: 15px 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.55;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #dbeafe;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #e6edf3;
     }
+
+    .wb-row {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .wb-row:first-child { border-top: 1px solid var(--line); }
+    .wb-row strong { display: block; font-size: 15px; margin-bottom: 2px; }
+    .wb-row span { font-size: 14px; color: var(--muted); }
+
     footer {
-      margin-top: 22px; text-align: center; font-size: 12px; color: var(--muted);
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--subtle);
     }
-    .wb-list { display: grid; gap: 10px; margin-top: 8px; }
-    .wb-item {
-      background: rgba(8, 13, 20, 0.55); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px 14px; font-size: 13.5px; color: var(--muted);
-    }
-    .wb-item strong { color: var(--text); }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="page">
     <header>
-      <div class="brand">
-        <span class="kicker">Engineering Field Notes // Prajwal Varma</span>
-        <h1>How I Actually Think With Each Tool</h1>
-      </div>
-      <div class="back-links">
-        <a href="https://github.com/prajwalvarma14">GitHub Profile ↗</a>
-        <a href="./?game=bansuri">432 Hz Bansuri ↗</a>
-      </div>
+      <a class="title" href="https://github.com/prajwalvarma14">prajwalvarma14 <span>/ stack</span></a>
+      <nav class="top-links">
+        <a href="https://github.com/prajwalvarma14">GitHub</a>
+        <a href="./?game=bansuri">432 Hz Bansuri</a>
+      </nav>
     </header>
 
-    <nav class="tabs" id="tabs" aria-label="Stack selector"></nav>
+    <div class="tabs" id="tabs" role="tablist"></div>
     <main id="content"></main>
 
     <footer>
-      Use <b>←</b> / <b>→</b> arrow keys to flip cards · Mysuru, India · Jack of all trades, still better than a master of one.
+      <span>Use ← / → keys to switch tabs</span>
+      <span>VVCE Mysuru</span>
     </footer>
   </div>
 
@@ -142,84 +188,84 @@
     const NOTES = {
       python: {
         name: "Python",
-        tag: "AI · Automation · Data Integrity",
-        lead: "My default tool for turning messy real-world inputs into deterministic, testable pipelines.",
-        model: "Separate deterministic math and validation from LLM guesswork. Let Python verify quotes, units, and edge cases explicitly before trusting any output.",
-        lesson: "In data pipelines, silent defaults ('else: Alluvium') lie politely. Explicit lookup maps with honest 'No Data' fallbacks save downstream users from bad decisions.",
-        file: "explicit_mapping.py",
-        code: `LABELS = {"Alluvium": "Alluvium", "Hard-Rock": "Hard Rock"}\n\ndef normalize_class(raw):\n    # Never silently turn missing/unknown values into a valid category\n    return LABELS.get(raw, "No Data")`
+        meta: "scripts · ai · open source",
+        intro: "The language I use most for quick automation, AI projects, and fixing bugs in open-source repos.",
+        used: "Used in my daily AI news digest, GitHub issue analyzer, hackathon builds, and bug fixes in suitenumerique/docs and core-stack-backend.",
+        like: "Easy to read, fast to test ideas, and great for connecting APIs and processing data without a lot of setup.",
+        file: "example.py",
+        code: `# Show "No Data" instead of guessing when a value is missing\nlabels = {"Alluvium": "Alluvium", "Hard-Rock": "Hard Rock"}\nvalue = labels.get(raw_value, "No Data")`
       },
       c: {
         name: "C",
-        tag: "Systems · Embedded · Performance",
-        lead: "Close to the silicon — forces you to think about every byte, buffer, and failure mode.",
-        model: "Design for constrained memory first: fixed buffers, predictable stack usage, and zero silent overflows before adding features.",
-        lesson: "Writing embedded inference by hand taught me how quickly overhead adds up — keeping state compact and ASCII-safe keeps hardware communication rock solid.",
-        file: "bounds_safe.c",
-        code: `int clamp_pct(int v) {\n    if (v < 0) return 0;\n    if (v > 100) return 100;\n    return v;\n}`
+        meta: "basics · logic · microcontrollers",
+        intro: "Helped me understand how code actually runs close to memory and hardware.",
+        used: "College fundamentals, problem solving, and writing code for ESP32 / microcontroller projects.",
+        like: "Forces you to be clear about data types, loops, and memory instead of relying on shortcuts.",
+        file: "example.c",
+        code: `#include <stdio.h>\n\nint main(void) {\n    int score = 95;\n    printf("Score: %d\\n", score);\n    return 0;\n}`
       },
       java: {
         name: "Java",
-        tag: "OOP · Desktop Tooling · Structure",
-        lead: "Clear types and explicit contracts that keep growing projects understandable weeks later.",
-        model: "Model the domain with small, honest classes before writing UI glue. Strong typing catches mismatches before runtime ever sees them.",
-        lesson: "Good architecture isn't fancy patterns — it's making the wrong state hard to represent and easy to debug inside Eclipse.",
-        file: "Result.java",
-        code: `public record ValidationResult(boolean ok, String reason) {\n    public static ValidationResult pass() { return new ValidationResult(true, "ok"); }\n    public static ValidationResult fail(String r) { return new ValidationResult(false, r); }\n}`
+        meta: "oop · coursework · desktop apps",
+        intro: "My go-to language for object-oriented programming and structured projects in college.",
+        used: "Coursework, practicing classes and methods, and building small desktop tools inside Eclipse.",
+        like: "Everything is organized into classes, so it's easier to keep bigger projects neat and debuggable.",
+        file: "Main.java",
+        code: `public class Main {\n    public static void main(String[] args) {\n        String name = "Prajwal";\n        System.out.println("Hi, " + name);\n    }\n}`
       },
       javascript: {
         name: "JavaScript",
-        tag: "Interactive Web · Fallbacks · UX",
-        lead: "Turning static pages into resilient tools people can actually touch — even on shaky mobile networks.",
-        model: "Assume the browser environment will misbehave (blocked cameras, flaky permissions, narrow screens) and always ship a graceful fallback path.",
-        lesson: "On public links, redact sensitive fields before rendering rather than assuming users won't inspect what lands on the page.",
-        file: "fallback_flow.js",
-        code: `async function startScanner(onFail) {\n  try {\n    return await navigator.mediaDevices.getUserMedia({ video: true });\n  } catch {\n    return onFail(); // drop straight to photo upload or manual ID entry\n  }\n}`
+        meta: "web · interactivity",
+        intro: "What makes my web pages actually respond when someone clicks, types, or interacts with them.",
+        used: "Simple web apps, interactive pages like this one, and adding features on top of HTML and CSS.",
+        like: "Runs straight in the browser with no extra install — easy to share a link and let anyone try it.",
+        file: "example.js",
+        code: `function greet(name) {\n  return "Hello, " + name + "!";\n}\n\nconsole.log(greet("visitor"));`
       },
       html: {
         name: "HTML",
-        tag: "Semantics · Accessibility · Structure",
-        lead: "The clean, readable skeleton under every interface — works even before a single line of JS runs.",
-        model: "Use the right native element first (<button>, <details>, <main>, <nav>). Native semantics buy accessibility and keyboard support for free.",
-        lesson: "Progressive disclosure with <details> keeps dense technical pages calm and scannable without hiding substance.",
-        file: "disclosure.html",
-        code: `<details>\n  <summary>Why this fallback exists</summary>\n  <p>Works even when camera permissions are blocked on mobile.</p>\n</details>`
+        meta: "page structure",
+        intro: "The basic structure behind every website and GitHub README layout I make.",
+        used: "Web pages, hackathon prototypes, and organizing sections, tables, and links in my GitHub profile.",
+        like: "Simple, readable tags that work everywhere right out of the box.",
+        file: "example.html",
+        code: `<details>\n  <summary>Click to read more</summary>\n  <p>Clean way to keep a page short and readable.</p>\n</details>`
       },
       css: {
         name: "CSS",
-        tag: "Clarity · Hierarchy · Dark Mode",
-        lead: "Visual restraint makes complex engineering tools feel calm at first glance.",
-        model: "Lock a small set of CSS custom properties for surface, border, and accent contrast first — spacing and hierarchy do more work than heavy animations.",
-        lesson: "A single well-placed contrast shift beats five competing glowing animations every time.",
-        file: "tokens.css",
-        code: `:root {\n  --bg: #080d14;\n  --panel: #0f1722;\n  --border: #233349;\n  --accent: #77e2ec;\n}`
+        meta: "styling · layout",
+        intro: "How I make pages look clean, calm, and easy to read on both laptops and phones.",
+        used: "Colors, spacing, dark mode themes, and responsive layouts for my web projects.",
+        like: "Even small changes to spacing and font size make a huge difference in how professional a page feels.",
+        file: "example.css",
+        code: `body {\n  background: #0d1117;\n  color: #e6edf3;\n  line-height: 1.6;\n}`
       },
       unity: {
         name: "Unity",
-        tag: "3D · Spatial Thinking · Prototyping",
-        lead: "Interactive 3D worlds where user intuition and spatial feedback matter as much as code.",
-        model: "Prototype the core interaction loop first inside an empty scene — if it isn't clear and responsive in greybox, shaders won't save it.",
-        lesson: "Thinking in scenes and frame budgets sharpens how I design feedback, pacing, and user clarity across non-game products too.",
-        file: "InteractionHint.cs",
-        code: `// Show context-sensitive guidance only when the player hesitates\nvoid UpdateHint(float idleSeconds) {\n    hintPanel.SetActive(idleSeconds > 2.5f);\n}`
+        meta: "3d · interactive scenes",
+        intro: "Where I explore 3D ideas, games, and interactive visual experiences.",
+        used: "Prototyping interactive scenes and learning how user movement, lighting, and feedback feel in 3D space.",
+        like: "Good way to mix creativity and coding in the same tool.",
+        file: "note.txt",
+        code: `Focus:\n- Building simple interactive 3D scenes\n- Testing game feel and clear visual feedback`
       },
       iot: {
-        name: "IoT & ESP32",
-        tag: "Hardware · Sensors · Field Reality",
-        lead: "Software that leaves the screen and has to survive real wires, noise, and dropouts.",
-        model: "Treat every sensor reading as guilty until sanity-checked. Quarantine physically impossible spikes and disconnects instead of smoothing them away.",
-        lesson: "Seeing industrial IoT up close during our WeMate Solutions visit reinforced the same rule: reliability in the field beats perfect synthetic demos.",
-        file: "sensor_guard.py",
-        code: `def is_valid_temp_c(reading):\n    # Quarantine impossible glitches instead of interpolating over faults\n    return reading is not None and 0.0 <= reading <= 125.0`
+        name: "IoT",
+        meta: "esp32 · sensors · hardware",
+        intro: "Connecting code to the real world using boards like ESP32 and physical sensors.",
+        used: "Hardware hackathon builds and learning real-world industrial IoT use cases during a visit to WeMate Solutions.",
+        like: "It's way more interesting when your code lights something up or reads a real sensor instead of staying on a screen.",
+        file: "note.txt",
+        code: `What I've worked with:\n- ESP32 boards and sensor readings\n- Checking bad/missing readings before trusting them\n- Industry IoT visit: WeMate Solutions`
       },
       workbench: {
         name: "Workbench",
-        tag: "Eclipse · Antigravity · Codex",
-        lead: "The everyday environment behind my Java, AI, and rapid-iteration builds.",
-        items: [
-          ["Eclipse", "Java development, OOP coursework, and step-through debugging."],
-          ["Antigravity", "Primary AI-native IDE for fast prototyping and day-to-day builds."],
-          ["Codex", "Codebase-aware refactoring, automation scripts, and multi-file implementation."]
+        meta: "tools I use daily",
+        intro: "The main editors and AI tools I use while coding and building projects.",
+        tools: [
+          ["Eclipse", "For Java coding, OOP coursework, and debugging."],
+          ["Antigravity", "My main editor for building and testing projects."],
+          ["Codex", "Helps me review repos, refactor across multiple files, and automate workflows."]
         ]
       }
     };
@@ -237,74 +283,65 @@
       window.history.replaceState({}, "", url);
 
       tabsEl.innerHTML = keys.map(k =>
-        `<button class="tab ${k === key ? "active" : ""}" data-key="${k}">${NOTES[k].name}</button>`
+        `<button class="tab ${k === key ? "active" : ""}" role="tab" data-key="${k}">${NOTES[k].name}</button>`
       ).join("");
 
-      tabsEl.querySelectorAll(".tab").forEach(btn => {
-        btn.addEventListener("click", () => render(btn.dataset.key));
+      tabsEl.querySelectorAll(".tab").forEach(b => {
+        b.addEventListener("click", () => render(b.dataset.key));
       });
 
-      if (d.items) {
+      if (d.tools) {
         contentEl.innerHTML = `
-          <section class="card">
-            <div class="card-top">
-              <div class="card-title">${d.name}</div>
-              <span class="tag">${d.tag}</span>
-            </div>
-            <p class="lead">${d.lead}</p>
-            <div class="wb-list">
-              ${d.items.map(([n, desc]) => `<div class="wb-item"><strong>${n}</strong> — ${desc}</div>`).join("")}
-            </div>
-          </section>`;
+          <h1>${d.name}</h1>
+          <div class="meta">${d.meta}</div>
+          <p class="intro">${d.intro}</p>
+          <div>
+            ${d.tools.map(([n, desc]) => `<div class="wb-row"><strong>${n}</strong><span>${desc}</span></div>`).join("")}
+          </div>`;
         return;
       }
 
       contentEl.innerHTML = `
-        <section class="card">
-          <div class="card-top">
-            <div class="card-title">${d.name}</div>
-            <span class="tag">${d.tag}</span>
+        <h1>${d.name}</h1>
+        <div class="meta">${d.meta}</div>
+        <p class="intro">${d.intro}</p>
+        <div class="notes">
+          <div>
+            <h2>Where I use it</h2>
+            <p>${d.used}</p>
           </div>
-          <p class="lead">${d.lead}</p>
-          <div class="grid">
-            <div class="box">
-              <div class="label">Mental Model</div>
-              <p>${d.model}</p>
-            </div>
-            <div class="box">
-              <div class="label">Real Lesson Learned</div>
-              <p>${d.lesson}</p>
-            </div>
+          <div>
+            <h2>Why I like it</h2>
+            <p>${d.like}</p>
           </div>
-          <div class="code-wrap">
-            <div class="code-bar">
-              <span>${d.file}</span>
-              <button class="copy-btn" id="copyBtn">Copy</button>
-            </div>
-            <pre><code id="codeBlock"></code></pre>
+        </div>
+        <div class="snippet">
+          <div class="snippet-head">
+            <span>${d.file}</span>
+            <button class="copy-btn" id="copyBtn">Copy</button>
           </div>
-        </section>`;
+          <pre><code id="codeBlock"></code></pre>
+        </div>`;
 
       document.getElementById("codeBlock").textContent = d.code;
       document.getElementById("copyBtn").addEventListener("click", async (e) => {
         try {
           await navigator.clipboard.writeText(d.code);
           e.target.textContent = "Copied";
-          setTimeout(() => (e.target.textContent = "Copy"), 1400);
+          setTimeout(() => (e.target.textContent = "Copy"), 1200);
         } catch {
-          e.target.textContent = "Select & Copy";
+          e.target.textContent = "Copy failed";
         }
       });
     }
 
-    const initial = new URLSearchParams(window.location.search).get("tech")?.toLowerCase() || "python";
-    render(initial);
+    render(new URLSearchParams(window.location.search).get("tech")?.toLowerCase() || "python");
 
     window.addEventListener("keydown", (e) => {
       const cur = new URLSearchParams(window.location.search).get("tech")?.toLowerCase() || "python";
-      const idx = keys.indexOf(cur);
-      if (e.key === "ArrowRight") render(keys[(idx + 1) % keys.length]);
-      if (e.key === "ArrowLeft") render(keys[(idx - 1 + keys.length) % keys.length]);
+      const i = keys.indexOf(cur);
+      if (e.key === "ArrowRight") render(keys[(i + 1) % keys.length]);
+      if (e.key === "ArrowLeft") render(keys[(i - 1 + keys.length) % keys.length]);
     });
   </script>
 </body>
