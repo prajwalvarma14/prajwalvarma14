@@ -883,7 +883,7 @@
 
         <div class="console-pane" id="console-pane">
           <div class="console-log" id="console-log"></div>
-          <div class="stdin-box" id="stdin-box">
+          <div class="stdin-box" id="stdin-box" style="display:none">
             <div class="stdin-head" id="stdin-toggle">
               <span>Input (stdin)</span>
               <span id="stdin-arrow">&#9652;</span>
@@ -1430,7 +1430,7 @@ int main(void) {
       }
 
       renderConsoleBucket();
-      stdinBox.style.display = isBottomDock ? "block" : "none";
+      stdinBox.style.display = "none";
       ptabPreview.style.display = isBottomDock ? "none" : "inline-flex";
       reloadBtn.style.display = isBottomDock ? "none" : "inline-flex";
       popoutBtn.style.display = isBottomDock ? "none" : "inline-flex";
@@ -1702,7 +1702,7 @@ finally:
         switchPanel("console");
         clearConsole();
         runBtn.disabled = true;
-        let finalStdin = stdin;
+        let finalStdin = "";
         const needsStdin = /\b(scanf|fgets|getchar|gets|cin|Scanner|BufferedReader|System\.in)\b/.test(code);
         if (needsStdin && !finalStdin.trim()) {
           const promptMatches = [...code.matchAll(/(?:printf|System\.out\.println|System\.out\.print)\s*\(\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g)];
@@ -1712,9 +1712,7 @@ finally:
           const entered = window.prompt(hint + "\n(For loops or multiple inputs, separate values with spaces — e.g. 10 20 30)");
           if (entered !== null) {
             finalStdin = entered;
-            stdinInput.value = entered;
-            stdinBox.classList.add("open");
-            stdinArrow.innerHTML = "&#9662;";
+            /* smart popup handles stdin directly */
           }
         }
         setRunStatus("running remote...", "");
