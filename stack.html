@@ -815,7 +815,7 @@
       padding: 2px 0;
     }
     .tok-fn { color: #82cf42 !important; }
-    .tok-esc { color: #e5c07b !important; font-weight: 500; }
+    .tok-esc { color: #6fd8cb !important; }
     .tok-pre { color: #e07a60 !important; font-style: italic; }
     .tok-type { color: #44c0cb !important; }
     .tok-kw-bold { font-weight: 600; }
@@ -2111,11 +2111,11 @@ finally:
         window.require(["vs/editor/editor.main"], () => {
           const ECLIPSE_RULES = [
             { token: "comment", foreground: "7c858f", fontStyle: "italic" },
-            { token: "keyword", foreground: "df2e69", fontStyle: "bold" },
-            { token: "keyword.control", foreground: "df2e69", fontStyle: "bold" },
-            { token: "keyword.flow", foreground: "df2e69", fontStyle: "bold" },
+            { token: "keyword", foreground: "e85d7e", fontStyle: "bold" },
+            { token: "keyword.control", foreground: "e85d7e", fontStyle: "bold" },
+            { token: "keyword.flow", foreground: "e85d7e", fontStyle: "bold" },
             { token: "string", foreground: "26c4b0" },
-            { token: "string.escape", foreground: "e5c07b" },
+            { token: "string.escape", foreground: "6fd8cb" },
             { token: "number", foreground: "6897bb" },
             { token: "type", foreground: "44c0cb" },
             { token: "type.identifier", foreground: "44c0cb" },
@@ -2125,7 +2125,7 @@ finally:
             { token: "identifier", foreground: "5eb8eb" },
             { token: "delimiter", foreground: "c9d1d9" },
             { token: "operator", foreground: "c9d1d9" },
-            { token: "tag", foreground: "df2e69" },
+            { token: "tag", foreground: "e85d7e" },
             { token: "attribute.name", foreground: "5eb8eb" },
             { token: "attribute.value", foreground: "26c4b0" }
           ];
@@ -2135,11 +2135,11 @@ finally:
             inherit: true,
             rules: ECLIPSE_RULES,
             colors: {
-              "editor.background": "#0d1117",
+              "editor.background": "#1a1c1e",
               "editor.foreground": "#d8dee9",
               "editorLineNumber.foreground": "#484f58",
               "editorLineNumber.activeForeground": "#c9d1d9",
-              "editor.lineHighlightBackground": "#161b22",
+              "editor.lineHighlightBackground": "#232629",
               "editor.selectionBackground": "#214283",
               "editorCursor.foreground": "#58a6ff",
               "editorIndentGuide.background": "#21262d",
@@ -2208,11 +2208,11 @@ finally:
           editorLoading.remove();
           const ECLIPSE_DARK_RULES = [
             { token: "comment", foreground: "7c858f", fontStyle: "italic" },
-            { token: "keyword", foreground: "df2e69", fontStyle: "bold" },
-            { token: "keyword.control", foreground: "df2e69", fontStyle: "bold" },
-            { token: "keyword.flow", foreground: "df2e69", fontStyle: "bold" },
+            { token: "keyword", foreground: "e85d7e", fontStyle: "bold" },
+            { token: "keyword.control", foreground: "e85d7e", fontStyle: "bold" },
+            { token: "keyword.flow", foreground: "e85d7e", fontStyle: "bold" },
             { token: "string", foreground: "26c4b0" },
-            { token: "string.escape", foreground: "e5c07b" },
+            { token: "string.escape", foreground: "6fd8cb" },
             { token: "number", foreground: "6897bb" },
             { token: "type", foreground: "44c0cb" },
             { token: "type.identifier", foreground: "44c0cb" },
@@ -2222,7 +2222,7 @@ finally:
             { token: "identifier", foreground: "5eb8eb" },
             { token: "delimiter", foreground: "c9d1d9" },
             { token: "operator", foreground: "c9d1d9" },
-            { token: "tag", foreground: "df2e69" },
+            { token: "tag", foreground: "e85d7e" },
             { token: "attribute.name", foreground: "5eb8eb" },
             { token: "attribute.value", foreground: "26c4b0" }
           ];
@@ -2231,11 +2231,11 @@ finally:
             inherit: true,
             rules: ECLIPSE_DARK_RULES,
             colors: {
-              "editor.background": "#0d1117",
+              "editor.background": "#1a1c1e",
               "editor.foreground": "#d8dee9",
               "editorLineNumber.foreground": "#484f58",
               "editorLineNumber.activeForeground": "#c9d1d9",
-              "editor.lineHighlightBackground": "#161b22",
+              "editor.lineHighlightBackground": "#232629",
               "editor.selectionBackground": "#214283",
               "editorCursor.foreground": "#58a6ff",
               "editorIndentGuide.background": "#21262d",
@@ -2275,7 +2275,7 @@ finally:
             autoClosingBrackets: "always",
             autoClosingQuotes: "always",
             autoSurround: "languageDefined",
-            bracketPairColorization: { enabled: true },
+            bracketPairColorization: { enabled: false },
             snippetSuggestions: "top",
             tabCompletion: "on",
             linkedEditing: true,
@@ -2607,7 +2607,7 @@ finally:
         autoClosingBrackets: "always",
         autoClosingQuotes: "always",
         autoSurround: "languageDefined",
-        bracketPairColorization: { enabled: true },
+        bracketPairColorization: { enabled: false },
         scrollbar: { vertical: "hidden", horizontal: "auto", alwaysConsumeMouseWheel: false },
         padding: { top: 7, bottom: 7 }
       });
