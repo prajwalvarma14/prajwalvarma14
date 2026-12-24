@@ -3990,7 +3990,7 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
       + '<g class="pv-c-ptr"><line x1="23.5" y1="22" x2="23.5" y2="34" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round"/><polyline points="20,30.5 23.5,34.5 27,30.5" fill="none" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
   };
 
-  var bar = null, activeNode = null, currentLang = null;
+  var bar = null, activeNode = null, currentLang = null, lockedLang = null;
 
   function ensureBar() {
     if (!bar) {
@@ -4039,7 +4039,7 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
   }
 
   function mount() {
-    var lang = detectLang();
+    var lang = lockedLang || detectLang();
     if (activeNode && currentLang === lang) return;
     unmount();
     currentLang = lang;
@@ -4059,12 +4059,48 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
   }
 
   function sync() {
-    if (isProgramRunning()) mount();
-    else unmount();
+    if (isProgramRunning()) {
+      if (!lockedLang) lockedLang = detectLang();
+      if (detectLang() === lockedLang) mount();
+      else if (activeNode && activeNode.parentNode) { activeNode.parentNode.removeChild(activeNode); activeNode = null; currentLang = null; }
+    } else {
+      lockedLang = null;
+      unmount();
+    }
   }
 
   setInterval(sync, 180);
 })();
+</script>
+<script>
+/* pv-py-stop-fix */
+document.addEventListener("click", function (ev) {
+  var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+  if (!btn) return;
+  var title = ((btn.getAttribute("title") || "") + " " + (btn.getAttribute("aria-label") || "") + " " + (btn.textContent || "")).toLowerCase();
+  if (title.indexOf("stop") === -1 && title.indexOf("interrupt") === -1) return;
+
+  // Cancel any pending inline input() prompt cleanly
+  try { if (typeof activeInputCancel === "function") activeInputCancel(); } catch (_) {}
+  try { if (typeof terminateExecution === "function") terminateExecution(); } catch (_) {}
+
+  // Remove stuck inline input rows and reset [*] markers in Notebook cells
+  setTimeout(function () {
+    document.querySelectorAll(".nb-cell input, [class*='nb-input'] input").forEach(function (inp) {
+      try { inp.disabled = true; inp.blur(); } catch (_) {}
+    });
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.indexOf("[*]") !== -1) {
+        node.nodeValue = node.nodeValue.replace("[*]", "[ ]");
+      }
+      if (node.nodeValue && /waiting for input/i.test(node.nodeValue)) {
+        node.nodeValue = "stopped";
+      }
+    }
+  }, 40);
+}, true);
 </script>
 </body>
 </html>
