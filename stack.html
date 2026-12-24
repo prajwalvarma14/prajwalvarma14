@@ -2985,6 +2985,18 @@ finally:
           });
           // Brace-only code folding for C, C++, Java (only lines with real { ... } blocks)
           ["c", "cpp", "java"].forEach((langId) => {
+/* pv-fold-fn-class-only */
+function _pvIsFoldableHeader(model, lineNum) {
+  var line = (model.getLineContent(lineNum) || "").trim();
+  if ((!line || line === "{") && lineNum > 1) {
+    line = (model.getLineContent(lineNum - 1) || "").trim();
+  }
+  if (!line) return false;
+  if (/^(?:if|else\s+if|else|for|while|switch|do|try|catch|finally|synchronized)\b/.test(line)) return false;
+  if (/\b(?:class|struct|interface|enum|record)\s+[A-Za-z_]\w*/.test(line)) return true;
+  if (/^[A-Za-z_][\w\s\*\&<>[\],:~]*\s*\([^;]*\)\s*(?:const|noexcept|override|final|throws\s+[\w.,\s]+)?\s*\{?$/.test(line)) return true;
+  return false;
+}
             monaco.languages.registerFoldingRangeProvider(langId, {
               provideFoldingRanges: (model) => {
                 const lines = model.getLinesContent();
@@ -2996,7 +3008,7 @@ finally:
                     if (ch === "{") stack.push(i + 1);
                     else if (ch === "}" && stack.length) {
                       const start = stack.pop();
-                      if (i + 1 > start) ranges.push({ start, end: i + 1 });
+                      if (i + 1 > start) if (_pvIsFoldableHeader(model, start)) { ranges.push({ start, end: i + 1 }); }
                     }
                   }
                 }
@@ -3941,6 +3953,115 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
   }
 
   setInterval(sync, 180);
+})();
+</script>
+<script>
+/* pv-c-include-completions */
+(function () {
+  var DIRECTIVES = [
+    "include", "define", "ifdef", "ifndef", "endif", "else", "elif", "undef", "pragma", "error"
+  ];
+  var C_HEADERS = [
+    "stdio.h", "stdlib.h", "string.h", "math.h", "ctype.h", "limits.h",
+    "stdbool.h", "stdint.h", "stddef.h", "float.h", "time.h", "errno.h",
+    "assert.h", "signal.h", "stdarg.h", "locale.h"
+  ];
+  var CPP_HEADERS = [
+    "iostream", "vector", "string", "algorithm", "queue", "stack", "deque",
+    "map", "set", "unordered_map", "unordered_set", "cmath", "climits",
+    "cstring", "cstdlib", "cstdio", "iomanip", "sstream", "fstream",
+    "utility", "numeric", "functional", "bitset", "list", "array"
+  ];
+  var C_CONSTS = [
+    "NULL", "EOF", "INT_MAX", "INT_MIN", "LONG_MAX", "LONG_MIN",
+    "SIZE_MAX", "EXIT_SUCCESS", "EXIT_FAILURE", "stdin", "stdout", "stderr",
+    "true", "false"
+  ];
+  var C_FUNCS = [
+    "printf", "scanf", "puts", "putchar", "getchar", "fgets", "fputs",
+    "fprintf", "fscanf", "sprintf", "sscanf", "malloc", "calloc", "realloc",
+    "free", "strlen", "strcpy", "strncpy", "strcat", "strncat", "strcmp",
+    "strncmp", "strchr", "strstr", "memcpy", "memset", "memmove", "memcmp",
+    "qsort", "bsearch", "abs", "atoi", "atof", "strtol", "sqrt", "pow",
+    "fabs", "ceil", "floor", "sin", "cos", "tan", "log", "exp", "rand",
+    "srand", "exit", "sizeof"
+  ];
+
+  function install() {
+    if (!window.monaco || !monaco.languages) { setTimeout(install, 350); return; }
+    ["c", "cpp"].forEach(function (lang) {
+      monaco.languages.registerCompletionItemProvider(lang, {
+        triggerCharacters: ["#", "<", "/"],
+        provideCompletionItems: function (model, position) {
+          var line = model.getLineContent(position.lineNumber);
+          var before = line.slice(0, position.column - 1);
+          var word = model.getWordUntilPosition(position);
+          var range = {
+            startLineNumber: position.lineNumber,
+            endLineNumber: position.lineNumber,
+            startColumn: word.startColumn,
+            endColumn: word.endColumn
+          };
+          var items = [];
+          var K = monaco.languages.CompletionItemKind;
+
+          // After #include <...
+          if (/^\s*#\s*include\s*<[^>]*$/.test(before)) {
+            var headers = lang === "cpp" ? C_HEADERS.concat(CPP_HEADERS) : C_HEADERS;
+            var lt = before.lastIndexOf("<");
+            var hRange = {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: lt + 2,
+              endColumn: position.column
+            };
+            headers.forEach(function (h) {
+              items.push({ label: h, kind: K.Module, insertText: h, range: hRange, sortText: "0_" + h });
+            });
+            return { suggestions: items };
+          }
+
+          // After #
+          if (/^\s*#\s*[a-zA-Z]*$/.test(before)) {
+            var hashIdx = before.lastIndexOf("#");
+            var dRange = {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: hashIdx + 2,
+              endColumn: position.column
+            };
+            DIRECTIVES.forEach(function (d) {
+              items.push({ label: d, kind: K.Keyword, insertText: d, range: dRange, sortText: "0_" + d });
+            });
+            return { suggestions: items };
+          }
+
+          // Normal typing: include, directives, headers, constants, stdlib funcs (empty parens only)
+          DIRECTIVES.forEach(function (d) {
+            items.push({ label: d, kind: K.Keyword, insertText: d, range: range, sortText: "1_" + d });
+          });
+          (lang === "cpp" ? C_HEADERS.concat(CPP_HEADERS) : C_HEADERS).forEach(function (h) {
+            items.push({ label: h, kind: K.Module, insertText: h, range: range, sortText: "2_" + h });
+          });
+          C_CONSTS.forEach(function (c) {
+            items.push({ label: c, kind: K.Constant, insertText: c, range: range, sortText: "2_" + c });
+          });
+          C_FUNCS.forEach(function (fn) {
+            var nextCh = line.charAt(position.column - 1);
+            items.push({
+              label: fn + "()",
+              kind: K.Function,
+              insertText: nextCh === "(" ? fn : fn + "()",
+              range: range,
+              sortText: "3_" + fn
+            });
+          });
+          return { suggestions: items };
+        }
+      });
+    });
+  }
+  install();
 })();
 </script>
 </body>
