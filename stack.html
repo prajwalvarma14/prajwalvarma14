@@ -2829,6 +2829,28 @@ finally:
           window.addEventListener("load", () => {
             if (window.monaco) monaco.editor.remeasureFonts();
           });
+          // Brace-only code folding for C, C++, Java (only lines with real { ... } blocks)
+          ["c", "cpp", "java"].forEach((langId) => {
+            monaco.languages.registerFoldingRangeProvider(langId, {
+              provideFoldingRanges: (model) => {
+                const lines = model.getLinesContent();
+                const stack = [];
+                const ranges = [];
+                for (let i = 0; i < lines.length; i++) {
+                  const s = lines[i].replace(/\/\/.*$/, "").replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, "");
+                  for (const ch of s) {
+                    if (ch === "{") stack.push(i + 1);
+                    else if (ch === "}" && stack.length) {
+                      const start = stack.pop();
+                      if (i + 1 > start) ranges.push({ start, end: i + 1 });
+                    }
+                  }
+                }
+                return ranges;
+              }
+            });
+          });
+
           attachEclipseColors(monacoEditor);
           syncActiveEditor();
         });
