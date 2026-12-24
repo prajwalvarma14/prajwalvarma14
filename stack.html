@@ -841,6 +841,47 @@
       border: 1px solid #30363d;
       background: #ffffff;
     }
+  
+    /* Folder tree rows */
+    .folder-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 28px;
+      padding: 0 4px 0 6px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .folder-row:hover { background: var(--surface); }
+    .folder-row.drag-over-folder {
+      outline: 1px dashed var(--accent);
+      background: rgba(88, 166, 255, 0.12);
+    }
+    .folder-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-soft);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .folder-chev {
+      width: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 10px;
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+    .folder-row.collapsed .folder-chev { transform: rotate(-90deg); }
+    .folder-row .file-row-btns { opacity: 0; }
+    .folder-row:hover .file-row-btns { opacity: 1; }
+
   </style>
   <link rel="preconnect" href="https://prajwal-runner.prajwalvarma14.workers.dev" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -967,6 +1008,9 @@
       <div class="side-head">
         <span>Explorer</span>
         <div class="side-actions">
+          <button class="mini-icon" id="new-folder-btn" title="New folder">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M1.75 2A1.75 1.75 0 0 0 0 3.75v8.5C0 13.216.784 14 1.75 14h12.5A1.75 1.75 0 0 0 16 12.25v-6.5A1.75 1.75 0 0 0 14.25 4H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 2.26 5.55 2 5 2H1.75Zm0 1.5H5l.9 1.2c.33.44.85.7 1.4.7h6.95a.25.25 0 0 1 .25.25v6.5a.25.25 0 0 1-.25.25H1.75a.25.25 0 0 1-.25-.25v-8.5a.25.25 0 0 1 .25-.25Z"/></svg>
+          </button>
           <button class="mini-icon" id="new-file-btn" title="New file (+)">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M7.75 2a.75.75 0 0 1 .75.75V7h4.25a.75.75 0 0 1 0 1.5H8.5v4.25a.75.75 0 0 1-1.5 0V8.5H2.75a.75.75 0 0 1 0-1.5H7V2.75A.75.75 0 0 1 7.75 2Z"/></svg>
           </button>
@@ -1103,53 +1147,176 @@
     //     Must return: { stdout: string, stderr: string, exitCode: number }
     // =========================================================================
     const COMPILER_ENDPOINT = "https://prajwal-runner.prajwalvarma14.workers.dev";
-
-    let currentAbort = null;
-    let activeInputCancel = null;
-    let runAborted = false;
     const stopBtn = document.getElementById("stop-btn");
+    const nbStopBtn = document.getElementById("nb-stop");
 
-    function setRunningUI(on) {
-      runBtn.disabled = on;
-      if (stopBtn) stopBtn.style.display = on ? "inline-flex" : "none";
+    // Per-file execution sessions so switching tabs never leaks Stop/status/input/animations
+    const runSessions = {};
+    function getSession(file) {
+      const f = file || activeFile || "__default__";
+      if (!runSessions[f]) {
+        runSessions[f] = {
+          file: f,
+          status: "idle", // "idle" | "running" | "waiting"
+          lang: null,
+          abort: null,
+          cancelInput: null,
+          aborted: false,
+          pendingInput: null,
+          pendingNbInput: null,
+          statusText: "ready",
+          statusKind: ""
+        };
+      }
+      return runSessions[f];
     }
 
-    function terminateExecution() {
-      runAborted = true;
-      if (currentAbort) { try { currentAbort.abort(); } catch {} currentAbort = null; }
-      if (activeInputCancel) { const fn = activeInputCancel; activeInputCancel = null; fn(); }
+    // Plate VI archival ink & brass loaders (zero text, transparent, bottom-right, strictly while active file runs)
+    const PV_LOADER_SVGS = {
+      java: '<svg viewBox="0 0 72 72">'
+        + '<path class="pv-wisp w1" d="M27 25c-2.2-3.5 2.2-6 0-9.5"/>'
+        + '<path class="pv-wisp w2" d="M35 24c-2.2-3.5 2.2-6 0-9.5"/>'
+        + '<path class="pv-wisp w3" d="M43 25c-2.2-3.5 2.2-6 0-9.5"/>'
+        + '<path d="M20 31h30v12c0 8-5.5 13-15 13s-15-5-15-13V31z" fill="none" stroke="#e4e0d8" stroke-width="1.25"/>'
+        + '<ellipse cx="35" cy="31" rx="15" ry="2.2" fill="none" stroke="#e4e0d8" stroke-width="1.1"/>'
+        + '<path d="M50 34.5h3.5a4.5 4.5 0 0 1 0 9H49.5" fill="none" stroke="#e4e0d8" stroke-width="1.25"/>'
+        + '<ellipse cx="35" cy="58.5" rx="22" ry="2.4" fill="none" stroke="#8a867e" stroke-width="1.1"/></svg>',
+      python: '<svg viewBox="0 0 120 88">'
+        + '<defs><clipPath id="pvBasketClip"><rect x="0" y="0" width="120" height="55"/></clipPath></defs>'
+        + '<g clip-path="url(#pvBasketClip)"><g class="pv-py-snake">'
+        + '<path d="M60 58 C60 49, 52 46, 56 38 C60 30, 62 28, 61 24" fill="none" stroke="#e4e0d8" stroke-width="3.2" stroke-linecap="round"/>'
+        + '<path d="M60 58 C60 49, 52 46, 56 38 C60 30, 62 28, 61 24" fill="none" stroke="#0d1117" stroke-width="0.95" stroke-linecap="round"/>'
+        + '<path d="M56.5 29 Q51 25 56 20" fill="none" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"/>'
+        + '<path d="M64.5 29 Q70 25 65 20" fill="none" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"/>'
+        + '<ellipse cx="61" cy="21" rx="5.5" ry="3.8" fill="#0d1117" stroke="#e4e0d8" stroke-width="1.2"/>'
+        + '<circle cx="59" cy="20" r="0.9" fill="#c8ad7e"/><circle cx="63" cy="20" r="0.9" fill="#c8ad7e"/>'
+        + '<g class="pv-py-flick" stroke="#c8ad7e" stroke-width="1" fill="none" stroke-linecap="round">'
+        + '<line x1="66.5" y1="21.5" x2="72" y2="21.5"/><line x1="72" y1="21.5" x2="74.5" y2="19.5"/><line x1="72" y1="21.5" x2="74.5" y2="23.5"/></g></g></g>'
+        + '<g class="pv-py-ring" stroke="#c8ad7e" stroke-width="1" stroke-linecap="round"><line x1="40" y1="49" x2="35" y2="45"/><line x1="80" y1="49" x2="85" y2="45"/></g>'
+        + '<g class="pv-py-lid"><line x1="40" y1="53" x2="80" y2="53" stroke="#c8ad7e" stroke-width="1.5" stroke-linecap="round"/><path d="M55 53 Q60 47.5 65 53" fill="none" stroke="#c8ad7e" stroke-width="1.2"/></g>'
+        + '<path d="M43 55 H77 L73 72 Q60 75 47 72 Z" fill="#0d1117" stroke="#e4e0d8" stroke-width="1.2" stroke-linejoin="round"/>'
+        + '<line x1="44.5" y1="60.5" x2="75.5" y2="60.5" stroke="#8a867e" stroke-width="0.85" stroke-dasharray="3 2"/>'
+        + '<line x1="46" y1="66.5" x2="74" y2="66.5" stroke="#8a867e" stroke-width="0.85" stroke-dasharray="3 2"/>'
+        + '<line x1="28" y1="75" x2="92" y2="75" stroke="#28292e" stroke-width="1"/></svg>',
+      c: '<svg viewBox="0 0 120 88">'
+        + '<rect class="pv-c-slot pv-c-s1" x="16" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
+        + '<rect class="pv-c-slot pv-c-s2" x="34" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
+        + '<rect class="pv-c-slot pv-c-s3" x="52" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
+        + '<rect class="pv-c-slot pv-c-s4" x="70" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
+        + '<line x1="12" y1="60" x2="89" y2="60" stroke="#35373e" stroke-width="1"/>'
+        + '<g class="pv-c-wall"><line x1="104" y1="26" x2="104" y2="64" stroke="#8a867e" stroke-width="1.35" stroke-dasharray="3 2"/></g>'
+        + '<g class="pv-c-burst" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"><line x1="101" y1="39" x2="95" y2="33"/><line x1="102" y1="45" x2="94" y2="45"/><line x1="101" y1="51" x2="95" y2="57"/></g>'
+        + '<g class="pv-c-ptr"><line x1="23.5" y1="22" x2="23.5" y2="34" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round"/><polyline points="20,30.5 23.5,34.5 27,30.5" fill="none" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
+    };
+    let pvBarEl = null;
+    let pvLoaderEl = null;
+    let pvLoaderLang = null;
+
+    function syncArchivalLoader(session) {
+      if (!pvBarEl) {
+        pvBarEl = document.createElement("div");
+        pvBarEl.className = "pv-hairline-bar";
+        document.body.appendChild(pvBarEl);
+      }
+      const active = session && session.status !== "idle" && session.lang && PV_LOADER_SVGS[session.lang];
+      if (!active) {
+        if (pvLoaderEl && pvLoaderEl.parentNode) pvLoaderEl.parentNode.removeChild(pvLoaderEl);
+        pvLoaderEl = null;
+        pvLoaderLang = null;
+        pvBarEl.classList.remove("active");
+        return;
+      }
+      pvBarEl.classList.add("active");
+      if (pvLoaderEl && pvLoaderLang === session.lang) return;
+      if (pvLoaderEl && pvLoaderEl.parentNode) pvLoaderEl.parentNode.removeChild(pvLoaderEl);
+      pvLoaderEl = document.createElement("div");
+      pvLoaderEl.className = "pv-loader";
+      pvLoaderEl.innerHTML = PV_LOADER_SVGS[session.lang];
+      document.body.appendChild(pvLoaderEl);
+      pvLoaderLang = session.lang;
+    }
+
+    function syncRunUI() {
+      if (typeof activeFile === "undefined" || !activeFile) return;
+      const s = getSession(activeFile);
+      const isPy = extOf(activeFile) === "py";
+      const busy = s.status !== "idle";
+      if (typeof runBtn !== "undefined" && runBtn) runBtn.disabled = busy;
+      if (stopBtn) stopBtn.style.display = (!isPy && busy) ? "inline-flex" : "none";
+      if (typeof stRun !== "undefined" && stRun) {
+        stRun.textContent = s.statusText || "ready";
+        stRun.className = s.statusKind === "ok" ? "st-ok" : (s.statusKind === "err" ? "st-err" : "");
+      }
+      syncArchivalLoader(s);
+    }
+
+    function setFileSessionState(file, status, lang, statusText, statusKind) {
+      const s = getSession(file);
+      s.status = status;
+      if (lang !== undefined) s.lang = lang;
+      if (statusText !== undefined) s.statusText = statusText;
+      if (statusKind !== undefined) s.statusKind = statusKind;
+      if (file === activeFile) syncRunUI();
+    }
+
+    function terminateExecution(targetFile) {
+      const f = targetFile || activeFile;
+      const s = getSession(f);
+      s.aborted = true;
+      if (s.abort) { try { s.abort.abort(); } catch {} s.abort = null; }
+      if (s.cancelInput) { const fn = s.cancelInput; s.cancelInput = null; fn(); }
+      s.pendingInput = null;
+      s.pendingNbInput = null;
+      s.status = "idle";
+      s.statusText = extOf(f) === "py" ? "stopped" : "terminated";
+      s.statusKind = "err";
       const oldJs = document.getElementById("js-runner");
       if (oldJs) oldJs.remove();
-      setRunningUI(false);
-      logLine("(execution terminated)", "err");
-      setRunStatus("terminated", "err");
+      if (extOf(f) === "py") {
+        if (typeof nbCells !== "undefined") {
+          nbCells.forEach((c, idx) => {
+            if (c.running) {
+              c.running = false;
+              if (typeof updateCellVisual === "function") updateCellVisual(idx);
+            }
+          });
+        }
+        if (typeof setKernelBusy === "function") setKernelBusy(false);
+      } else {
+        logLine("(execution terminated)", "err", consoleKey(f));
+      }
+      if (f === activeFile) {
+        if (extOf(f) !== "py") renderConsoleBucket();
+        syncRunUI();
+      }
     }
 
-    if (stopBtn) stopBtn.addEventListener("click", terminateExecution);
-    const nbStopBtn = document.getElementById("nb-stop");
-    if (nbStopBtn) nbStopBtn.addEventListener("click", () => {
-      runAborted = true;
-      if (activeInputCancel) { const fn = activeInputCancel; activeInputCancel = null; fn(); }
-      setKernelBusy(false);
-      setRunStatus("stopped", "err");
-    });
+    if (stopBtn) stopBtn.addEventListener("click", () => terminateExecution(activeFile));
+    if (nbStopBtn) nbStopBtn.addEventListener("click", () => terminateExecution(activeFile));
 
-    async function runRemote(lang, code, stdin) {
+    async function runRemote(lang, code, stdin, targetFile) {
       if (!COMPILER_ENDPOINT) {
         return {
           stdout: "",
-          stderr: `No backend URL set for ${lang.toUpperCase()} yet.\nSet COMPILER_ENDPOINT or edit runRemote() in stack.html, or click Compiler Explorer.`,
+          stderr: `No backend URL set for ${lang.toUpperCase()} yet.\nSet COMPILER_ENDPOINT or edit runRemote() in stack.html.`,
           exitCode: 0
         };
       }
-      const res = await fetch(COMPILER_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lang, code, stdin }),
-        signal: (currentAbort = new AbortController()).signal
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
+      const s = getSession(targetFile || activeFile);
+      const ctrl = new AbortController();
+      s.abort = ctrl;
+      try {
+        const res = await fetch(COMPILER_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lang, code, stdin }),
+          signal: ctrl.signal
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        if (s.abort === ctrl) s.abort = null;
+      }
     }
 
     // =========================================================================
@@ -1305,6 +1472,7 @@ int main(void) {
     };
 
     const STORAGE_KEY = "pv_monaco_ide_v1";
+    const FOLDERS_KEY = "pv_monaco_ide_folders_v1";
     const MONACO_BASE = "https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min";
     const TECH_MAP = {
       html: "index.html",
@@ -1365,9 +1533,53 @@ int main(void) {
       files = raw ? JSON.parse(raw) : { ...DEFAULT_FILES };
     } catch {
       files = { ...DEFAULT_FILES };
+      folders = [];
+      expandedFolders.clear();
       if (typeof nbCells !== "undefined") { nbCells = structuredClone(DEFAULT_CELLS); nbExecCount = 0; nbEditingMd.clear(); saveNb(); }
     }
     if (!Object.keys(files).length) files = { ...DEFAULT_FILES };
+
+    let folders = [];
+    try {
+      const fraw = localStorage.getItem(FOLDERS_KEY);
+      folders = fraw ? JSON.parse(fraw) : [];
+      if (!Array.isArray(folders)) folders = [];
+    } catch { folders = []; }
+    const expandedFolders = new Set(folders);
+    let newEntryMode = "file"; // "file" | "folder"
+    let newEntryBaseFolder = "";
+
+    function normPath(p) {
+      return String(p || "")
+        .replace(/\\/g, "/")
+        .split("/")
+        .map(s => s.trim())
+        .filter(s => s && s !== "." && s !== "..")
+        .join("/");
+    }
+    function baseName(p) {
+      const i = p.lastIndexOf("/");
+      return i >= 0 ? p.slice(i + 1) : p;
+    }
+    function dirName(p) {
+      const i = p.lastIndexOf("/");
+      return i >= 0 ? p.slice(0, i) : "";
+    }
+    function ensureParentFolders(filePath) {
+      const parts = normPath(filePath).split("/");
+      parts.pop();
+      let acc = "";
+      for (const seg of parts) {
+        acc = acc ? acc + "/" + seg : seg;
+        if (!folders.includes(acc)) folders.push(acc);
+        expandedFolders.add(acc);
+      }
+    }
+    function folderIconSvg(open) {
+      return open
+        ? '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" style="flex-shrink:0"><path d="M1.75 2.5A1.25 1.25 0 0 0 .5 3.75v8.5A1.25 1.25 0 0 0 1.75 13.5h12.5a1.25 1.25 0 0 0 1.25-1.25V6a1.25 1.25 0 0 0-1.25-1.25H7.6l-1.35-1.8a1 1 0 0 0-.8-.45H1.75Z" stroke="#c8ad7e" stroke-width="1.2"/></svg>'
+        : '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" style="flex-shrink:0"><path d="M1.75 2.5A1.25 1.25 0 0 0 .5 3.75v8.5A1.25 1.25 0 0 0 1.75 13.5h12.5a1.25 1.25 0 0 0 1.25-1.25V5.75A1.25 1.25 0 0 0 14.25 4.5H7.6l-1.35-1.6a1 1 0 0 0-.77-.4H1.75Z" stroke="#8b949e" stroke-width="1.2"/></svg>';
+    }
 
     let openTabs = Object.keys(files).slice(0, 4);
     let activeFile = openTabs[0];
@@ -1424,13 +1636,24 @@ int main(void) {
     const stRun = document.getElementById("st-run");
 
     function saveFiles() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(files)); } catch {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(files));
+        localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders));
+      } catch {}
       stSave.textContent = "saved";
     }
 
-    function setRunStatus(text, kind) {
-      stRun.textContent = text;
-      stRun.className = kind === "ok" ? "st-ok" : (kind === "err" ? "st-err" : "");
+    function setRunStatus(text, kind, targetFile) {
+      const f = targetFile || activeFile;
+      if (f) {
+        const s = getSession(f);
+        s.statusText = text;
+        s.statusKind = kind || "";
+      }
+      if (!targetFile || targetFile === activeFile) {
+        stRun.textContent = text;
+        stRun.className = kind === "ok" ? "st-ok" : (kind === "err" ? "st-err" : "");
+      }
     }
 
     function nowStamp() {
@@ -1461,6 +1684,38 @@ int main(void) {
         consoleLog.appendChild(row);
         if (kind === "err") errs += 1;
       });
+      // Re-mount live inline input box if activeFile is currently waiting for input
+      const s = activeFile ? runSessions[activeFile] : null;
+      if (s && s.pendingInput) {
+        const pi = s.pendingInput;
+        const row = document.createElement("div");
+        row.className = "inline-stdin-row";
+        row.style.borderBottom = "0";
+        const ts = document.createElement("span");
+        ts.className = "ts";
+        ts.style.color = "#484f58";
+        ts.style.fontSize = "11px";
+        ts.textContent = pi.ts;
+        const label = document.createElement("span");
+        label.style.color = pi.isAsk ? "var(--accent)" : "#e6edf3";
+        label.style.whiteSpace = "pre-wrap";
+        label.textContent = pi.prefixText || "> ";
+        const input = document.createElement("input");
+        input.className = "inline-stdin-input";
+        input.type = "text";
+        input.autocomplete = "off";
+        input.style.minWidth = "80px";
+        input.value = pi.value || "";
+        if (pi.placeholder) input.placeholder = pi.placeholder;
+        input.addEventListener("input", () => { pi.value = input.value; });
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); pi.finish(input.value); }
+          else if (e.key === "Escape") { e.preventDefault(); pi.finish(null); }
+        });
+        row.append(ts, label, input);
+        consoleLog.appendChild(row);
+        requestAnimationFrame(() => input.focus());
+      }
       consoleLog.scrollTop = consoleLog.scrollHeight;
       logCount = items.length;
       errCount = errs;
@@ -1600,12 +1855,18 @@ int main(void) {
       let html = files[entryName] || "";
       html = html.replace(/<link[^>]*href=["'](?:\.\/)?([^"']+)["'][^>]*>/gi, (tag, href) => {
         if (!/rel=["']stylesheet["']/i.test(tag)) return tag;
-        const key = href.trim().split("?")[0].split("#")[0];
-        return files[key] !== undefined ? `<style data-file="${key}">\n${files[key]}\n</style>` : tag;
+        const rawKey = normPath(href.trim().split("?")[0].split("#")[0]);
+        const baseDir = dirName(entryName);
+        const relKey = baseDir ? normPath(baseDir + "/" + rawKey) : rawKey;
+        const key = files[relKey] !== undefined ? relKey : (files[rawKey] !== undefined ? rawKey : null);
+        return key !== null ? `<style data-file="${key}">\n${files[key]}\n</style>` : tag;
       });
       html = html.replace(/<script[^>]*src=["'](?:\.\/)?([^"']+)["'][^>]*>\s*<\/script>/gi, (tag, src) => {
-        const key = src.trim().split("?")[0].split("#")[0];
-        if (files[key] === undefined) return tag;
+        const rawKey = normPath(src.trim().split("?")[0].split("#")[0]);
+        const baseDir = dirName(entryName);
+        const relKey = baseDir ? normPath(baseDir + "/" + rawKey) : rawKey;
+        const key = files[relKey] !== undefined ? relKey : (files[rawKey] !== undefined ? rawKey : null);
+        if (key === null) return tag;
         const safe = files[key].replace(/<\/script>/gi, "<\\/script>");
         return `<script data-file="${key}">\n${safe}\n<\/script>`;
       });
@@ -1675,8 +1936,6 @@ int main(void) {
     }
 
     function syncActiveEditor() {
-  try { if (typeof activeFile === 'string') { var _lf = activeFile.toLowerCase(); if ((_lf.endsWith('.html') || _lf.endsWith('.htm') || _lf.endsWith('.css')) && typeof refreshPreview === 'function') refreshPreview(); } } catch (_) {}
-
       const meta = fileMeta(activeFile);
       stLang.textContent = meta.label;
       const ext = extOf(activeFile);
@@ -1708,6 +1967,7 @@ int main(void) {
           renderNb();
           selectNbCell(nbActiveIdx, true);
         }
+        syncRunUI();
         return;
       }
 
@@ -1725,24 +1985,135 @@ int main(void) {
       } else {
         editorCol.style.flex = "1.15";
         rightCol.style.flex = "0.85";
-        if (ext === "html" || ext === "css") switchPanel("preview");
+        if (ext === "html" || ext === "css") {
+          refreshPreview();
+          switchPanel("preview");
+        }
       }
+      syncRunUI();
       if (monacoEditor) requestAnimationFrame(() => monacoEditor.layout());
     }
 
+    function buildExplorerTree() {
+      const root = { folders: {}, files: [] };
+      const allFolders = new Set(folders.map(normPath).filter(Boolean));
+      Object.keys(files).forEach((fp) => {
+        const parts = normPath(fp).split("/");
+        parts.pop();
+        let acc = "";
+        for (const seg of parts) {
+          acc = acc ? acc + "/" + seg : seg;
+          allFolders.add(acc);
+        }
+      });
+      [...allFolders].sort().forEach((dir) => {
+        const parts = dir.split("/");
+        let cur = root;
+        let acc = "";
+        for (const seg of parts) {
+          acc = acc ? acc + "/" + seg : seg;
+          if (!cur.folders[seg]) cur.folders[seg] = { name: seg, path: acc, folders: {}, files: [] };
+          cur = cur.folders[seg];
+        }
+      });
+      Object.keys(files).forEach((fp) => {
+        const clean = normPath(fp);
+        const parts = clean.split("/");
+        const fname = parts.pop();
+        let cur = root;
+        for (const seg of parts) cur = cur.folders[seg];
+        cur.files.push({ name: fname, path: fp });
+      });
+      return root;
+    }
+
+    function renderTreeNode(node, depth) {
+      let html = "";
+      const fNames = Object.keys(node.folders).sort((a, b) => a.localeCompare(b));
+      for (const fn of fNames) {
+        const child = node.folders[fn];
+        const isOpen = expandedFolders.has(child.path);
+        const pad = depth * 14 + 6;
+        html += `
+          <div class="folder-row ${isOpen ? "" : "collapsed"}" data-folder="${child.path}" style="padding-left:${pad}px">
+            <div class="folder-main">
+              <span class="folder-chev">&#9662;</span>
+              ${folderIconSvg(isOpen)}
+              <span class="file-name">${child.name}</span>
+            </div>
+            <div class="file-row-btns">
+              <button class="row-btn" data-add-in="${child.path}" title="New file in ${child.path}">+</button>
+              <button class="row-btn" data-rename-folder="${child.path}" title="Rename folder">&#9998;</button>
+              <button class="row-btn danger" data-del-folder="${child.path}" title="Delete folder">&times;</button>
+            </div>
+          </div>`;
+        if (isOpen) html += renderTreeNode(child, depth + 1);
+      }
+      for (const f of node.files) {
+        const pad = depth * 14 + (depth > 0 ? 18 : 8);
+        html += `
+          <div class="file-row ${f.path === activeFile ? "active" : ""}" data-file="${f.path}" style="padding-left:${pad}px">
+            <div class="file-main">
+              ${fileIconSvg(f.path)}
+              <span class="file-name" title="${f.path}">${f.name}</span>
+            </div>
+            <div class="file-row-btns">
+              <button class="row-btn" data-rename="${f.path}" title="Rename">&#9998;</button>
+              <button class="row-btn danger" data-del="${f.path}" title="Delete">&times;</button>
+            </div>
+          </div>`;
+      }
+      return html;
+    }
+
     function renderSidebar() {
-      fileListEl.innerHTML = Object.keys(files).map(name => `
-        <div class="file-row ${name === activeFile ? "active" : ""}" data-file="${name}">
-          <div class="file-main">
-            ${fileIconSvg(name)}
-            <span class="file-name">${name}</span>
-          </div>
-          <div class="file-row-btns">
-            <button class="row-btn" data-rename="${name}" title="Rename">&#9998;</button>
-            <button class="row-btn danger" data-del="${name}" title="Delete">&times;</button>
-          </div>
-        </div>
-      `).join("");
+      const tree = buildExplorerTree();
+      fileListEl.innerHTML = renderTreeNode(tree, 0);
+
+      fileListEl.querySelectorAll(".folder-row").forEach(row => {
+        const fpath = row.dataset.folder;
+        row.addEventListener("click", () => {
+          if (expandedFolders.has(fpath)) expandedFolders.delete(fpath);
+          else expandedFolders.add(fpath);
+          renderSidebar();
+        });
+        row.addEventListener("dblclick", (e) => {
+          e.stopPropagation();
+          startRenameFolder(row, fpath);
+        });
+        row.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          row.classList.add("drag-over-folder");
+        });
+        row.addEventListener("dragleave", () => row.classList.remove("drag-over-folder"));
+        row.addEventListener("drop", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          row.classList.remove("drag-over-folder");
+          sidebarEl.classList.remove("drag-over");
+          handleDroppedFiles(e.dataTransfer?.files, fpath);
+        });
+      });
+
+      fileListEl.querySelectorAll("[data-add-in]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openNewEntryInput("file", btn.dataset.addIn);
+        });
+      });
+      fileListEl.querySelectorAll("[data-rename-folder]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          startRenameFolder(btn.closest(".folder-row"), btn.dataset.renameFolder);
+        });
+      });
+      fileListEl.querySelectorAll("[data-del-folder]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deleteFolder(btn.dataset.delFolder);
+        });
+      });
 
       fileListEl.querySelectorAll(".file-row").forEach(row => {
         const name = row.dataset.file;
@@ -1766,25 +2137,115 @@ int main(void) {
       });
     }
 
-    function startRename(row, oldName) {
+    function openNewEntryInput(mode, baseFolder) {
+      newEntryMode = mode;
+      newEntryBaseFolder = baseFolder || "";
+      newFileWrap.classList.add("open");
+      newFileInput.placeholder = mode === "folder"
+        ? "Folder name (e.g. src, utils/helpers)"
+        : (baseFolder ? `New file in ${baseFolder}/...` : "e.g. app.js, src/utils.c");
+      newFileInput.value = (mode === "file" && baseFolder) ? baseFolder + "/" : "";
+      newFileInput.focus();
+      newFileInput.setSelectionRange(newFileInput.value.length, newFileInput.value.length);
+    }
+
+    function startRenameFolder(row, oldPath) {
       const span = row.querySelector(".file-name");
       if (!span) return;
       const input = document.createElement("input");
       input.className = "file-rename";
-      input.value = oldName;
+      input.value = baseName(oldPath);
       span.replaceWith(input);
       input.focus();
-      const dot = oldName.lastIndexOf(".");
-      input.setSelectionRange(0, dot > 0 ? dot : oldName.length);
+      input.select();
 
       let done = false;
       const finish = (commit) => {
         if (done) return;
         done = true;
-        const next = input.value.trim().replace(/[\\/]/g, "");
+        const seg = input.value.trim().replace(/[\\/]/g, "");
+        const parent = dirName(oldPath);
+        const nextPath = parent ? parent + "/" + seg : seg;
+        if (commit && seg && nextPath !== oldPath) {
+          const prefix = oldPath + "/";
+          const nextPrefix = nextPath + "/";
+          const updatedFiles = {};
+          for (const [k, v] of Object.entries(files)) {
+            if (k.startsWith(prefix)) {
+              const nk = nextPrefix + k.slice(prefix.length);
+              updatedFiles[nk] = v;
+              if (monacoModels[k]) { monacoModels[k].dispose(); delete monacoModels[k]; }
+              openTabs = openTabs.map(t => t === k ? nk : t);
+              if (activeFile === k) activeFile = nk;
+            } else {
+              updatedFiles[k] = v;
+            }
+          }
+          files = updatedFiles;
+          folders = folders.map(f => f === oldPath ? nextPath : (f.startsWith(prefix) ? nextPrefix + f.slice(prefix.length) : f));
+          if (expandedFolders.has(oldPath)) { expandedFolders.delete(oldPath); expandedFolders.add(nextPath); }
+          saveFiles();
+          refreshPreview();
+        }
+        renderSidebar();
+        renderTabs();
+        syncActiveEditor();
+      };
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") finish(true);
+        if (e.key === "Escape") finish(false);
+      });
+      input.addEventListener("blur", () => finish(true));
+    }
+
+    function deleteFolder(folderPath) {
+      const prefix = folderPath + "/";
+      const inside = Object.keys(files).filter(k => k.startsWith(prefix));
+      if (inside.length && inside.length >= Object.keys(files).length) {
+        setRunStatus("keep at least one file in workspace", "err");
+        return;
+      }
+      if (inside.length && !confirm(`Delete folder "${folderPath}" and its ${inside.length} file(s)?`)) return;
+      inside.forEach(k => {
+        delete files[k];
+        if (monacoModels[k]) { monacoModels[k].dispose(); delete monacoModels[k]; }
+        openTabs = openTabs.filter(t => t !== k);
+      });
+      folders = folders.filter(f => f !== folderPath && !f.startsWith(prefix));
+      expandedFolders.delete(folderPath);
+      if (!files[activeFile]) {
+        activeFile = openTabs[0] || Object.keys(files)[0];
+        if (!openTabs.includes(activeFile)) openTabs.push(activeFile);
+      }
+      saveFiles();
+      renderSidebar();
+      renderTabs();
+      syncActiveEditor();
+      refreshPreview();
+    }
+
+    function startRename(row, oldName) {
+      const span = row.querySelector(".file-name");
+      if (!span) return;
+      const input = document.createElement("input");
+      input.className = "file-rename";
+      input.value = baseName(oldName);
+      span.replaceWith(input);
+      input.focus();
+      const base = baseName(oldName);
+      const dot = base.lastIndexOf(".");
+      input.setSelectionRange(0, dot > 0 ? dot : base.length);
+
+      let done = false;
+      const finish = (commit) => {
+        if (done) return;
+        done = true;
+        const raw = input.value.trim();
+        const next = raw.includes("/") ? normPath(raw) : (dirName(oldName) ? normPath(dirName(oldName) + "/" + raw) : normPath(raw));
         if (commit && next && next !== oldName && files[next] === undefined) {
           files[next] = files[oldName];
           delete files[oldName];
+          ensureParentFolders(next);
           if (monacoModels[oldName]) {
             monacoModels[oldName].dispose();
             delete monacoModels[oldName];
@@ -1806,13 +2267,18 @@ int main(void) {
     }
 
     function renderTabs() {
-      tabbarEl.innerHTML = openTabs.map(name => `
-        <button class="tab ${name === activeFile ? "active" : ""}" data-tab="${name}">
+      const counts = {};
+      openTabs.forEach(t => { const b = baseName(t); counts[b] = (counts[b] || 0) + 1; });
+      tabbarEl.innerHTML = openTabs.map(name => {
+        const b = baseName(name);
+        const label = counts[b] > 1 ? name : b;
+        return `
+        <button class="tab ${name === activeFile ? "active" : ""}" data-tab="${name}" title="${name}">
           ${fileIconSvg(name)}
-          <span>${name}</span>
+          <span>${label}</span>
           <span class="tab-close" data-close="${name}">&times;</span>
-        </button>
-      `).join("");
+        </button>`;
+      }).join("");
 
       tabbarEl.querySelectorAll(".tab").forEach(t => {
         t.addEventListener("click", () => openFile(t.dataset.tab));
@@ -1966,51 +2432,31 @@ finally:
       document.body.appendChild(frame);
     }
 
-    function askInlineStdin(promptLabel) {
+    function askInlineStdin(promptLabel, targetFile) {
+      const f = targetFile || activeFile;
+      const s = getSession(f);
       return new Promise((resolve) => {
-        const row = document.createElement("div");
-        row.className = "inline-stdin-row";
-
-        const ts = document.createElement("span");
-        ts.className = "ts";
-        ts.style.color = "#484f58";
-        ts.style.fontSize = "11px";
-        ts.textContent = nowStamp();
-
-        const label = document.createElement("span");
-        label.className = "inline-stdin-prompt";
-        label.textContent = (promptLabel || ">") + " ";
-
-        const input = document.createElement("input");
-        input.className = "inline-stdin-input";
-        input.type = "text";
-        input.placeholder = "type input and press Enter (spaces for multiple values)";
-        input.autocomplete = "off";
-
-        row.append(ts, label, input);
-        consoleLog.appendChild(row);
-        consoleLog.scrollTop = consoleLog.scrollHeight;
-        input.focus();
-
         let done = false;
         const finish = (val) => {
           if (done) return;
           done = true;
-          activeInputCancel = null;
-          row.remove();
-          if (val !== null) logLine(`${promptLabel || ">"} ${val}`, "sys");
+          s.pendingInput = null;
+          s.cancelInput = null;
+          if (val !== null) logLine(`${promptLabel || ">"} ${val}`, "sys", consoleKey(f));
+          if (f === activeFile) renderConsoleBucket();
           resolve(val);
         };
-
-        input.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            finish(input.value);
-          } else if (e.key === "Escape") {
-            e.preventDefault();
-            finish(null);
-          }
-        });
+        s.cancelInput = () => finish(null);
+        s.pendingInput = {
+          ts: nowStamp(),
+          prefixText: (promptLabel || ">") + " ",
+          placeholder: "type input and press Enter (spaces for multiple values)",
+          isAsk: true,
+          value: "",
+          finish
+        };
+        setFileSessionState(f, "waiting", s.lang, "waiting for input...", "");
+        if (f === activeFile) renderConsoleBucket();
       });
     }
 
@@ -2033,68 +2479,57 @@ finally:
       return "#include <stdio.h>" + shim + code;
     }
 
-    function readConsoleInputInline(prefixText) {
+    function readConsoleInputInline(prefixText, targetFile) {
+      const f = targetFile || activeFile;
+      const s = getSession(f);
       return new Promise((resolve) => {
-        const row = document.createElement("div");
-        row.className = "inline-stdin-row";
-        row.style.borderBottom = "0";
-
-        const ts = document.createElement("span");
-        ts.className = "ts";
-        ts.style.color = "#484f58";
-        ts.style.fontSize = "11px";
-        ts.textContent = nowStamp();
-
-        const label = document.createElement("span");
-        label.style.color = "#e6edf3";
-        label.style.whiteSpace = "pre-wrap";
-        label.textContent = prefixText || "> ";
-
-        const input = document.createElement("input");
-        input.className = "inline-stdin-input";
-        input.type = "text";
-        input.autocomplete = "off";
-        input.style.minWidth = "80px";
-
-        row.append(ts, label, input);
-        consoleLog.appendChild(row);
-        consoleLog.scrollTop = consoleLog.scrollHeight;
-        input.focus();
-
         let done = false;
         const finish = (val) => {
           if (done) return;
           done = true;
-          row.remove();
-          if (val !== null) logLine((prefixText || "") + val, "ok");
+          s.pendingInput = null;
+          s.cancelInput = null;
+          if (val !== null) logLine((prefixText || "") + val, "ok", consoleKey(f));
+          if (f === activeFile) renderConsoleBucket();
           resolve(val);
         };
-        activeInputCancel = () => finish(null);
-        input.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") { e.preventDefault(); finish(input.value); }
-          else if (e.key === "Escape") { e.preventDefault(); finish(null); }
-        });
+        s.cancelInput = () => finish(null);
+        s.pendingInput = {
+          ts: nowStamp(),
+          prefixText: prefixText || "> ",
+          placeholder: "",
+          isAsk: false,
+          value: "",
+          finish
+        };
+        setFileSessionState(f, "waiting", s.lang, "waiting for input...", "");
+        if (f === activeFile) renderConsoleBucket();
       });
     }
 
-    async function runCInteractive(code, ext = "c") {
+    async function runCInteractive(code, ext, targetFile) {
+      const f = targetFile || activeFile;
+      const s = getSession(f);
+      const bucket = consoleKey(f);
       const wrapped = ext === "java" ? instrumentJavaForInteractive(code) : instrumentCForInteractive(code);
       const inputs = [];
       let shownLen = 0;
 
-      runAborted = false;
+      s.aborted = false;
       for (let step = 0; step < 25; step++) {
-        if (runAborted) return;
-        setRunStatus(step === 0 ? "running..." : "continuing...", "");
-        const res = await runRemote(ext, wrapped, inputs.length ? inputs.join("\n") + "\n" : "");
+        if (s.aborted) return;
+        setFileSessionState(f, "running", ext === "java" ? "java" : "c", step === 0 ? "running..." : "continuing...", "");
+        const res = await runRemote(ext, wrapped, inputs.length ? inputs.join("\n") + "\n" : "", f);
+        if (s.aborted) return;
         const rawOut = res.stdout || "";
         const waiting = rawOut.endsWith("__PV_WAIT__");
         const cleanOut = waiting ? rawOut.slice(0, -11) : rawOut;
 
         if (res.stderr && !waiting) {
-          if (cleanOut.length > shownLen) logLine(cleanOut.slice(shownLen), "ok");
-          logErrorWithJump(res.stderr, ext, code);
-          setRunStatus(`exit ${res.exitCode}`, "err");
+          if (cleanOut.length > shownLen) logLine(cleanOut.slice(shownLen), "ok", bucket);
+          if (f === activeFile) logErrorWithJump(res.stderr, ext, code);
+          else logLine(res.stderr.trim(), "err", bucket);
+          setFileSessionState(f, "idle", ext === "java" ? "java" : "c", `exit ${res.exitCode}`, "err");
           return;
         }
 
@@ -2102,43 +2537,45 @@ finally:
         shownLen = cleanOut.length;
 
         if (!waiting) {
-          if (chunk) logLine(chunk, "ok");
-          else if (step === 0) logLine("(no output)", "sys");
-          setRunStatus(res.exitCode ? `exit ${res.exitCode}` : "done", res.exitCode ? "err" : "ok");
+          if (chunk) logLine(chunk, "ok", bucket);
+          else if (step === 0) logLine("(no output)", "sys", bucket);
+          setFileSessionState(f, "idle", ext === "java" ? "java" : "c", res.exitCode ? `exit ${res.exitCode}` : "done", res.exitCode ? "err" : "ok");
           return;
         }
 
-        // Split chunk into already-finished lines + the live prompt line right before scanf
         const lastNl = chunk.lastIndexOf("\n");
         let promptLine = chunk;
         if (lastNl >= 0) {
           const donePart = chunk.slice(0, lastNl);
-          if (donePart) logLine(donePart, "ok");
+          if (donePart) logLine(donePart, "ok", bucket);
           promptLine = chunk.slice(lastNl + 1);
         }
 
-        setRunStatus("waiting for input...", "");
-        const val = await readConsoleInputInline(promptLine);
-        if (val === null) {
-          setRunStatus("cancelled", "");
+        const val = await readConsoleInputInline(promptLine, f);
+        if (val === null || s.aborted) {
+          if (!s.aborted) setFileSessionState(f, "idle", ext === "java" ? "java" : "c", "cancelled", "");
           return;
         }
         inputs.push(val);
       }
-      logLine("Stopped after 25 interactive inputs.", "sys");
-      setRunStatus("done", "ok");
+      logLine("Stopped after 25 interactive inputs.", "sys", bucket);
+      setFileSessionState(f, "idle", ext === "java" ? "java" : "c", "done", "ok");
     }
 
     async function triggerRun() {
+      const targetFile = activeFile;
+      const s = getSession(targetFile);
+      if (s.status !== "idle") return;
       clearEditorMarkers();
       const code = getCode();
       const stdin = stdinInput.value;
-      const ext = extOf(activeFile);
+      const ext = extOf(targetFile);
+      const loaderLang = ext === "java" ? "java" : (ext === "py" ? "python" : "c");
 
       if (ext === "html" || ext === "css") {
         refreshPreview();
         switchPanel("preview");
-        setRunStatus("preview updated", "ok");
+        setRunStatus("preview updated", "ok", targetFile);
       } else if (ext === "js") {
         runJS(code);
         refreshPreview();
@@ -2146,23 +2583,25 @@ finally:
         await runPython(code, stdin);
       } else if ((ext === "c" && /\bscanf\s*\(/.test(code)) || (ext === "java" && /\b(Scanner|BufferedReader|System\.in)\b/.test(code))) {
         switchPanel("console");
-        clearConsole();
-        setRunningUI(true);
+        clearConsole(consoleKey(targetFile));
+        s.aborted = false;
+        setFileSessionState(targetFile, "running", loaderLang, "running...", "");
         try {
-          await runCInteractive(code, ext);
+          await runCInteractive(code, ext, targetFile);
         } catch (e) {
-          if (e && e.name !== "AbortError" && !runAborted) {
-            logLine(String(e.message || e), "err");
-            setRunStatus("remote error", "err");
+          if (e && e.name !== "AbortError" && !s.aborted) {
+            logLine(String(e.message || e), "err", consoleKey(targetFile));
+            setFileSessionState(targetFile, "idle", loaderLang, "remote error", "err");
           }
         } finally {
-          currentAbort = null;
-          setRunningUI(false);
+          s.abort = null;
+          if (s.status !== "idle") setFileSessionState(targetFile, "idle", loaderLang, s.statusText, s.statusKind);
         }
       } else if (ext === "c" || ext === "cpp" || ext === "java") {
         switchPanel("console");
-        clearConsole();
-        runBtn.disabled = true;
+        clearConsole(consoleKey(targetFile));
+        s.aborted = false;
+        setFileSessionState(targetFile, "running", loaderLang, "running...", "");
         let finalStdin = "";
         const needsStdin = /\b(scanf|fgets|getchar|gets|cin|Scanner|BufferedReader|System\.in)\b/.test(code);
         if (needsStdin) {
@@ -2173,30 +2612,36 @@ finally:
             ? promptMatches[promptMatches.length - 1][1].replace(/\\n|\\t/g, " ").trim()
             : ">";
           const hint = (rawPrompt && !/^%[diufsc]/.test(rawPrompt)) ? rawPrompt : ">";
-          const entered = await askInlineStdin(hint);
-          if (entered === null) {
-            runBtn.disabled = false;
-            setRunStatus("cancelled", "");
+          const entered = await askInlineStdin(hint, targetFile);
+          if (entered === null || s.aborted) {
+            if (!s.aborted) setFileSessionState(targetFile, "idle", loaderLang, "cancelled", "");
             return;
           }
           finalStdin = entered;
-          clearConsole();
+          clearConsole(consoleKey(targetFile));
         }
-        setRunStatus("running remote...", "");
+        setFileSessionState(targetFile, "running", loaderLang, "running...", "");
         try {
-          const res = await runRemote(ext, code, finalStdin);
-          if (res.stdout) logLine(res.stdout.trim(), "ok");
-          if (res.stderr) { if (COMPILER_ENDPOINT) logErrorWithJump(res.stderr, ext, code); else logLine(res.stderr.trim(), "sys"); }
-          setRunStatus(res.exitCode ? `exit ${res.exitCode}` : (COMPILER_ENDPOINT ? "done" : "hook ready"), res.exitCode ? "err" : "ok");
+          const res = await runRemote(ext, code, finalStdin, targetFile);
+          if (s.aborted) return;
+          if (res.stdout) logLine(res.stdout.trim(), "ok", consoleKey(targetFile));
+          if (res.stderr) {
+            if (COMPILER_ENDPOINT && targetFile === activeFile) logErrorWithJump(res.stderr, ext, code);
+            else logLine(res.stderr.trim(), COMPILER_ENDPOINT ? "err" : "sys", consoleKey(targetFile));
+          }
+          setFileSessionState(targetFile, "idle", loaderLang, res.exitCode ? `exit ${res.exitCode}` : (COMPILER_ENDPOINT ? "done" : "hook ready"), res.exitCode ? "err" : "ok");
         } catch (e) {
-          logLine(String(e.message || e), "err");
-          setRunStatus("remote error", "err");
+          if (e && e.name !== "AbortError" && !s.aborted) {
+            logLine(String(e.message || e), "err", consoleKey(targetFile));
+            setFileSessionState(targetFile, "idle", loaderLang, "remote error", "err");
+          }
         } finally {
-          runBtn.disabled = false;
+          s.abort = null;
+          if (s.status !== "idle") setFileSessionState(targetFile, "idle", loaderLang, s.statusText, s.statusKind);
         }
       } else {
         switchPanel("console");
-        logLine(`No runner configured for .${ext} files.`, "sys");
+        logLine(`No runner configured for .${ext} files.`, "sys", consoleKey(targetFile));
       }
     }
 
@@ -2318,24 +2763,51 @@ finally:
       if (typeof nbEditors !== "undefined") nbEditors.forEach(ed => ed.updateOptions({ fontSize }));
     });
 
+    const newFolderBtn = document.getElementById("new-folder-btn");
+    if (newFolderBtn) {
+      newFolderBtn.addEventListener("click", () => {
+        if (newFileWrap.classList.contains("open") && newEntryMode === "folder") {
+          newFileWrap.classList.remove("open");
+        } else {
+          openNewEntryInput("folder", "");
+        }
+      });
+    }
     newFileBtn.addEventListener("click", () => {
-      newFileWrap.classList.toggle("open");
-      if (newFileWrap.classList.contains("open")) newFileInput.focus();
+      if (newFileWrap.classList.contains("open") && newEntryMode === "file" && !newEntryBaseFolder) {
+        newFileWrap.classList.remove("open");
+      } else {
+        openNewEntryInput("file", "");
+      }
     });
     newFileInput.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         newFileInput.value = "";
         newFileWrap.classList.remove("open");
       } else if (e.key === "Enter") {
-        const name = newFileInput.value.trim().replace(/[\\/]/g, "");
-        if (!name) return;
-        if (files[name] === undefined) {
-          files[name] = starterFor(name);
+        const pathVal = normPath(newFileInput.value);
+        if (!pathVal) return;
+        if (newEntryMode === "folder") {
+          const parts = pathVal.split("/");
+          let acc = "";
+          for (const seg of parts) {
+            acc = acc ? acc + "/" + seg : seg;
+            if (!folders.includes(acc)) folders.push(acc);
+            expandedFolders.add(acc);
+          }
           saveFiles();
+          renderSidebar();
+          setRunStatus(`created folder ${pathVal}`, "ok");
+        } else {
+          ensureParentFolders(pathVal);
+          if (files[pathVal] === undefined) {
+            files[pathVal] = starterFor(baseName(pathVal));
+            saveFiles();
+          }
+          openFile(pathVal);
         }
         newFileInput.value = "";
         newFileWrap.classList.remove("open");
-        openFile(name);
       }
     });
 
@@ -2637,7 +3109,15 @@ finally:
 
                 const dotMatch = lineBefore.match(/([A-Za-z_]\w*)\.\w*$/);
                 if (dotMatch && cfg.members) {
-                  const owner = dotMatch[1];
+                  let owner = dotMatch[1];
+                  if (langId === "python" && !cfg.members[owner]) {
+                    const aliasMap = { plt: "matplotlib.pyplot", np: "numpy", pd: "pandas" };
+                    const srcText = model.getValue();
+                    const impRe = /\bimport\s+([A-Za-z_][\w.]*)\s+as\s+([A-Za-z_]\w*)/g;
+                    let im;
+                    while ((im = impRe.exec(srcText))) aliasMap[im[2]] = im[1];
+                    if (aliasMap[owner]) owner = aliasMap[owner];
+                  }
                   const specific = cfg.members[owner] || cfg.members["*"] || [];
                   if (specific.length) {
                     return {
@@ -2916,6 +3396,9 @@ finally:
             ],
             members: {
               math: [["sqrt", "sqrt(${1})", "Sqrt"], ["ceil", "ceil(${1})", "Ceil"], ["floor", "floor(${1})", "Floor"], ["gcd", "gcd(${1})", "GCD"], ["pi", "pi", "Pi"]],
+              "matplotlib.pyplot": [["plot", "plot(${1})", "Line plot"], ["scatter", "scatter(${1})", "Scatter plot"], ["bar", "bar(${1})", "Bar chart"], ["hist", "hist(${1})", "Histogram"], ["title", 'title("${1}")', "Title"], ["xlabel", 'xlabel("${1}")', "X label"], ["ylabel", 'ylabel("${1}")', "Y label"], ["legend", "legend()", "Legend"], ["grid", "grid(${1})", "Grid"], ["figure", "figure(${1})", "New figure"], ["subplot", "subplot(${1})", "Subplot"], ["show", "show()", "Display plot"], ["savefig", 'savefig("${1}")', "Save figure"]],
+              numpy: [["array", "array(${1})", "Create array"], ["zeros", "zeros(${1})", "Zeros"], ["ones", "ones(${1})", "Ones"], ["arange", "arange(${1})", "Range array"], ["linspace", "linspace(${1})", "Linspace"], ["reshape", "reshape(${1})", "Reshape"], ["mean", "mean(${1})", "Mean"], ["sum", "sum(${1})", "Sum"], ["dot", "dot(${1})", "Dot product"]],
+              pandas: [["DataFrame", "DataFrame(${1})", "DataFrame"], ["Series", "Series(${1})", "Series"], ["read_csv", 'read_csv("${1}")', "Read CSV"], ["concat", "concat(${1})", "Concatenate"], ["merge", "merge(${1})", "Merge"]],
               collections: [["Counter", "Counter(${1})", "Counter"], ["defaultdict", "defaultdict(${1})", "defaultdict"], ["deque", "deque(${1})", "deque"]],
               json: [["loads", "loads(${1})", "Parse JSON"], ["dumps", "dumps(${1}, indent=2)", "Dump JSON"]],
               "*": [["append", "append(${1})", "list.append"], ["pop", "pop(${1})", "pop"], ["sort", "sort(${1})", "sort"], ["split", 'split("${1}")', "str.split"], ["join", "join(${1})", "str.join"], ["strip()", "strip()", "str.strip"], ["replace", 'replace("${1}", "${2}")', "str.replace"], ["keys()", "keys()", "dict.keys"], ["values()", "values()", "dict.values"], ["items()", "items()", "dict.items"], ["get", 'get("${1}", ${2})', "dict.get"]]
@@ -2970,14 +3453,6 @@ finally:
             wordBasedSuggestions: "off",
             quickSuggestions: { other: true, comments: false, strings: false },
             suggestOnTriggerCharacters: true,
-            snippetSuggestions: "top",
-            tabCompletion: "on",
-            linkedEditing: true,
-            autoClosingOvertype: "always",
-            suggestSelection: "first",
-            wordBasedSuggestions: "off",
-            quickSuggestions: { other: true, comments: false, strings: false },
-            suggestOnTriggerCharacters: true,
             renderLineHighlight: "all",
             selectionHighlight: false,
             occurrencesHighlight: "singleFile",
@@ -2997,20 +3472,19 @@ finally:
           window.addEventListener("load", () => {
             if (window.monaco) monaco.editor.remeasureFonts();
           });
-          // Brace-only code folding for C, C++, Java (only lines with real { ... } blocks)
+          // Function & class-only code folding for C, C++, Java
+          function _pvIsFoldableHeader(model, lineNum) {
+            let line = (model.getLineContent(lineNum) || "").trim();
+            if ((!line || line === "{") && lineNum > 1) {
+              line = (model.getLineContent(lineNum - 1) || "").trim();
+            }
+            if (!line) return false;
+            if (/^(?:if|else\s+if|else|for|while|switch|do|try|catch|finally|synchronized)\b/.test(line)) return false;
+            if (/\b(?:class|struct|interface|enum|record)\s+[A-Za-z_]\w*/.test(line)) return true;
+            if (/^[A-Za-z_][\w\s\*\&<>[\],:~]*\s*\([^;]*\)\s*(?:const|noexcept|override|final|throws\s+[\w.,\s]+)?\s*\{?$/.test(line)) return true;
+            return false;
+          }
           ["c", "cpp", "java"].forEach((langId) => {
-/* pv-fold-fn-class-only */
-function _pvIsFoldableHeader(model, lineNum) {
-  var line = (model.getLineContent(lineNum) || "").trim();
-  if ((!line || line === "{") && lineNum > 1) {
-    line = (model.getLineContent(lineNum - 1) || "").trim();
-  }
-  if (!line) return false;
-  if (/^(?:if|else\s+if|else|for|while|switch|do|try|catch|finally|synchronized)\b/.test(line)) return false;
-  if (/\b(?:class|struct|interface|enum|record)\s+[A-Za-z_]\w*/.test(line)) return true;
-  if (/^[A-Za-z_][\w\s\*\&<>[\],:~]*\s*\([^;]*\)\s*(?:const|noexcept|override|final|throws\s+[\w.,\s]+)?\s*\{?$/.test(line)) return true;
-  return false;
-}
             monaco.languages.registerFoldingRangeProvider(langId, {
               provideFoldingRanges: (model) => {
                 const lines = model.getLinesContent();
@@ -3022,11 +3496,48 @@ function _pvIsFoldableHeader(model, lineNum) {
                     if (ch === "{") stack.push(i + 1);
                     else if (ch === "}" && stack.length) {
                       const start = stack.pop();
-                      if (i + 1 > start) if (_pvIsFoldableHeader(model, start)) { ranges.push({ start, end: i + 1 }); }
+                      if (i + 1 > start && _pvIsFoldableHeader(model, start)) {
+                        ranges.push({ start, end: i + 1 });
+                      }
                     }
                   }
                 }
                 return ranges;
+              }
+            });
+          });
+
+          // C/C++ #include, preprocessor directives & standard header completions
+          const C_DIRECTIVES = ["include", "define", "ifdef", "ifndef", "endif", "else", "elif", "undef", "pragma", "error"];
+          const C_STD_HEADERS = ["stdio.h", "stdlib.h", "string.h", "math.h", "ctype.h", "limits.h", "stdbool.h", "stdint.h", "stddef.h", "float.h", "time.h", "errno.h", "assert.h", "signal.h"];
+          const CPP_STD_HEADERS = ["iostream", "vector", "string", "algorithm", "queue", "stack", "deque", "map", "set", "unordered_map", "unordered_set", "cmath", "climits", "iomanip", "sstream", "utility", "numeric"];
+          ["c", "cpp"].forEach((langId) => {
+            monaco.languages.registerCompletionItemProvider(langId, {
+              triggerCharacters: ["#", "<"],
+              provideCompletionItems: (model, position) => {
+                const line = model.getLineContent(position.lineNumber);
+                const before = line.slice(0, position.column - 1);
+                const word = model.getWordUntilPosition(position);
+                const range = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: word.startColumn, endColumn: word.endColumn };
+                const K = monaco.languages.CompletionItemKind;
+                const headers = langId === "cpp" ? C_STD_HEADERS.concat(CPP_STD_HEADERS) : C_STD_HEADERS;
+
+                if (/^\s*#\s*include\s*<[^>]*$/.test(before)) {
+                  const lt = before.lastIndexOf("<");
+                  const hRange = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: lt + 2, endColumn: position.column };
+                  return { suggestions: headers.map(h => ({ label: h, kind: K.Module, insertText: h, range: hRange, sortText: "0_" + h })) };
+                }
+                if (/^\s*#\s*[a-zA-Z]*$/.test(before)) {
+                  const hashIdx = before.lastIndexOf("#");
+                  const dRange = { startLineNumber: position.lineNumber, endLineNumber: position.lineNumber, startColumn: hashIdx + 2, endColumn: position.column };
+                  return { suggestions: C_DIRECTIVES.map(d => ({ label: d, kind: K.Keyword, insertText: d, range: dRange, sortText: "0_" + d })) };
+                }
+                return {
+                  suggestions: [
+                    ...C_DIRECTIVES.map(d => ({ label: d, kind: K.Keyword, insertText: d, range, sortText: "1_" + d })),
+                    ...headers.map(h => ({ label: h, kind: K.Module, insertText: h, range, sortText: "2_" + h }))
+                  ]
+                };
               }
             });
           });
@@ -3112,42 +3623,58 @@ function _pvIsFoldableHeader(model, lineNum) {
       }).join("") || "<p style='color:#666'>Empty markdown cell (double-click to edit)</p>";
     }
 
-    function readNbCellInputInline(cellIdx, prefixText) {
+    function mountPendingNbInput() {
+      const s = runSessions[activeFile];
+      if (!s || !s.pendingNbInput) return;
+      const pi = s.pendingNbInput;
+      const row = nbList.children[pi.cellIdx];
+      if (!row) return;
+      const body = row.querySelector(".nb-body");
+      body.querySelectorAll(".nb-live-input").forEach(el => el.remove());
+
+      const wrap = document.createElement("div");
+      wrap.className = "nb-out nb-live-input";
+      wrap.style.display = "flex";
+      wrap.style.alignItems = "center";
+      wrap.style.gap = "4px";
+
+      const label = document.createElement("span");
+      label.style.whiteSpace = "pre-wrap";
+      label.textContent = pi.prefixText || "";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.autocomplete = "off";
+      input.value = pi.value || "";
+      input.style.cssText = "flex:1;min-width:80px;background:#161b22;border:1px solid #30363d;border-radius:4px;color:#e6edf3;font-family:var(--mono);font-size:12.5px;padding:3px 7px;outline:none;";
+      input.addEventListener("input", () => { pi.value = input.value; });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); pi.finish(input.value); }
+        else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); pi.finish(null); }
+      });
+
+      wrap.append(label, input);
+      body.appendChild(wrap);
+      requestAnimationFrame(() => input.focus());
+    }
+
+    function readNbCellInputInline(cellIdx, prefixText, fileKey) {
+      const f = fileKey || activeFile;
+      const s = getSession(f);
       return new Promise((resolve) => {
-        const row = nbList.children[cellIdx];
-        if (!row) return resolve(null);
-        const body = row.querySelector(".nb-body");
-
-        const wrap = document.createElement("div");
-        wrap.className = "nb-out";
-        wrap.style.display = "flex";
-        wrap.style.alignItems = "center";
-        wrap.style.gap = "4px";
-
-        const label = document.createElement("span");
-        label.style.whiteSpace = "pre-wrap";
-        label.textContent = prefixText || "";
-
-        const input = document.createElement("input");
-        input.type = "text";
-        input.autocomplete = "off";
-        input.style.cssText = "flex:1;min-width:80px;background:#161b22;border:1px solid #30363d;border-radius:4px;color:#e6edf3;font-family:var(--mono);font-size:12.5px;padding:3px 7px;outline:none;";
-
-        wrap.append(label, input);
-        body.appendChild(wrap);
-        input.focus();
-
         let done = false;
         const finish = (val) => {
           if (done) return;
           done = true;
-          wrap.remove();
+          s.pendingNbInput = null;
+          s.cancelInput = null;
+          nbList.querySelectorAll(".nb-live-input").forEach(el => el.remove());
           resolve(val);
         };
-        input.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); finish(input.value); }
-          else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(null); }
-        });
+        s.cancelInput = () => finish(null);
+        s.pendingNbInput = { cellIdx, prefixText, value: "", finish };
+        setFileSessionState(f, "waiting", "python", "waiting for input...", "");
+        if (f === activeFile) mountPendingNbInput();
       });
     }
 
@@ -3279,10 +3806,14 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
         if (advanceAfter === "insert") insertCellAt(index + 1); else if (advanceAfter === "advance" || advanceAfter === true) advanceFrom(index);
         return;
       }
+      const pyFile = activeFile;
+      const s = getSession(pyFile);
+      s.aborted = false;
       cell.running = true;
       cell.out = !pyodidePromise ? "Loading Python kernel (~2s)..." : "";
       cell.err = false;
       setKernelBusy(true);
+      setFileSessionState(pyFile, "running", "python", "running...", "");
       updateCellVisual(index);
 
       const t0 = performance.now();
@@ -3290,7 +3821,16 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
         const pyInputs = [];
         let r = null;
         for (let step = 0; step < 25; step++) {
+          if (s.aborted) {
+            r = { out: (cell.out ? cell.out + "\n" : "") + "(stopped)", err: false, imgs: [] };
+            break;
+          }
+          setFileSessionState(pyFile, "running", "python", "running...", "");
           r = await runNbPython(cell.code, pyInputs);
+          if (s.aborted) {
+            r = { out: (cell.out ? cell.out + "\n" : "") + "(stopped)", err: false, imgs: [] };
+            break;
+          }
           if (!r.waiting) break;
           const raw = r.out || "";
           const lastNl = raw.lastIndexOf("\n");
@@ -3298,30 +3838,36 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
           const promptLine = lastNl >= 0 ? raw.slice(lastNl + 1) : raw;
           cell.err = false;
           updateCellVisual(index);
-          setRunStatus("waiting for input...", "");
-          const val = await readNbCellInputInline(index, promptLine);
-          if (val === null) {
-            r = { out: (cell.out ? cell.out + "\n" : "") + "(input cancelled)", err: false };
+          const val = await readNbCellInputInline(index, promptLine, pyFile);
+          if (val === null || s.aborted) {
+            r = { out: (cell.out ? cell.out + "\n" : "") + (s.aborted ? "(stopped)" : "(input cancelled)"), err: false, imgs: [] };
             break;
           }
           pyInputs.push(val);
         }
-        cell.count = ++nbExecCount;
+        if (!s.aborted) {
+          cell.count = ++nbExecCount;
+          setFileSessionState(pyFile, "idle", "python", `[${cell.count}] · ${Math.round(performance.now() - t0)}ms`, r.err ? "err" : "ok");
+        } else {
+          setFileSessionState(pyFile, "idle", "python", "stopped", "err");
+        }
         cell.out = r.out;
         cell.err = r.err;
         cell.imgs = r.imgs || [];
-        setRunStatus(`[${cell.count}] · ${Math.round(performance.now() - t0)}ms`, r.err ? "err" : "ok");
       } catch (e) {
         cell.out = String(e.message || e);
         cell.err = true;
-        setRunStatus("cell error", "err");
+        setFileSessionState(pyFile, "idle", "python", "cell error", "err");
       } finally {
         cell.running = false;
         setKernelBusy(false);
+        if (s.status !== "idle") setFileSessionState(pyFile, "idle", "python", s.statusText, s.statusKind);
       }
       saveNb();
       updateCellVisual(index);
-      if (advanceAfter === "insert") insertCellAt(index + 1); else if (advanceAfter === "advance" || advanceAfter === true) advanceFrom(index);
+      if (!s.aborted) {
+        if (advanceAfter === "insert") insertCellAt(index + 1); else if (advanceAfter === "advance" || advanceAfter === true) advanceFrom(index);
+      }
     }
 
     function insertCellAt(idx) {
@@ -3507,6 +4053,7 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
       if (window.monaco) monaco.editor.remeasureFonts();
       const cur = nbCells[nbActiveIdx];
       if (cur) nbTypeSel.value = cur.type;
+      mountPendingNbInput();
     }
 
     document.getElementById("nb-add-below").addEventListener("click", () => insertCellAt(nbActiveIdx + 1));
@@ -3518,9 +4065,10 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
     });
     document.getElementById("nb-run-sel").addEventListener("click", () => runCell(nbActiveIdx, true));
     document.getElementById("nb-run-all").addEventListener("click", async () => {
-      runAborted = false;
+      const s = getSession(activeFile);
+      s.aborted = false;
       for (let i = 0; i < nbCells.length; i++) {
-        if (runAborted) break;
+        if (s.aborted) break;
         if (nbCells[i].type === "code") await runCell(i, false);
       }
     });
@@ -3752,35 +4300,37 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
         sidebarEl.classList.remove("drag-over");
       });
     });
-    sidebarEl.addEventListener("drop", async (e) => {
-      const dropped = Array.from(e.dataTransfer?.files || []);
+    async function handleDroppedFiles(fileList, targetFolder) {
+      const dropped = Array.from(fileList || []);
       if (!dropped.length) return;
       let lastOpened = null;
       for (const file of dropped) {
-        const cleanName = file.name.replace(/[\\/]/g, "").trim();
-        const ext = extOf(cleanName);
-        if (!cleanName || file.size > MAX_UPLOAD_BYTES) {
-          logLine(`Skipped ${cleanName || "file"} (exceeds 1 MB limit).`, "warn");
+        const base = file.name.replace(/[\\/]/g, "").trim();
+        const ext = extOf(base);
+        if (!base || file.size > MAX_UPLOAD_BYTES) {
+          logLine(`Skipped ${base || "file"} (exceeds 1 MB limit).`, "warn");
           continue;
         }
         if (!ALLOWED_EXTS.has(ext)) {
-          logLine(`Skipped ${cleanName} (unsupported file type .${ext}).`, "warn");
+          logLine(`Skipped ${base} (unsupported file type .${ext}).`, "warn");
           continue;
         }
         const content = await file.text();
         if (content.includes("\u0000")) {
-          logLine(`Skipped ${cleanName} (binary file detected).`, "warn");
+          logLine(`Skipped ${base} (binary file detected).`, "warn");
           continue;
         }
         if (ext === "ipynb") {
-          try { importIpynbText(content, cleanName); }
-          catch (err) { logLine(`Failed to import ${cleanName}: ${err.message}`, "err"); }
+          try { importIpynbText(content, base); }
+          catch (err) { logLine(`Failed to import ${base}: ${err.message}`, "err"); }
           continue;
         }
-        if (files[cleanName] !== undefined && !confirm(`Overwrite existing ${cleanName}?`)) continue;
-        files[cleanName] = content;
-        if (!openTabs.includes(cleanName)) openTabs.push(cleanName);
-        lastOpened = cleanName;
+        const fullPath = targetFolder ? normPath(targetFolder + "/" + base) : base;
+        if (files[fullPath] !== undefined && !confirm(`Overwrite existing ${fullPath}?`)) continue;
+        ensureParentFolders(fullPath);
+        files[fullPath] = content;
+        if (!openTabs.includes(fullPath)) openTabs.push(fullPath);
+        lastOpened = fullPath;
       }
       saveFiles();
       renderSidebar();
@@ -3790,7 +4340,8 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
         openFile(lastOpened);
         setRunStatus(`uploaded ${lastOpened}`, "ok");
       }
-    });
+    }
+    sidebarEl.addEventListener("drop", (e) => handleDroppedFiles(e.dataTransfer?.files, ""));
 
     // Lazy JSZip download for entire workspace
     let jszipPromise = null;
@@ -3841,266 +4392,5 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
 
   </script>
 
-<script>
-/* pv-c-include-completions */
-(function () {
-  var DIRECTIVES = [
-    "include", "define", "ifdef", "ifndef", "endif", "else", "elif", "undef", "pragma", "error"
-  ];
-  var C_HEADERS = [
-    "stdio.h", "stdlib.h", "string.h", "math.h", "ctype.h", "limits.h",
-    "stdbool.h", "stdint.h", "stddef.h", "float.h", "time.h", "errno.h",
-    "assert.h", "signal.h", "stdarg.h", "locale.h"
-  ];
-  var CPP_HEADERS = [
-    "iostream", "vector", "string", "algorithm", "queue", "stack", "deque",
-    "map", "set", "unordered_map", "unordered_set", "cmath", "climits",
-    "cstring", "cstdlib", "cstdio", "iomanip", "sstream", "fstream",
-    "utility", "numeric", "functional", "bitset", "list", "array"
-  ];
-  var C_CONSTS = [
-    "NULL", "EOF", "INT_MAX", "INT_MIN", "LONG_MAX", "LONG_MIN",
-    "SIZE_MAX", "EXIT_SUCCESS", "EXIT_FAILURE", "stdin", "stdout", "stderr",
-    "true", "false"
-  ];
-  var C_FUNCS = [
-    "printf", "scanf", "puts", "putchar", "getchar", "fgets", "fputs",
-    "fprintf", "fscanf", "sprintf", "sscanf", "malloc", "calloc", "realloc",
-    "free", "strlen", "strcpy", "strncpy", "strcat", "strncat", "strcmp",
-    "strncmp", "strchr", "strstr", "memcpy", "memset", "memmove", "memcmp",
-    "qsort", "bsearch", "abs", "atoi", "atof", "strtol", "sqrt", "pow",
-    "fabs", "ceil", "floor", "sin", "cos", "tan", "log", "exp", "rand",
-    "srand", "exit", "sizeof"
-  ];
-
-  function install() {
-    if (!window.monaco || !monaco.languages) { setTimeout(install, 350); return; }
-    ["c", "cpp"].forEach(function (lang) {
-      monaco.languages.registerCompletionItemProvider(lang, {
-        triggerCharacters: ["#", "<", "/"],
-        provideCompletionItems: function (model, position) {
-          var line = model.getLineContent(position.lineNumber);
-          var before = line.slice(0, position.column - 1);
-          var word = model.getWordUntilPosition(position);
-          var range = {
-            startLineNumber: position.lineNumber,
-            endLineNumber: position.lineNumber,
-            startColumn: word.startColumn,
-            endColumn: word.endColumn
-          };
-          var items = [];
-          var K = monaco.languages.CompletionItemKind;
-
-          // After #include <...
-          if (/^\s*#\s*include\s*<[^>]*$/.test(before)) {
-            var headers = lang === "cpp" ? C_HEADERS.concat(CPP_HEADERS) : C_HEADERS;
-            var lt = before.lastIndexOf("<");
-            var hRange = {
-              startLineNumber: position.lineNumber,
-              endLineNumber: position.lineNumber,
-              startColumn: lt + 2,
-              endColumn: position.column
-            };
-            headers.forEach(function (h) {
-              items.push({ label: h, kind: K.Module, insertText: h, range: hRange, sortText: "0_" + h });
-            });
-            return { suggestions: items };
-          }
-
-          // After #
-          if (/^\s*#\s*[a-zA-Z]*$/.test(before)) {
-            var hashIdx = before.lastIndexOf("#");
-            var dRange = {
-              startLineNumber: position.lineNumber,
-              endLineNumber: position.lineNumber,
-              startColumn: hashIdx + 2,
-              endColumn: position.column
-            };
-            DIRECTIVES.forEach(function (d) {
-              items.push({ label: d, kind: K.Keyword, insertText: d, range: dRange, sortText: "0_" + d });
-            });
-            return { suggestions: items };
-          }
-
-          // Normal typing: include, directives, headers, constants, stdlib funcs (empty parens only)
-          DIRECTIVES.forEach(function (d) {
-            items.push({ label: d, kind: K.Keyword, insertText: d, range: range, sortText: "1_" + d });
-          });
-          (lang === "cpp" ? C_HEADERS.concat(CPP_HEADERS) : C_HEADERS).forEach(function (h) {
-            items.push({ label: h, kind: K.Module, insertText: h, range: range, sortText: "2_" + h });
-          });
-          C_CONSTS.forEach(function (c) {
-            items.push({ label: c, kind: K.Constant, insertText: c, range: range, sortText: "2_" + c });
-          });
-          C_FUNCS.forEach(function (fn) {
-            var nextCh = line.charAt(position.column - 1);
-            items.push({
-              label: fn + "()",
-              kind: K.Function,
-              insertText: nextCh === "(" ? fn : fn + "()",
-              range: range,
-              sortText: "3_" + fn
-            });
-          });
-          return { suggestions: items };
-        }
-      });
-    });
-  }
-  install();
-})();
-</script>
-<script>
-/* pv-archival-loaders-js-v7 */
-(function () {
-  var SVGS = {
-    java: '<svg viewBox="0 0 72 72">'
-      + '<path class="pv-wisp w1" d="M27 25c-2.2-3.5 2.2-6 0-9.5"/>'
-      + '<path class="pv-wisp w2" d="M35 24c-2.2-3.5 2.2-6 0-9.5"/>'
-      + '<path class="pv-wisp w3" d="M43 25c-2.2-3.5 2.2-6 0-9.5"/>'
-      + '<path d="M20 31h30v12c0 8-5.5 13-15 13s-15-5-15-13V31z" fill="none" stroke="#e4e0d8" stroke-width="1.25"/>'
-      + '<ellipse cx="35" cy="31" rx="15" ry="2.2" fill="none" stroke="#e4e0d8" stroke-width="1.1"/>'
-      + '<path d="M50 34.5h3.5a4.5 4.5 0 0 1 0 9H49.5" fill="none" stroke="#e4e0d8" stroke-width="1.25"/>'
-      + '<ellipse cx="35" cy="58.5" rx="22" ry="2.4" fill="none" stroke="#8a867e" stroke-width="1.1"/></svg>',
-    python: '<svg viewBox="0 0 120 88">'
-      + '<defs><clipPath id="pvBasketClip"><rect x="0" y="0" width="120" height="55"/></clipPath></defs>'
-      + '<g clip-path="url(#pvBasketClip)"><g class="pv-py-snake">'
-      + '<path d="M60 58 C60 49, 52 46, 56 38 C60 30, 62 28, 61 24" fill="none" stroke="#e4e0d8" stroke-width="3.2" stroke-linecap="round"/>'
-      + '<path d="M60 58 C60 49, 52 46, 56 38 C60 30, 62 28, 61 24" fill="none" stroke="#0d1117" stroke-width="0.95" stroke-linecap="round"/>'
-      + '<path d="M56.5 29 Q51 25 56 20" fill="none" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"/>'
-      + '<path d="M64.5 29 Q70 25 65 20" fill="none" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"/>'
-      + '<ellipse cx="61" cy="21" rx="5.5" ry="3.8" fill="#0d1117" stroke="#e4e0d8" stroke-width="1.2"/>'
-      + '<circle cx="59" cy="20" r="0.9" fill="#c8ad7e"/><circle cx="63" cy="20" r="0.9" fill="#c8ad7e"/>'
-      + '<g class="pv-py-flick" stroke="#c8ad7e" stroke-width="1" fill="none" stroke-linecap="round">'
-      + '<line x1="66.5" y1="21.5" x2="72" y2="21.5"/><line x1="72" y1="21.5" x2="74.5" y2="19.5"/><line x1="72" y1="21.5" x2="74.5" y2="23.5"/></g></g></g>'
-      + '<g class="pv-py-ring" stroke="#c8ad7e" stroke-width="1" stroke-linecap="round"><line x1="40" y1="49" x2="35" y2="45"/><line x1="80" y1="49" x2="85" y2="45"/></g>'
-      + '<g class="pv-py-lid"><line x1="40" y1="53" x2="80" y2="53" stroke="#c8ad7e" stroke-width="1.5" stroke-linecap="round"/><path d="M55 53 Q60 47.5 65 53" fill="none" stroke="#c8ad7e" stroke-width="1.2"/></g>'
-      + '<path d="M43 55 H77 L73 72 Q60 75 47 72 Z" fill="#0d1117" stroke="#e4e0d8" stroke-width="1.2" stroke-linejoin="round"/>'
-      + '<line x1="44.5" y1="60.5" x2="75.5" y2="60.5" stroke="#8a867e" stroke-width="0.85" stroke-dasharray="3 2"/>'
-      + '<line x1="46" y1="66.5" x2="74" y2="66.5" stroke="#8a867e" stroke-width="0.85" stroke-dasharray="3 2"/>'
-      + '<line x1="28" y1="75" x2="92" y2="75" stroke="#28292e" stroke-width="1"/></svg>',
-    c: '<svg viewBox="0 0 120 88">'
-      + '<rect class="pv-c-slot pv-c-s1" x="16" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
-      + '<rect class="pv-c-slot pv-c-s2" x="34" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
-      + '<rect class="pv-c-slot pv-c-s3" x="52" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
-      + '<rect class="pv-c-slot pv-c-s4" x="70" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
-      + '<line x1="12" y1="60" x2="89" y2="60" stroke="#35373e" stroke-width="1"/>'
-      + '<g class="pv-c-wall"><line x1="104" y1="26" x2="104" y2="64" stroke="#8a867e" stroke-width="1.35" stroke-dasharray="3 2"/></g>'
-      + '<g class="pv-c-burst" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"><line x1="101" y1="39" x2="95" y2="33"/><line x1="102" y1="45" x2="94" y2="45"/><line x1="101" y1="51" x2="95" y2="57"/></g>'
-      + '<g class="pv-c-ptr"><line x1="23.5" y1="22" x2="23.5" y2="34" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round"/><polyline points="20,30.5 23.5,34.5 27,30.5" fill="none" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
-  };
-
-  var bar = null, activeNode = null, currentLang = null, lockedLang = null;
-
-  function ensureBar() {
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.className = "pv-hairline-bar";
-      document.body.appendChild(bar);
-    }
-    return bar;
-  }
-
-  function detectLang() {
-    // 1) Trust activeFile global if exposed
-    try {
-      if (typeof activeFile === "string") {
-        var af = activeFile.toLowerCase();
-        if (af.endsWith(".java")) return "java";
-        if (af.endsWith(".py")) return "python";
-        if (af.endsWith(".c") || af.endsWith(".cpp") || af.endsWith(".cc")) return "c";
-      }
-    } catch (_) {}
-    // 2) Trust status-bar language text (exact visible label: "Java", "Python", "C")
-    var tail = (document.body.innerText || "").slice(-260);
-    if (/\bPython\b/.test(tail) || tail.indexOf("ipykernel") !== -1) return "python";
-    if (/\bJava\b/.test(tail)) return "java";
-    if (/\bC\b|\bC\+\+\b/.test(tail)) return "c";
-    return "c";
-  }
-
-  function isProgramRunning() {
-    // Visible Stop button (C / Java)
-    var btns = document.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      var txt = (b.textContent || "").trim().toLowerCase();
-      if (txt === "stop" || txt.indexOf("stop") !== -1) {
-        var st = window.getComputedStyle(b);
-        if (st.display !== "none" && st.visibility !== "hidden" && b.offsetParent !== null) return true;
-      }
-    }
-    // Python Notebook / waiting / running status
-    var text = document.body.innerText || "";
-    var tail = text.slice(-260).toLowerCase();
-    if (tail.indexOf("running...") !== -1 || tail.indexOf("waiting for input") !== -1) return true;
-    if (text.indexOf("[*]") !== -1) return true;
-    return false;
-  }
-
-  function mount() {
-    var lang = lockedLang || detectLang();
-    if (activeNode && currentLang === lang) return;
-    unmount();
-    currentLang = lang;
-    var wrap = document.createElement("div");
-    wrap.className = "pv-loader";
-    wrap.innerHTML = SVGS[lang];
-    document.body.appendChild(wrap);
-    activeNode = wrap;
-    ensureBar().classList.add("active");
-  }
-
-  function unmount() {
-    if (activeNode && activeNode.parentNode) activeNode.parentNode.removeChild(activeNode);
-    activeNode = null;
-    currentLang = null;
-    if (bar) bar.classList.remove("active");
-  }
-
-  function sync() {
-    if (isProgramRunning()) {
-      if (!lockedLang) lockedLang = detectLang();
-      if (detectLang() === lockedLang) mount();
-      else if (activeNode && activeNode.parentNode) { activeNode.parentNode.removeChild(activeNode); activeNode = null; currentLang = null; }
-    } else {
-      lockedLang = null;
-      unmount();
-    }
-  }
-
-  setInterval(sync, 180);
-})();
-</script>
-<script>
-/* pv-py-stop-fix */
-document.addEventListener("click", function (ev) {
-  var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
-  if (!btn) return;
-  var title = ((btn.getAttribute("title") || "") + " " + (btn.getAttribute("aria-label") || "") + " " + (btn.textContent || "")).toLowerCase();
-  if (title.indexOf("stop") === -1 && title.indexOf("interrupt") === -1) return;
-
-  // Cancel any pending inline input() prompt cleanly
-  try { if (typeof activeInputCancel === "function") activeInputCancel(); } catch (_) {}
-  try { if (typeof terminateExecution === "function") terminateExecution(); } catch (_) {}
-
-  // Remove stuck inline input rows and reset [*] markers in Notebook cells
-  setTimeout(function () {
-    document.querySelectorAll(".nb-cell input, [class*='nb-input'] input").forEach(function (inp) {
-      try { inp.disabled = true; inp.blur(); } catch (_) {}
-    });
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
-    var node;
-    while ((node = walker.nextNode())) {
-      if (node.nodeValue && node.nodeValue.indexOf("[*]") !== -1) {
-        node.nodeValue = node.nodeValue.replace("[*]", "[ ]");
-      }
-      if (node.nodeValue && /waiting for input/i.test(node.nodeValue)) {
-        node.nodeValue = "stopped";
-      }
-    }
-  }, 40);
-}, true);
-</script>
 </body>
 </html>
