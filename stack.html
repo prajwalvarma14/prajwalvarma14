@@ -826,6 +826,8 @@
       padding: 0 11px;
     }
     .btn.danger:hover { background: #da3633; }
+    .log-row.clickable { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(248,81,73,0.45); }
+    .log-row.clickable:hover { background: rgba(248,81,73,0.08); }
   </style>
   <link rel="preconnect" href="https://prajwal-runner.prajwalvarma14.workers.dev" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -1368,6 +1370,98 @@ int main(void) {
       if (k === consoleKey()) renderConsoleBucket();
     }
 
+    function cShimOffset(code) {
+      if (!/\bscanf\s*\(/.test(code)) return { startLine: 999999, delta: 0 };
+      const m = code.match(/#include\s*<stdio\.h>/);
+      if (!m) return { startLine: 1, delta: 4 };
+      const lineIdx = code.slice(0, m.index).split("\n").length;
+      return { startLine: lineIdx, delta: 4 };
+    }
+
+    function clearEditorMarkers() {
+      if (window.monaco && monacoEditor && monacoEditor.getModel()) {
+        monaco.editor.setModelMarkers(monacoEditor.getModel(), "runner", []);
+      }
+    }
+
+    function jumpToLine(line, col) {
+      if (!monacoEditor) return;
+      const model = monacoEditor.getModel();
+      if (!model) return;
+      const ln = Math.max(1, Math.min(model.getLineCount(), line));
+      const c = Math.max(1, Math.min(model.getLineMaxColumn(ln), col || 1));
+      monacoEditor.setPosition({ lineNumber: ln, column: c });
+      monacoEditor.revealLineInCenter(ln);
+      monacoEditor.focus();
+    }
+
+    function parseAndMarkErrors(ext, stderr, originalCode) {
+      if (!stderr || !window.monaco || !monacoEditor || !monacoEditor.getModel()) return [];
+      const model = monacoEditor.getModel();
+      const markers = [];
+      const shim = ext === "c" ? cShimOffset(originalCode) : { startLine: 999999, delta: 0 };
+
+      if (ext === "c" || ext === "cpp") {
+        const re = /code\.(?:c|cpp):(\d+):(\d+):\s*(error|warning):\s*(.+)/gi;
+        let m;
+        while ((m = re.exec(stderr))) {
+          let ln = parseInt(m[1], 10);
+          const col = parseInt(m[2], 10);
+          if (ln > shim.startLine) ln = Math.max(1, ln - shim.delta);
+          const sev = m[3].toLowerCase() === "warning"
+            ? monaco.MarkerSeverity.Warning
+            : monaco.MarkerSeverity.Error;
+          markers.push({
+            startLineNumber: Math.min(ln, model.getLineCount()),
+            endLineNumber: Math.min(ln, model.getLineCount()),
+            startColumn: col,
+            endColumn: model.getLineMaxColumn(Math.min(ln, model.getLineCount())),
+            message: m[4].trim(),
+            severity: sev
+          });
+        }
+      } else if (ext === "java") {
+        const re = /(?:Main\.java:(\d+):\s*(error|warning):\s*(.+)|at\s+[\w.$]+\(Main\.java:(\d+)\))/gi;
+        let m;
+        while ((m = re.exec(stderr))) {
+          const ln = parseInt(m[1] || m[4], 10);
+          const msg = (m[3] || "Runtime error").trim();
+          const sev = (m[2] || "").toLowerCase() === "warning"
+            ? monaco.MarkerSeverity.Warning
+            : monaco.MarkerSeverity.Error;
+          markers.push({
+            startLineNumber: Math.min(ln, model.getLineCount()),
+            endLineNumber: Math.min(ln, model.getLineCount()),
+            startColumn: 1,
+            endColumn: model.getLineMaxColumn(Math.min(ln, model.getLineCount())),
+            message: msg,
+            severity: sev
+          });
+        }
+      }
+
+      monaco.editor.setModelMarkers(model, "runner", markers);
+      const firstErr = markers.find(x => x.severity === monaco.MarkerSeverity.Error) || markers[0];
+      if (firstErr) {
+        jumpToLine(firstErr.startLineNumber, firstErr.startColumn);
+      }
+      return markers;
+    }
+
+    function logErrorWithJump(stderr, ext, originalCode) {
+      const markers = parseAndMarkErrors(ext, stderr, originalCode);
+      logLine(stderr.trim(), "err");
+      if (markers.length && consoleLog.lastElementChild) {
+        const first = markers[0];
+        const row = consoleLog.lastElementChild;
+        row.classList.add("clickable");
+        row.title = `Click to jump to line ${first.startLineNumber}:${first.startColumn}`;
+        row.addEventListener("click", () => jumpToLine(first.startLineNumber, first.startColumn));
+      }
+    }
+
+    function cShimGuard() {}
+
     function clearConsole(explicitKey) {
       const k = explicitKey || consoleKey();
       consoleBuckets[k] = [];
@@ -1887,7 +1981,7 @@ finally:
 
         if (res.stderr && !waiting) {
           if (cleanOut.length > shownLen) logLine(cleanOut.slice(shownLen), "ok");
-          logLine(res.stderr.trim(), "err");
+          logErrorWithJump(res.stderr, ext, code);
           setRunStatus(`exit ${res.exitCode}`, "err");
           return;
         }
@@ -1924,6 +2018,7 @@ finally:
     }
 
     async function triggerRun() {
+      clearEditorMarkers();
       const code = getCode();
       const stdin = stdinInput.value;
       const ext = extOf(activeFile);
@@ -1979,7 +2074,7 @@ finally:
         try {
           const res = await runRemote(ext, code, finalStdin);
           if (res.stdout) logLine(res.stdout.trim(), "ok");
-          if (res.stderr) logLine(res.stderr.trim(), COMPILER_ENDPOINT ? "err" : "sys");
+          if (res.stderr) { if (COMPILER_ENDPOINT) logErrorWithJump(res.stderr, ext, code); else logLine(res.stderr.trim(), "sys"); }
           setRunStatus(res.exitCode ? `exit ${res.exitCode}` : (COMPILER_ENDPOINT ? "done" : "hook ready"), res.exitCode ? "err" : "ok");
         } catch (e) {
           logLine(String(e.message || e), "err");
