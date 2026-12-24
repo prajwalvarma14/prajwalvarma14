@@ -819,6 +819,13 @@
     .tok-pre { color: #e07a60 !important; }
     .tok-type { color: #44c0cb !important; }
     .tok-kw-bold { font-weight: 600; }
+    .btn.danger {
+      background: #b62324;
+      border-color: #f85149;
+      color: #ffffff;
+      padding: 0 11px;
+    }
+    .btn.danger:hover { background: #da3633; }
   </style>
   <link rel="preconnect" href="https://prajwal-runner.prajwalvarma14.workers.dev" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -833,6 +840,10 @@
     </div>
 
     <div class="top-center">
+      <button class="btn danger" id="stop-btn" style="display:none" title="Terminate execution">
+        <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="1.5"/></svg>
+        <span>Stop</span>
+      </button>
       <button class="btn primary" id="run-btn" title="Run active file (Ctrl+Enter)">
         <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5L4 2.5z"/></svg>
         <span>Run</span>
@@ -933,6 +944,9 @@
           <button class="nb-tbtn" id="nb-run-sel" title="Run cell & advance (Shift+Enter)">
             <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5L4 2.5z"/></svg>
           </button>
+          <button class="nb-tbtn" id="nb-stop" title="Stop execution" style="color:#f85149">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="1.5"/></svg>
+          </button>
           <button class="nb-tbtn" id="nb-restart" title="Restart kernel">
             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z"/></svg>
           </button>
@@ -983,6 +997,36 @@
     // =========================================================================
     const COMPILER_ENDPOINT = "https://prajwal-runner.prajwalvarma14.workers.dev";
 
+    let currentAbort = null;
+    let activeInputCancel = null;
+    let runAborted = false;
+    const stopBtn = document.getElementById("stop-btn");
+
+    function setRunningUI(on) {
+      runBtn.disabled = on;
+      if (stopBtn) stopBtn.style.display = on ? "inline-flex" : "none";
+    }
+
+    function terminateExecution() {
+      runAborted = true;
+      if (currentAbort) { try { currentAbort.abort(); } catch {} currentAbort = null; }
+      if (activeInputCancel) { const fn = activeInputCancel; activeInputCancel = null; fn(); }
+      const oldJs = document.getElementById("js-runner");
+      if (oldJs) oldJs.remove();
+      setRunningUI(false);
+      logLine("(execution terminated)", "err");
+      setRunStatus("terminated", "err");
+    }
+
+    if (stopBtn) stopBtn.addEventListener("click", terminateExecution);
+    const nbStopBtn = document.getElementById("nb-stop");
+    if (nbStopBtn) nbStopBtn.addEventListener("click", () => {
+      runAborted = true;
+      if (activeInputCancel) { const fn = activeInputCancel; activeInputCancel = null; fn(); }
+      setKernelBusy(false);
+      setRunStatus("stopped", "err");
+    });
+
     async function runRemote(lang, code, stdin) {
       if (!COMPILER_ENDPOINT) {
         return {
@@ -994,7 +1038,8 @@
       const res = await fetch(COMPILER_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lang, code, stdin })
+        body: JSON.stringify({ lang, code, stdin }),
+        signal: (currentAbort = new AbortController()).signal
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.json();
@@ -1745,6 +1790,7 @@ finally:
         const finish = (val) => {
           if (done) return;
           done = true;
+          activeInputCancel = null;
           row.remove();
           if (val !== null) logLine(`${promptLabel || ">"} ${val}`, "sys");
           resolve(val);
@@ -1817,6 +1863,7 @@ finally:
           if (val !== null) logLine((prefixText || "") + val, "ok");
           resolve(val);
         };
+        activeInputCancel = () => finish(null);
         input.addEventListener("keydown", (e) => {
           if (e.key === "Enter") { e.preventDefault(); finish(input.value); }
           else if (e.key === "Escape") { e.preventDefault(); finish(null); }
@@ -1829,7 +1876,9 @@ finally:
       const inputs = [];
       let shownLen = 0;
 
+      runAborted = false;
       for (let step = 0; step < 25; step++) {
+        if (runAborted) return;
         setRunStatus(step === 0 ? "running..." : "continuing...", "");
         const res = await runRemote(ext, wrapped, inputs.length ? inputs.join("\n") + "\n" : "");
         const rawOut = res.stdout || "";
@@ -1891,14 +1940,17 @@ finally:
       } else if ((ext === "c" && /\bscanf\s*\(/.test(code)) || (ext === "java" && /\b(Scanner|BufferedReader|System\.in)\b/.test(code))) {
         switchPanel("console");
         clearConsole();
-        runBtn.disabled = true;
+        setRunningUI(true);
         try {
           await runCInteractive(code, ext);
         } catch (e) {
-          logLine(String(e.message || e), "err");
-          setRunStatus("remote error", "err");
+          if (e && e.name !== "AbortError" && !runAborted) {
+            logLine(String(e.message || e), "err");
+            setRunStatus("remote error", "err");
+          }
         } finally {
-          runBtn.disabled = false;
+          currentAbort = null;
+          setRunningUI(false);
         }
       } else if (ext === "c" || ext === "cpp" || ext === "java") {
         switchPanel("console");
@@ -3141,7 +3193,9 @@ finally:
     });
     document.getElementById("nb-run-sel").addEventListener("click", () => runCell(nbActiveIdx, true));
     document.getElementById("nb-run-all").addEventListener("click", async () => {
+      runAborted = false;
       for (let i = 0; i < nbCells.length; i++) {
+        if (runAborted) break;
         if (nbCells[i].type === "code") await runCell(i, false);
       }
     });
