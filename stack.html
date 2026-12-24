@@ -1497,11 +1497,11 @@ int main(void) {
       let html = files[entryName] || "";
       html = html.replace(/<link[^>]*href=["'](?:\.\/)?([^"']+)["'][^>]*>/gi, (tag, href) => {
         if (!/rel=["']stylesheet["']/i.test(tag)) return tag;
-        const key = href.trim();
+        const key = href.trim().split("?")[0].split("#")[0];
         return files[key] !== undefined ? `<style data-file="${key}">\n${files[key]}\n</style>` : tag;
       });
       html = html.replace(/<script[^>]*src=["'](?:\.\/)?([^"']+)["'][^>]*>\s*<\/script>/gi, (tag, src) => {
-        const key = src.trim();
+        const key = src.trim().split("?")[0].split("#")[0];
         if (files[key] === undefined) return tag;
         const safe = files[key].replace(/<\/script>/gi, "<\\/script>");
         return `<script data-file="${key}">\n${safe}\n<\/script>`;
@@ -3351,6 +3351,7 @@ finally:
         row.append(gut, body);
         nbList.appendChild(row);
       });
+      if (window.monaco) monaco.editor.remeasureFonts();
       const cur = nbCells[nbActiveIdx];
       if (cur) nbTypeSel.value = cur.type;
     }
