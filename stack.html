@@ -881,6 +881,8 @@
     .folder-row.collapsed .folder-chev { transform: rotate(-90deg); }
     .folder-row .file-row-btns { opacity: 0; }
     .folder-row:hover .file-row-btns { opacity: 1; }
+    .file-row.dragging, .folder-row.dragging { opacity: 0.45; }
+    .file-list.drag-over-root { outline: 1px dashed var(--accent); outline-offset: -3px; }
 
   </style>
   <link rel="preconnect" href="https://prajwal-runner.prajwalvarma14.workers.dev" crossorigin />
@@ -2035,7 +2037,7 @@ int main(void) {
         const isOpen = expandedFolders.has(child.path);
         const pad = depth * 14 + 6;
         html += `
-          <div class="folder-row ${isOpen ? "" : "collapsed"}" data-folder="${child.path}" style="padding-left:${pad}px">
+          <div class="folder-row ${isOpen ? "" : "collapsed"}" draggable="true" data-folder="${child.path}" style="padding-left:${pad}px">
             <div class="folder-main">
               <span class="folder-chev">&#9662;</span>
               ${folderIconSvg(isOpen)}
@@ -2052,7 +2054,7 @@ int main(void) {
       for (const f of node.files) {
         const pad = depth * 14 + (depth > 0 ? 18 : 8);
         html += `
-          <div class="file-row ${f.path === activeFile ? "active" : ""}" data-file="${f.path}" style="padding-left:${pad}px">
+          <div class="file-row ${f.path === activeFile ? "active" : ""}" draggable="true" data-file="${f.path}" style="padding-left:${pad}px">
             <div class="file-main">
               ${fileIconSvg(f.path)}
               <span class="file-name" title="${f.path}">${f.name}</span>
@@ -2064,6 +2066,74 @@ int main(void) {
           </div>`;
       }
       return html;
+    }
+
+    function moveFile(oldPath, targetFolder) {
+      const base = baseName(oldPath);
+      const nextPath = targetFolder ? normPath(targetFolder + "/" + base) : base;
+      if (!nextPath || nextPath === oldPath) return;
+      if (files[nextPath] !== undefined) {
+        if (!confirm(`Overwrite existing ${nextPath}?`)) return;
+      }
+      files[nextPath] = files[oldPath];
+      delete files[oldPath];
+      ensureParentFolders(nextPath);
+      if (targetFolder) expandedFolders.add(targetFolder);
+      if (monacoModels[oldPath]) {
+        monacoModels[nextPath] = monacoModels[oldPath];
+        delete monacoModels[oldPath];
+      }
+      if (runSessions[oldPath]) {
+        runSessions[nextPath] = runSessions[oldPath];
+        runSessions[nextPath].file = nextPath;
+        delete runSessions[oldPath];
+      }
+      if (consoleBuckets[oldPath]) {
+        consoleBuckets[nextPath] = consoleBuckets[oldPath];
+        delete consoleBuckets[oldPath];
+      }
+      openTabs = openTabs.map(t => t === oldPath ? nextPath : t);
+      if (activeFile === oldPath) activeFile = nextPath;
+      saveFiles();
+      renderSidebar();
+      renderTabs();
+      syncActiveEditor();
+      refreshPreview();
+      setRunStatus(`moved to ${nextPath}`, "ok");
+    }
+
+    function moveFolder(oldPath, targetFolder) {
+      const seg = baseName(oldPath);
+      const nextPath = targetFolder ? normPath(targetFolder + "/" + seg) : seg;
+      if (!nextPath || nextPath === oldPath) return;
+      if (nextPath === oldPath || nextPath.startsWith(oldPath + "/")) return;
+      const prefix = oldPath + "/";
+      const nextPrefix = nextPath + "/";
+      const updatedFiles = {};
+      for (const [k, v] of Object.entries(files)) {
+        if (k.startsWith(prefix)) {
+          const nk = nextPrefix + k.slice(prefix.length);
+          updatedFiles[nk] = v;
+          if (monacoModels[k]) { monacoModels[nk] = monacoModels[k]; delete monacoModels[k]; }
+          if (runSessions[k]) { runSessions[nk] = runSessions[k]; runSessions[nk].file = nk; delete runSessions[k]; }
+          if (consoleBuckets[k]) { consoleBuckets[nk] = consoleBuckets[k]; delete consoleBuckets[k]; }
+          openTabs = openTabs.map(t => t === k ? nk : t);
+          if (activeFile === k) activeFile = nk;
+        } else {
+          updatedFiles[k] = v;
+        }
+      }
+      files = updatedFiles;
+      folders = folders.map(f => f === oldPath ? nextPath : (f.startsWith(prefix) ? nextPrefix + f.slice(prefix.length) : f));
+      if (!folders.includes(nextPath)) folders.push(nextPath);
+      if (targetFolder) expandedFolders.add(targetFolder);
+      expandedFolders.add(nextPath);
+      saveFiles();
+      renderSidebar();
+      renderTabs();
+      syncActiveEditor();
+      refreshPreview();
+      setRunStatus(`moved folder to ${nextPath}`, "ok");
     }
 
     function renderSidebar() {
@@ -2081,6 +2151,13 @@ int main(void) {
           e.stopPropagation();
           startRenameFolder(row, fpath);
         });
+        row.addEventListener("dragstart", (e) => {
+          e.stopPropagation();
+          row.classList.add("dragging");
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("application/x-pv-drag", JSON.stringify({ kind: "folder", path: fpath }));
+        });
+        row.addEventListener("dragend", () => row.classList.remove("dragging"));
         row.addEventListener("dragover", (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -2092,6 +2169,16 @@ int main(void) {
           e.stopPropagation();
           row.classList.remove("drag-over-folder");
           sidebarEl.classList.remove("drag-over");
+          fileListEl.classList.remove("drag-over-root");
+          const internal = e.dataTransfer?.getData("application/x-pv-drag");
+          if (internal) {
+            try {
+              const item = JSON.parse(internal);
+              if (item.kind === "file") moveFile(item.path, fpath);
+              else if (item.kind === "folder") moveFolder(item.path, fpath);
+            } catch {}
+            return;
+          }
           handleDroppedFiles(e.dataTransfer?.files, fpath);
         });
       });
@@ -2122,6 +2209,13 @@ int main(void) {
           e.stopPropagation();
           startRename(row, name);
         });
+        row.addEventListener("dragstart", (e) => {
+          e.stopPropagation();
+          row.classList.add("dragging");
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("application/x-pv-drag", JSON.stringify({ kind: "file", path: name }));
+        });
+        row.addEventListener("dragend", () => row.classList.remove("dragging"));
       });
       fileListEl.querySelectorAll("[data-rename]").forEach(btn => {
         btn.addEventListener("click", (e) => {
@@ -4341,7 +4435,19 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
         setRunStatus(`uploaded ${lastOpened}`, "ok");
       }
     }
-    sidebarEl.addEventListener("drop", (e) => handleDroppedFiles(e.dataTransfer?.files, ""));
+    sidebarEl.addEventListener("drop", (e) => {
+      fileListEl.classList.remove("drag-over-root");
+      const internal = e.dataTransfer?.getData("application/x-pv-drag");
+      if (internal) {
+        try {
+          const item = JSON.parse(internal);
+          if (item.kind === "file") moveFile(item.path, "");
+          else if (item.kind === "folder") moveFolder(item.path, "");
+        } catch {}
+        return;
+      }
+      handleDroppedFiles(e.dataTransfer?.files, "");
+    });
 
     // Lazy JSZip download for entire workspace
     let jszipPromise = null;
