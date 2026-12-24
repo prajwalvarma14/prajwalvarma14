@@ -169,115 +169,143 @@
     }
     .mini-icon:hover { background: var(--surface); color: var(--text); }
 
-    .inline-input-wrap {
+    .nf-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
       display: none;
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
+      align-items: center;
+      justify-content: center;
+      background: rgba(1, 4, 9, 0.68);
+      backdrop-filter: blur(2px);
     }
-    .inline-input-wrap.open { display: block; }
-    .inline-input-wrap input {
-      width: 100%;
-      height: 26px;
-      background: var(--bg-deep);
-      border: 1px solid var(--accent);
-      border-radius: 4px;
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 12px;
-      padding: 0 8px;
-      outline: none;
+    .nf-backdrop.open { display: flex; }
+    .nf-modal {
+      width: min(390px, 92vw);
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      font-family: var(--sans);
     }
-    .inline-hint {
-      margin-top: 5px;
-      font-size: 10.5px;
-      color: var(--muted);
-    }
-    .inline-hint.warn { color: var(--warn); }
-    .nf-loc-row {
-      display: none;
+    .nf-head {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 6px;
-      font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--muted);
-    }
-    .nf-loc-row.show { display: flex; }
-    .nf-loc-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 1px 6px;
-      border-radius: 4px;
+      padding: 13px 16px;
+      border-bottom: 1px solid #21262d;
       background: #0d1117;
-      border: 1px solid var(--border-strong);
-      color: #c8ad7e;
     }
-    .nf-loc-clear {
+    .nf-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+    .nf-close {
       background: none;
       border: 0;
       color: var(--muted);
+      font-size: 16px;
+      line-height: 1;
       cursor: pointer;
-      font-size: 11px;
-      padding: 0 3px;
-    }
-    .nf-loc-clear:hover { color: var(--text); }
-    .nf-types {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-bottom: 7px;
-    }
-    .nf-types.hidden { display: none; }
-    .nf-type-btn {
-      height: 21px;
-      padding: 0 7px;
+      padding: 2px 5px;
       border-radius: 4px;
-      border: 1px solid var(--border-strong);
-      background: #0d1117;
+    }
+    .nf-close:hover { background: var(--surface-hover); color: var(--text); }
+    .nf-body { padding: 15px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .nf-field-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
       color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .nf-select {
+      width: 100%;
+      height: 32px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      color: var(--text);
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 12px;
+      padding: 0 10px;
+      outline: none;
+    }
+    .nf-select:focus { border-color: var(--accent); }
+    .nf-types {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .nf-types.hidden, .nf-section.hidden { display: none; }
+    .nf-type-btn {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: var(--text-soft);
+      font-family: var(--mono);
+      font-size: 11.5px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      transition: border-color 0.12s, color 0.12s, background 0.12s;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 0.12s, background 0.12s, color 0.12s;
     }
-    .nf-type-btn:hover { color: var(--text); border-color: #484f58; }
+    .nf-type-btn:hover { background: #1f242c; border-color: #484f58; color: var(--text); }
     .nf-type-btn.active {
-      color: var(--text);
       background: #162030;
       border-color: var(--accent);
+      color: var(--text);
+      font-weight: 500;
     }
-    .nf-type-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
+    .nf-type-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .nf-input-box {
       display: flex;
       align-items: center;
-      background: var(--bg-deep);
-      border: 1px solid var(--accent);
-      border-radius: 4px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 6px;
       overflow: hidden;
+      height: 34px;
     }
+    .nf-input-box:focus-within { border-color: var(--accent); }
     .nf-input-box input {
-      border: 0 !important;
-      border-radius: 0 !important;
       flex: 1;
       min-width: 0;
+      height: 100%;
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      padding: 0 10px;
+      outline: none;
     }
     .nf-ext-suffix {
-      padding: 0 7px 0 2px;
+      padding: 0 10px 0 2px;
       font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--muted);
+      font-size: 12px;
+      color: #c8ad7e;
       user-select: none;
       flex-shrink: 0;
+    }
+    .inline-hint { margin-top: 5px; font-size: 11px; color: var(--muted); }
+    .inline-hint.warn { color: var(--warn); }
+    .nf-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 11px 16px;
+      border-top: 1px solid #21262d;
+      background: #0d1117;
     }
 
     .file-list {
@@ -1114,11 +1142,6 @@
         </div>
       </div>
 
-      <div class="inline-input-wrap" id="new-file-wrap">
-        <div class="nf-loc-row" id="nf-loc-row">
-          <span class="nf-loc-badge" id="nf-loc-badge"></span>
-          <button class="nf-loc-clear" id="nf-loc-clear" title="Create at workspace root">&times; root</button>
-        </div>
         <div class="nf-types" id="nf-types">
           <button type="button" class="nf-type-btn active" data-ext="html"><span class="nf-type-dot" style="background:#e34c26"></span>HTML</button>
           <button type="button" class="nf-type-btn" data-ext="css"><span class="nf-type-dot" style="background:#a371f7"></span>CSS</button>
@@ -1248,6 +1271,46 @@
       <span class="hide-sm">UTF-8</span>
     </div>
   </footer>
+
+  <div class="nf-backdrop" id="new-file-wrap">
+    <div class="nf-modal" role="dialog" aria-modal="true">
+      <div class="nf-head">
+        <span class="nf-title" id="nf-title">New File</span>
+        <button type="button" class="nf-close" id="nf-close" title="Close">&times;</button>
+      </div>
+      <div class="nf-body">
+        <div>
+          <label class="nf-field-lbl" for="nf-folder-sel">Location</label>
+          <select class="nf-select" id="nf-folder-sel"></select>
+        </div>
+        <div class="nf-section" id="nf-types-section">
+          <span class="nf-field-lbl">File Type</span>
+          <div class="nf-types" id="nf-types">
+            <button type="button" class="nf-type-btn active" data-ext="html"><span class="nf-type-dot" style="background:#e34c26"></span>HTML</button>
+            <button type="button" class="nf-type-btn" data-ext="css"><span class="nf-type-dot" style="background:#a371f7"></span>CSS</button>
+            <button type="button" class="nf-type-btn" data-ext="js"><span class="nf-type-dot" style="background:#f1e05a"></span>JS</button>
+            <button type="button" class="nf-type-btn" data-ext="py"><span class="nf-type-dot" style="background:#3b82f6"></span>Python</button>
+            <button type="button" class="nf-type-btn" data-ext="c"><span class="nf-type-dot" style="background:#8b949e"></span>C</button>
+            <button type="button" class="nf-type-btn" data-ext="java"><span class="nf-type-dot" style="background:#e07b39"></span>Java</button>
+            <button type="button" class="nf-type-btn" data-ext=""><span class="nf-type-dot" style="background:#7d8590"></span>Other</button>
+          </div>
+        </div>
+        <div>
+          <label class="nf-field-lbl" for="new-file-input" id="nf-name-lbl">File Name</label>
+          <div class="nf-input-box">
+            <input id="new-file-input" placeholder="e.g. app" autocomplete="off" />
+            <span class="nf-ext-suffix" id="nf-ext-suffix">.html</span>
+          </div>
+          <div class="inline-hint" id="nf-hint">Enter to create · Esc to cancel</div>
+        </div>
+      </div>
+      <div class="nf-foot">
+        <button type="button" class="btn ghost" id="nf-cancel">Cancel</button>
+        <button type="button" class="btn primary" id="nf-submit">Create</button>
+      </div>
+    </div>
+  </div>
+
 
   <script>
     // =========================================================================
@@ -2341,35 +2404,61 @@ int main(void) {
     }
 
     let newFileExt = "html";
-    const nfLocRow = document.getElementById("nf-loc-row");
-    const nfLocBadge = document.getElementById("nf-loc-badge");
-    const nfLocClear = document.getElementById("nf-loc-clear");
+    const nfTitle = document.getElementById("nf-title");
+    const nfClose = document.getElementById("nf-close");
+    const nfCancel = document.getElementById("nf-cancel");
+    const nfSubmit = document.getElementById("nf-submit");
+    const nfFolderSel = document.getElementById("nf-folder-sel");
+    const nfTypesSection = document.getElementById("nf-types-section");
     const nfTypesEl = document.getElementById("nf-types");
+    const nfNameLbl = document.getElementById("nf-name-lbl");
     const nfExtSuffix = document.getElementById("nf-ext-suffix");
     const nfHint = document.getElementById("nf-hint");
+
+    function closeNewEntryModal() {
+      newFileInput.value = "";
+      newEntryBaseFolder = "";
+      newFileWrap.classList.remove("open");
+    }
+
+    function populateFolderSelect(selectedFolder) {
+      if (!nfFolderSel) return;
+      const allDirs = new Set(folders.map(normPath).filter(Boolean));
+      Object.keys(files).forEach(fp => {
+        const d = dirName(normPath(fp));
+        if (d) {
+          const parts = d.split("/");
+          let acc = "";
+          for (const seg of parts) { acc = acc ? acc + "/" + seg : seg; allDirs.add(acc); }
+        }
+      });
+      const sorted = [...allDirs].sort((a, b) => a.localeCompare(b));
+      nfFolderSel.innerHTML = `<option value="">Workspace Root (/)</option>` +
+        sorted.map(d => `<option value="${d}">${d}/</option>`).join("");
+      nfFolderSel.value = selectedFolder && allDirs.has(selectedFolder) ? selectedFolder : "";
+    }
 
     function resolveNewFilePath() {
       const raw = newFileInput.value.trim();
       if (!raw) return "";
       let name = normPath(raw);
       if (!name) return "";
+      const baseDir = nfFolderSel ? nfFolderSel.value : newEntryBaseFolder;
       if (newEntryMode === "file") {
         const b = baseName(name);
         if (newFileExt && !b.includes(".")) name += "." + newFileExt;
-        if (newEntryBaseFolder) name = normPath(newEntryBaseFolder + "/" + name);
+        if (baseDir) name = normPath(baseDir + "/" + name);
       } else {
-        if (newEntryBaseFolder) name = normPath(newEntryBaseFolder + "/" + name);
+        if (baseDir) name = normPath(baseDir + "/" + name);
       }
       return name;
     }
 
     function updateNewEntryUI() {
       const isFile = newEntryMode === "file";
-      if (nfTypesEl) nfTypesEl.classList.toggle("hidden", !isFile);
-      if (nfLocRow && nfLocBadge) {
-        nfLocRow.classList.toggle("show", Boolean(newEntryBaseFolder));
-        nfLocBadge.textContent = newEntryBaseFolder ? `in ${newEntryBaseFolder}` : "";
-      }
+      if (nfTitle) nfTitle.textContent = isFile ? "Create New File" : "Create New Folder";
+      if (nfNameLbl) nfNameLbl.textContent = isFile ? "File Name" : "Folder Name";
+      if (nfTypesSection) nfTypesSection.classList.toggle("hidden", !isFile);
       const typed = newFileInput.value.trim();
       const hasOwnExt = baseName(typed).includes(".");
       if (nfExtSuffix) {
@@ -2378,18 +2467,46 @@ int main(void) {
       if (nfHint) {
         const candidate = resolveNewFilePath();
         if (isFile && candidate && files[candidate] !== undefined) {
-          nfHint.textContent = "Already exists · Enter to open";
+          nfHint.textContent = "File already exists · press Create to open it";
           nfHint.classList.add("warn");
+          if (nfSubmit) nfSubmit.textContent = "Open";
         } else {
-          nfHint.textContent = isFile ? "Pick type, name it · Enter to create" : "Folder name · Enter to create";
+          nfHint.textContent = isFile ? "Press Enter to create · Esc to cancel" : "Use / for nested folders (e.g. src/utils)";
           nfHint.classList.remove("warn");
+          if (nfSubmit) nfSubmit.textContent = "Create";
         }
       }
+    }
+
+    function commitNewEntry() {
+      const pathVal = resolveNewFilePath();
+      if (!pathVal) { newFileInput.focus(); return; }
+      if (newEntryMode === "folder") {
+        const parts = pathVal.split("/");
+        let acc = "";
+        for (const seg of parts) {
+          acc = acc ? acc + "/" + seg : seg;
+          if (!folders.includes(acc)) folders.push(acc);
+          expandedFolders.add(acc);
+        }
+        saveFiles();
+        renderSidebar();
+        setRunStatus(`created folder ${pathVal}`, "ok");
+      } else {
+        ensureParentFolders(pathVal);
+        if (files[pathVal] === undefined) {
+          files[pathVal] = starterFor(baseName(pathVal));
+          saveFiles();
+        }
+        openFile(pathVal);
+      }
+      closeNewEntryModal();
     }
 
     function openNewEntryInput(mode, baseFolder) {
       newEntryMode = mode;
       newEntryBaseFolder = baseFolder || "";
+      populateFolderSelect(newEntryBaseFolder);
       if (mode === "file") {
         const curExt = extOf(activeFile || "");
         const supported = ["html", "css", "js", "py", "c", "java"];
@@ -2402,9 +2519,9 @@ int main(void) {
       }
       newFileWrap.classList.add("open");
       newFileInput.value = "";
-      newFileInput.placeholder = mode === "folder" ? "Folder name (e.g. src)" : "File name (e.g. app)";
+      newFileInput.placeholder = mode === "folder" ? "e.g. components" : "e.g. app";
       updateNewEntryUI();
-      newFileInput.focus();
+      requestAnimationFrame(() => newFileInput.focus());
     }
 
     if (nfTypesEl) {
@@ -2417,259 +2534,11 @@ int main(void) {
         });
       });
     }
-    if (nfLocClear) {
-      nfLocClear.addEventListener("click", () => {
-        newEntryBaseFolder = "";
-        updateNewEntryUI();
-        newFileInput.focus();
-      });
-    }
-
-    function startRenameFolder(row, oldPath) {
-      const span = row.querySelector(".file-name");
-      if (!span) return;
-      const input = document.createElement("input");
-      input.className = "file-rename";
-      input.value = baseName(oldPath);
-      span.replaceWith(input);
-      input.focus();
-      input.select();
-
-      let done = false;
-      const finish = (commit) => {
-        if (done) return;
-        done = true;
-        const seg = input.value.trim().replace(/[\\/]/g, "");
-        const parent = dirName(oldPath);
-        const nextPath = parent ? parent + "/" + seg : seg;
-        if (commit && seg && nextPath !== oldPath) {
-          const prefix = oldPath + "/";
-          const nextPrefix = nextPath + "/";
-          const updatedFiles = {};
-          for (const [k, v] of Object.entries(files)) {
-            if (k.startsWith(prefix)) {
-              const nk = nextPrefix + k.slice(prefix.length);
-              updatedFiles[nk] = v;
-              if (monacoModels[k]) { monacoModels[k].dispose(); delete monacoModels[k]; }
-              openTabs = openTabs.map(t => t === k ? nk : t);
-              if (activeFile === k) activeFile = nk;
-            } else {
-              updatedFiles[k] = v;
-            }
-          }
-          files = updatedFiles;
-          folders = folders.map(f => f === oldPath ? nextPath : (f.startsWith(prefix) ? nextPrefix + f.slice(prefix.length) : f));
-          if (expandedFolders.has(oldPath)) { expandedFolders.delete(oldPath); expandedFolders.add(nextPath); }
-          saveFiles();
-          refreshPreview();
-        }
-        renderSidebar();
-        renderTabs();
-        syncActiveEditor();
-      };
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") finish(true);
-        if (e.key === "Escape") finish(false);
-      });
-      input.addEventListener("blur", () => finish(true));
-    }
-
-    function deleteFolder(folderPath) {
-      const prefix = folderPath + "/";
-      const inside = Object.keys(files).filter(k => k.startsWith(prefix));
-      if (inside.length && inside.length >= Object.keys(files).length) {
-        setRunStatus("keep at least one file in workspace", "err");
-        return;
-      }
-      if (inside.length && !confirm(`Delete folder "${folderPath}" and its ${inside.length} file(s)?`)) return;
-      inside.forEach(k => {
-        delete files[k];
-        if (monacoModels[k]) { monacoModels[k].dispose(); delete monacoModels[k]; }
-        openTabs = openTabs.filter(t => t !== k);
-      });
-      folders = folders.filter(f => f !== folderPath && !f.startsWith(prefix));
-      expandedFolders.delete(folderPath);
-      if (!files[activeFile]) {
-        activeFile = openTabs[0] || Object.keys(files)[0];
-        if (!openTabs.includes(activeFile)) openTabs.push(activeFile);
-      }
-      saveFiles();
-      renderSidebar();
-      renderTabs();
-      syncActiveEditor();
-      refreshPreview();
-    }
-
-    function startRename(row, oldName) {
-      const span = row.querySelector(".file-name");
-      if (!span) return;
-      const input = document.createElement("input");
-      input.className = "file-rename";
-      input.value = baseName(oldName);
-      span.replaceWith(input);
-      input.focus();
-      const base = baseName(oldName);
-      const dot = base.lastIndexOf(".");
-      input.setSelectionRange(0, dot > 0 ? dot : base.length);
-
-      let done = false;
-      const finish = (commit) => {
-        if (done) return;
-        done = true;
-        const raw = input.value.trim();
-        const next = raw.includes("/") ? normPath(raw) : (dirName(oldName) ? normPath(dirName(oldName) + "/" + raw) : normPath(raw));
-        if (commit && next && next !== oldName && files[next] === undefined) {
-          files[next] = files[oldName];
-          delete files[oldName];
-          ensureParentFolders(next);
-          if (monacoModels[oldName]) {
-            monacoModels[oldName].dispose();
-            delete monacoModels[oldName];
-          }
-          openTabs = openTabs.map(t => t === oldName ? next : t);
-          if (activeFile === oldName) activeFile = next;
-          saveFiles();
-          refreshPreview();
-        }
-        renderSidebar();
-        renderTabs();
-        syncActiveEditor();
-      };
-      input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") finish(true);
-        if (e.key === "Escape") finish(false);
-      });
-      input.addEventListener("blur", () => finish(true));
-    }
-
-    function renderTabs() {
-      const counts = {};
-      openTabs.forEach(t => { const b = baseName(t); counts[b] = (counts[b] || 0) + 1; });
-      tabbarEl.innerHTML = openTabs.map(name => {
-        const b = baseName(name);
-        const label = counts[b] > 1 ? name : b;
-        return `
-        <button class="tab ${name === activeFile ? "active" : ""}" data-tab="${name}" title="${name}">
-          ${fileIconSvg(name)}
-          <span>${label}</span>
-          <span class="tab-close" data-close="${name}">&times;</span>
-        </button>`;
-      }).join("");
-
-      tabbarEl.querySelectorAll(".tab").forEach(t => {
-        t.addEventListener("click", () => openFile(t.dataset.tab));
-        t.addEventListener("auxclick", (e) => {
-          if (e.button === 1) closeTab(t.dataset.tab);
-        });
-      });
-      tabbarEl.querySelectorAll(".tab-close").forEach(x => {
-        x.addEventListener("click", (e) => {
-          e.stopPropagation();
-          closeTab(x.dataset.close);
-        });
-      });
-    }
-
-    function closeTab(name) {
-      if (openTabs.length <= 1) return;
-      openTabs = openTabs.filter(n => n !== name);
-      if (activeFile === name) {
-        activeFile = openTabs[openTabs.length - 1] || Object.keys(files)[0];
-        syncActiveEditor();
-      }
-      renderTabs();
-      renderSidebar();
-    }
-
-    function openFile(name) {
-      if (files[name] === undefined) return;
-      activeFile = name;
-      if (!openTabs.includes(name)) openTabs.push(name);
-      renderSidebar();
-      renderTabs();
-      syncActiveEditor();
-    }
-
-    function deleteFile(name) {
-      if (Object.keys(files).length <= 1) return;
-      if (files[name].trim() && !confirm(`Delete ${name}?`)) return;
-      delete files[name];
-      if (monacoModels[name]) {
-        monacoModels[name].dispose();
-        delete monacoModels[name];
-      }
-      openTabs = openTabs.filter(n => n !== name);
-      if (activeFile === name) {
-        activeFile = openTabs[0] || Object.keys(files)[0];
-        if (!openTabs.includes(activeFile)) openTabs.push(activeFile);
-      }
-      saveFiles();
-      renderSidebar();
-      renderTabs();
-      syncActiveEditor();
-      refreshPreview();
-    }
-
-    // Pyodide lazy loader
-    function loadPyodideOnce() {
-      if (pyodidePromise) return pyodidePromise;
-      pyodidePromise = new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = "https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js";
-        s.onload = () => {
-          window.loadPyodide({
-            indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.5/full/"
-          }).then(resolve).catch(reject);
-        };
-        s.onerror = () => reject(new Error("Could not load Python runtime."));
-        document.head.appendChild(s);
-      });
-      return pyodidePromise;
-    }
-
-    async function runPython(code, stdin) {
-      switchPanel("console");
-      clearConsole();
-      runBtn.disabled = true;
-      setRunStatus(pyodidePromise ? "running..." : "loading python...", "");
-      logLine(pyodidePromise ? `$ python ${activeFile}` : "$ loading Python runtime (first time ~2–3s)...", "sys");
-      const t0 = performance.now();
-      try {
-        const py = await loadPyodideOnce();
-        py.globals.set("__user_code__", code);
-        py.globals.set("__user_stdin__", stdin);
-        const result = await py.runPythonAsync(`
-import sys, io, traceback
-_out, _old_out, _old_in = io.StringIO(), sys.stdout, sys.stdin
-sys.stdout = _out
-sys.stdin = io.StringIO(__user_stdin__)
-_err = ""
-try:
-    exec(__user_code__, {"__name__": "__main__"})
-except Exception:
-    _err = traceback.format_exc()
-finally:
-    sys.stdout = _old_out
-    sys.stdin = _old_in
-(_out.getvalue(), _err)
-`);
-        const [stdout, stderr] = result.toJs();
-        const ms = Math.round(performance.now() - t0);
-        if (stdout && stdout.trim()) logLine(stdout.trim(), "ok");
-        if (stderr) {
-          logLine(stderr.trim(), "err");
-          setRunStatus(`error · ${ms}ms`, "err");
-        } else {
-          if (!stdout || !stdout.trim()) logLine("(no output)", "sys");
-          setRunStatus(`done · ${ms}ms`, "ok");
-        }
-      } catch (e) {
-        logLine(String(e.message || e), "err");
-        setRunStatus("error", "err");
-      } finally {
-        runBtn.disabled = false;
-      }
-    }
+    if (nfFolderSel) nfFolderSel.addEventListener("change", updateNewEntryUI);
+    if (nfClose) nfClose.addEventListener("click", closeNewEntryModal);
+    if (nfCancel) nfCancel.addEventListener("click", closeNewEntryModal);
+    if (nfSubmit) nfSubmit.addEventListener("click", commitNewEntry);
+    newFileWrap.addEventListener("click", (e) => { if (e.target === newFileWrap) closeNewEntryModal(); });
 
     function runJS(code) {
       switchPanel("console");
@@ -3058,36 +2927,8 @@ finally:
     });
     newFileInput.addEventListener("input", updateNewEntryUI);
     newFileInput.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        newFileInput.value = "";
-        newEntryBaseFolder = "";
-        newFileWrap.classList.remove("open");
-      } else if (e.key === "Enter") {
-        const pathVal = resolveNewFilePath();
-        if (!pathVal) return;
-        if (newEntryMode === "folder") {
-          const parts = pathVal.split("/");
-          let acc = "";
-          for (const seg of parts) {
-            acc = acc ? acc + "/" + seg : seg;
-            if (!folders.includes(acc)) folders.push(acc);
-            expandedFolders.add(acc);
-          }
-          saveFiles();
-          renderSidebar();
-          setRunStatus(`created folder ${pathVal}`, "ok");
-        } else {
-          ensureParentFolders(pathVal);
-          if (files[pathVal] === undefined) {
-            files[pathVal] = starterFor(baseName(pathVal));
-            saveFiles();
-          }
-          openFile(pathVal);
-        }
-        newFileInput.value = "";
-        newEntryBaseFolder = "";
-        newFileWrap.classList.remove("open");
-      }
+      if (e.key === "Escape") closeNewEntryModal();
+      else if (e.key === "Enter") { e.preventDefault(); commitNewEntry(); }
     });
 
     window.addEventListener("keydown", (e) => {
