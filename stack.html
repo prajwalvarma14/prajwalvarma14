@@ -828,6 +828,11 @@
     .btn.danger:hover { background: #da3633; }
     .log-row.clickable { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(248,81,73,0.45); }
     .log-row.clickable:hover { background: rgba(248,81,73,0.08); }
+    .sidebar.drag-over {
+      outline: 2px dashed var(--accent);
+      outline-offset: -4px;
+      background: rgba(88, 166, 255, 0.06);
+    }
   </style>
   <link rel="preconnect" href="https://prajwal-runner.prajwalvarma14.workers.dev" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -854,8 +859,10 @@
     </div>
 
     <div class="top-right">
+      <button class="btn ghost" id="share-btn" title="Copy shareable link to this code">Share</button>
       <button class="btn ghost hide-sm" id="copy-btn">Copy</button>
       <button class="btn ghost hide-sm" id="dl-btn" title="Download file (Ctrl+S)">Download</button>
+      <button class="btn ghost hide-sm" id="zip-btn" title="Download full workspace as .zip">ZIP</button>
       <button class="btn ghost" id="reset-btn" title="Reset starter workspace">Reset</button>
       <span class="v-sep hide-sm"></span>
       <a class="btn ghost hide-sm" href="https://github.com/prajwalvarma14">GitHub &#8599;</a>
@@ -960,6 +967,9 @@
             <option value="markdown">Markdown</option>
           </select>
           <button class="nb-tbtn" id="nb-clear-all" title="Clear all outputs">Clear</button>
+          <button class="nb-tbtn" id="nb-import" title="Import .ipynb notebook">Import</button>
+          <button class="nb-tbtn" id="nb-export" title="Export as .ipynb notebook">.ipynb</button>
+          <input type="file" id="nb-file-input" accept=".ipynb,application/json" style="display:none" />
         </div>
         <div class="nb-kernel">
           <span>Python 3 (ipykernel)</span>
@@ -3394,6 +3404,289 @@ finally:
       if (c.type === "markdown") nbEditingMd.add(c.id);
       saveNb(); renderNb(); selectNbCell(nbActiveIdx, true);
     });
+
+    // =========================================================================
+    //  4. SHAREABLE LINKS (#share=...), .IPYNB IMPORT/EXPORT, DND & ZIP EXPORT
+    // =========================================================================
+    function utf8ToB64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function b64UrlToUtf8(b64) {
+      const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+      const bin = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function buildIpynbObject() {
+      const cells = (typeof nbCells !== "undefined" ? nbCells : []).map((c) => {
+        const srcLines = (c.code || "").split("\n");
+        const source = srcLines.map((l, i) => (i < srcLines.length - 1 ? l + "\n" : l));
+        if (c.type === "markdown") {
+          return { cell_type: "markdown", metadata: {}, source };
+        }
+        const outputs = [];
+        if (c.out) {
+          outputs.push({
+            output_type: "stream",
+            name: c.err ? "stderr" : "stdout",
+            text: c.out.split("\n").map((l, i, arr) => (i < arr.length - 1 ? l + "\n" : l))
+          });
+        }
+        return {
+          cell_type: "code",
+          execution_count: c.count || null,
+          metadata: {},
+          outputs,
+          source
+        };
+      });
+      return {
+        nbformat: 4,
+        nbformat_minor: 5,
+        metadata: {
+          kernelspec: { display_name: "Python 3", language: "python", name: "python3" },
+          language_info: { name: "python", version: "3.11" }
+        },
+        cells
+      };
+    }
+
+    function importIpynbText(rawText, filename) {
+      const data = JSON.parse(rawText);
+      if (!data || !Array.isArray(data.cells)) throw new Error("Invalid .ipynb format (missing cells array).");
+      const imported = data.cells
+        .filter(c => c && (c.cell_type === "code" || c.cell_type === "markdown"))
+        .map((c, idx) => {
+          const code = Array.isArray(c.source) ? c.source.join("") : String(c.source || "");
+          let out = "";
+          let err = false;
+          if (Array.isArray(c.outputs)) {
+            const parts = [];
+            for (const o of c.outputs) {
+              if (o.output_type === "stream" && o.text) {
+                parts.push(Array.isArray(o.text) ? o.text.join("") : String(o.text));
+                if (o.name === "stderr") err = true;
+              } else if (o.output_type === "error") {
+                parts.push(`${o.ename || "Error"}: ${o.evalue || ""}`);
+                err = true;
+              } else if (o.data && o.data["text/plain"]) {
+                parts.push(Array.isArray(o.data["text/plain"]) ? o.data["text/plain"].join("") : String(o.data["text/plain"]));
+              }
+            }
+            out = parts.join("\n").trimEnd();
+          }
+          return {
+            id: "imp" + Date.now() + "_" + idx,
+            type: c.cell_type,
+            code,
+            out,
+            err,
+            count: typeof c.execution_count === "number" ? c.execution_count : null
+          };
+        });
+      if (!imported.length) throw new Error("Notebook contains no code or markdown cells.");
+      nbCells = imported;
+      nbActiveIdx = 0;
+      nbEditingMd.clear();
+      saveNb();
+      openFile("main.py");
+      renderNb();
+      setRunStatus(`imported ${filename || "notebook.ipynb"} (${imported.length} cells)`, "ok");
+    }
+
+    // Load shared code from URL hash (#share=...) on boot
+    (function loadFromShareHash() {
+      const h = location.hash || "";
+      if (!h.startsWith("#share=")) return;
+      try {
+        const payload = JSON.parse(b64UrlToUtf8(h.slice(7)));
+        if (payload.type === "notebook" && Array.isArray(payload.cells)) {
+          nbCells = payload.cells;
+          nbActiveIdx = 0;
+          saveNb();
+          openFile("main.py");
+          setRunStatus("loaded shared notebook", "ok");
+        } else if (payload.file && typeof payload.code === "string") {
+          const safeName = String(payload.file).replace(/[\\/]/g, "").slice(0, 80) || "shared.txt";
+          files[safeName] = payload.code;
+          saveFiles();
+          if (!openTabs.includes(safeName)) openTabs.push(safeName);
+          openFile(safeName);
+          refreshPreview();
+          setRunStatus(`loaded shared ${safeName}`, "ok");
+        }
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch (e) {
+        setRunStatus("invalid share link", "err");
+      }
+    })();
+
+    // Share button handler
+    const shareBtn = document.getElementById("share-btn");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", async () => {
+        const payload = extOf(activeFile) === "py" && typeof nbCells !== "undefined"
+          ? { type: "notebook", cells: nbCells.map(({ id, type, code }) => ({ id, type, code, out: "", err: false, count: null })) }
+          : { file: activeFile, code: getCode() };
+        const url = location.origin + location.pathname + "#share=" + utf8ToB64Url(JSON.stringify(payload));
+        if (url.length > 32000) {
+          setRunStatus("file too large for link — use Download/ZIP", "err");
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(url);
+          shareBtn.textContent = "Link Copied";
+          setRunStatus("share link copied", "ok");
+          setTimeout(() => (shareBtn.textContent = "Share"), 1500);
+        } catch {
+          window.prompt("Copy shareable link:", url);
+        }
+      });
+    }
+
+    // Export / Import .ipynb handlers
+    const nbExportBtn = document.getElementById("nb-export");
+    const nbImportBtn = document.getElementById("nb-import");
+    const nbFileInput = document.getElementById("nb-file-input");
+
+    if (nbExportBtn) {
+      nbExportBtn.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(buildIpynbObject(), null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "notebook.ipynb";
+        a.click();
+        URL.revokeObjectURL(url);
+        setRunStatus("exported notebook.ipynb", "ok");
+      });
+    }
+    if (nbImportBtn && nbFileInput) {
+      nbImportBtn.addEventListener("click", () => nbFileInput.click());
+      nbFileInput.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          importIpynbText(await file.text(), file.name);
+        } catch (err) {
+          setRunStatus(String(err.message || err), "err");
+        }
+        nbFileInput.value = "";
+      });
+    }
+
+    // Drag-and-drop file upload onto Explorer sidebar
+    const MAX_UPLOAD_BYTES = 1024 * 1024; // 1 MB text safety limit
+    const ALLOWED_EXTS = new Set(["html","htm","css","js","mjs","json","py","c","h","cpp","hpp","cc","java","txt","md","csv","xml","svg","ipynb"]);
+
+    ["dragenter", "dragover"].forEach((evName) => {
+      sidebarEl.addEventListener(evName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        sidebarEl.classList.add("drag-over");
+      });
+    });
+    ["dragleave", "drop"].forEach((evName) => {
+      sidebarEl.addEventListener(evName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (evName === "dragleave" && sidebarEl.contains(e.relatedTarget)) return;
+        sidebarEl.classList.remove("drag-over");
+      });
+    });
+    sidebarEl.addEventListener("drop", async (e) => {
+      const dropped = Array.from(e.dataTransfer?.files || []);
+      if (!dropped.length) return;
+      let lastOpened = null;
+      for (const file of dropped) {
+        const cleanName = file.name.replace(/[\\/]/g, "").trim();
+        const ext = extOf(cleanName);
+        if (!cleanName || file.size > MAX_UPLOAD_BYTES) {
+          logLine(`Skipped ${cleanName || "file"} (exceeds 1 MB limit).`, "warn");
+          continue;
+        }
+        if (!ALLOWED_EXTS.has(ext)) {
+          logLine(`Skipped ${cleanName} (unsupported file type .${ext}).`, "warn");
+          continue;
+        }
+        const content = await file.text();
+        if (content.includes("\u0000")) {
+          logLine(`Skipped ${cleanName} (binary file detected).`, "warn");
+          continue;
+        }
+        if (ext === "ipynb") {
+          try { importIpynbText(content, cleanName); }
+          catch (err) { logLine(`Failed to import ${cleanName}: ${err.message}`, "err"); }
+          continue;
+        }
+        if (files[cleanName] !== undefined && !confirm(`Overwrite existing ${cleanName}?`)) continue;
+        files[cleanName] = content;
+        if (!openTabs.includes(cleanName)) openTabs.push(cleanName);
+        lastOpened = cleanName;
+      }
+      saveFiles();
+      renderSidebar();
+      renderTabs();
+      refreshPreview();
+      if (lastOpened) {
+        openFile(lastOpened);
+        setRunStatus(`uploaded ${lastOpened}`, "ok");
+      }
+    });
+
+    // Lazy JSZip download for entire workspace
+    let jszipPromise = null;
+    function loadJSZipOnce() {
+      if (window.JSZip) return Promise.resolve(window.JSZip);
+      if (jszipPromise) return jszipPromise;
+      jszipPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+        s.onload = () => resolve(window.JSZip);
+        s.onerror = () => reject(new Error("Could not load JSZip library."));
+        document.head.appendChild(s);
+      });
+      return jszipPromise;
+    }
+
+    const zipBtn = document.getElementById("zip-btn");
+    if (zipBtn) {
+      zipBtn.addEventListener("click", async () => {
+        zipBtn.disabled = true;
+        setRunStatus("creating zip...", "");
+        try {
+          const JSZip = await loadJSZipOnce();
+          const zip = new JSZip();
+          for (const [name, content] of Object.entries(files)) {
+            if (name === "main.py" && typeof nbCells !== "undefined") {
+              zip.file("main.py", nbCells.map(c => c.type === "markdown" ? c.code.split("\n").map(l => "# " + l).join("\n") : c.code).join("\n\n# %%\n"));
+              zip.file("notebook.ipynb", JSON.stringify(buildIpynbObject(), null, 2));
+            } else {
+              zip.file(name, content);
+            }
+          }
+          const blob = await zip.generateAsync({ type: "blob" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "prajwalvarma14-workspace.zip";
+          a.click();
+          URL.revokeObjectURL(url);
+          setRunStatus("downloaded workspace.zip", "ok");
+        } catch (err) {
+          setRunStatus(String(err.message || err), "err");
+        } finally {
+          zipBtn.disabled = false;
+        }
+      });
+    }
+
   </script>
 </body>
 </html>
