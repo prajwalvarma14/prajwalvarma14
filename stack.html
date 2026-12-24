@@ -883,6 +883,15 @@
     .folder-row:hover .file-row-btns { opacity: 1; }
     .file-row.dragging, .folder-row.dragging { opacity: 0.45; }
     .file-list.drag-over-root { outline: 1px dashed var(--accent); outline-offset: -3px; }
+    .folder-children {
+      margin-left: 13px;
+      padding-left: 8px;
+      border-left: 1px solid #2b313a;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      margin-bottom: 3px;
+    }
 
   </style>
   <link rel="preconnect" href="https://prajwal-runner.prajwalvarma14.workers.dev" crossorigin />
@@ -2035,9 +2044,8 @@ int main(void) {
       for (const fn of fNames) {
         const child = node.folders[fn];
         const isOpen = expandedFolders.has(child.path);
-        const pad = depth * 14 + 6;
         html += `
-          <div class="folder-row ${isOpen ? "" : "collapsed"}" draggable="true" data-folder="${child.path}" style="padding-left:${pad}px">
+          <div class="folder-row ${isOpen ? "" : "collapsed"}" draggable="true" data-folder="${child.path}">
             <div class="folder-main">
               <span class="folder-chev">&#9662;</span>
               ${folderIconSvg(isOpen)}
@@ -2049,12 +2057,11 @@ int main(void) {
               <button class="row-btn danger" data-del-folder="${child.path}" title="Delete folder">&times;</button>
             </div>
           </div>`;
-        if (isOpen) html += renderTreeNode(child, depth + 1);
+        if (isOpen) html += `<div class="folder-children">${renderTreeNode(child, depth + 1)}</div>`;
       }
       for (const f of node.files) {
-        const pad = depth * 14 + (depth > 0 ? 18 : 8);
         html += `
-          <div class="file-row ${f.path === activeFile ? "active" : ""}" draggable="true" data-file="${f.path}" style="padding-left:${pad}px">
+          <div class="file-row ${f.path === activeFile ? "active" : ""}" draggable="true" data-file="${f.path}">
             <div class="file-main">
               ${fileIconSvg(f.path)}
               <span class="file-name" title="${f.path}">${f.name}</span>
