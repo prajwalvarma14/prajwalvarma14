@@ -914,6 +914,16 @@
 .pv-c-wall { transform-origin: 104px 46px; animation: pvWallShake 3.4s ease-in-out infinite; }
 @keyframes pvWallShake { 0%, 70%, 84%, 100% { transform: translateX(0); } 73% { transform: translateX(2.5px); } 76% { transform: translateX(-1.5px); } 79% { transform: translateX(1px); } }
 </style>
+<style>
+.pv-loader-float {
+  position: fixed;
+  bottom: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9998;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -3817,10 +3827,10 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
     }
 
   </script>
+
 <script>
 /* pv-archival-loaders-js-v6 */
 (() => {
-  if (window.PVLoader) return;
   const SVGS = {
     java: '<svg viewBox="0 0 72 72">'
       + '<path class="pv-wisp w1" d="M27 25c-2.2-3.5 2.2-6 0-9.5"/>'
@@ -3857,78 +3867,97 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
       + '<g class="pv-c-burst" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"><line x1="101" y1="39" x2="95" y2="33"/><line x1="102" y1="45" x2="94" y2="45"/><line x1="101" y1="51" x2="95" y2="57"/></g>'
       + '<g class="pv-c-ptr"><line x1="23.5" y1="22" x2="23.5" y2="34" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round"/><polyline points="20,30.5 23.5,34.5 27,30.5" fill="none" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
   };
-  let bar = null, activeCount = 0;
+
+  let bar = null, activeNode = null, timerId = null, currentLang = null;
+
   function ensureBar() {
-    if (!bar) { bar = document.createElement("div"); bar.className = "pv-hairline-bar"; document.body.appendChild(bar); }
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "pv-hairline-bar";
+      document.body.appendChild(bar);
+    }
     return bar;
   }
-  function setBar(on) {
-    activeCount = Math.max(0, activeCount + (on ? 1 : -1));
-    ensureBar().classList.toggle("active", activeCount > 0);
-  }
-  function normLang(lang) {
-    const l = String(lang || "").toLowerCase();
-    if (l.includes("java")) return "java";
-    if (l.includes("py")) return "python";
+
+  function detectLang() {
+    // Check active tab text first
+    const tabs = document.querySelectorAll(".tab.active, [class*='tab'][class*='active'], .file-item.active, [class*='file'][class*='active']");
+    for (const el of tabs) {
+      const t = (el.textContent || "").toLowerCase();
+      if (/\.java/.test(t)) return "java";
+      if (/\.py/.test(t)) return "python";
+      if (/\.(c|cpp|cc|h)/.test(t)) return "c";
+    }
+    // Check status bar language label
+    const footer = (document.body.innerText || "").slice(-160).toLowerCase();
+    if (footer.includes("java")) return "java";
+    if (footer.includes("python")) return "python";
     return "c";
   }
-  function createNode(lang, label) {
-    const key = normLang(lang);
+
+  function isRunningNow() {
+    // Signal 1: visible Stop button
+    const btns = document.querySelectorAll("button");
+    for (const b of btns) {
+      const txt = (b.textContent || "").trim().toLowerCase();
+      if (txt === "stop" || txt.includes("stop")) {
+        const st = window.getComputedStyle(b);
+        if (st.display !== "none" && st.visibility !== "hidden" && b.offsetParent !== null) {
+          return true;
+        }
+      }
+    }
+    // Signal 2: bottom status contains "running"
+    const statusEls = document.querySelectorAll("[id*='status'], [class*='status']");
+    for (const s of statusEls) {
+      if ((s.textContent || "").toLowerCase().includes("running")) return true;
+    }
+    return false;
+  }
+
+  function mount() {
+    const lang = detectLang();
+    if (activeNode && currentLang === lang) return;
+    unmount();
+    currentLang = lang;
+    const label = lang === "java" ? "Brewing" : lang === "python" ? "Running" : "Compiling";
     const wrap = document.createElement("div");
-    wrap.className = "pv-loader";
-    wrap.setAttribute("data-pv-loader", key);
+    wrap.className = "pv-loader pv-loader-float";
+    wrap.setAttribute("data-pv-loader", lang);
     wrap.innerHTML =
-      '<div class="pv-loader-stage">' + SVGS[key] + '</div>' +
+      '<div class="pv-loader-stage">' + SVGS[lang] + '</div>' +
       '<div class="pv-loader-meta">' +
-      '<span class="pv-loader-label">' + (label || (key === "java" ? "Brewing" : key === "python" ? "Running" : "Compiling")) + '</span>' +
+      '<span class="pv-loader-label">' + label + '</span>' +
       '<span class="pv-loader-timer">0.0s</span></div>';
+    document.body.appendChild(wrap);
+    activeNode = wrap;
+    ensureBar().classList.add("active");
     const t0 = performance.now();
     const timerEl = wrap.querySelector(".pv-loader-timer");
-    wrap._pvInterval = setInterval(() => {
-      if (!document.body.contains(wrap)) { clearInterval(wrap._pvInterval); return; }
+    timerId = setInterval(() => {
+      if (!activeNode) return;
       timerEl.textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s";
     }, 100);
-    return wrap;
   }
-  function removeNode(node) {
-    if (!node) return;
-    if (node._pvInterval) clearInterval(node._pvInterval);
-    if (node.parentNode) node.parentNode.removeChild(node);
+
+  function unmount() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    if (activeNode && activeNode.parentNode) activeNode.parentNode.removeChild(activeNode);
+    activeNode = null;
+    currentLang = null;
+    ensureBar().classList.remove("active");
   }
-  window.PVLoader = {
-    createNode, removeNode,
-    show(container, lang, label) {
-      if (!container) return null;
-      this.hide(container);
-      const n = createNode(lang, label);
-      container.appendChild(n);
-      setBar(true);
-      return n;
-    },
-    hide(container) {
-      if (!container) return;
-      container.querySelectorAll("[data-pv-loader]").forEach(n => { removeNode(n); setBar(false); });
-    },
-    startBar() { setBar(true); },
-    stopBar() { setBar(false); }
-  };
-  if (typeof window.runRemote === "function") {
-    const _orig = window.runRemote;
-    window.runRemote = async function(lang, code, stdin) {
-      const consoleOut = document.getElementById("console-out") || document.querySelector(".console-body, #console-body");
-      const node = consoleOut ? window.PVLoader.show(consoleOut, lang, /java/i.test(lang) ? "Brewing" : "Compiling") : null;
-      try { return await _orig.apply(this, arguments); }
-      finally { if (node) removeNode(node); setBar(false); }
-    };
+
+  function sync() {
+    if (isRunningNow()) mount();
+    else unmount();
   }
-  if (typeof window.loadPyodideOnce === "function") {
-    const _origPy = window.loadPyodideOnce;
-    window.loadPyodideOnce = async function() {
-      setBar(true);
-      try { return await _origPy.apply(this, arguments); }
-      finally { setBar(false); }
-    };
-  }
+
+  // Watch DOM + poll lightly while running so nothing can ever miss a state flip
+  const obs = new MutationObserver(sync);
+  obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden", "disabled"] });
+  setInterval(sync, 250);
+  window.PVLoader = { mount, unmount, sync };
 })();
 </script>
 </body>
