@@ -833,6 +833,14 @@
       outline-offset: -4px;
       background: rgba(88, 166, 255, 0.06);
     }
+    .nb-plot-img {
+      display: block;
+      max-width: 100%;
+      margin-top: 8px;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      background: #ffffff;
+    }
   </style>
   <link rel="preconnect" href="https://prajwal-runner.prajwalvarma14.workers.dev" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -3046,6 +3054,9 @@ finally:
 
     async function runNbPython(code, inputs) {
       const py = await loadPyodideOnce();
+      if (/\b(matplotlib|pyplot|plt\.)\b/.test(code)) {
+        await py.loadPackagesFromImports(code);
+      }
       py.globals.set("__nb_code__", code);
       py.globals.set("__nb_inputs__", inputs || []);
       const res = await py.runPythonAsync(`
@@ -3075,6 +3086,9 @@ _builtins.input = _pv_input
 _err = ""
 _wait = False
 try:
+    if "matplotlib" in __nb_code__ or "plt." in __nb_code__:
+        import matplotlib as _mpl
+        _mpl.use("Agg")
     _ns_run = dict(__nb_ns__)
     _tree = ast.parse(__nb_code__, mode="exec")
     if _tree.body and isinstance(_tree.body[-1], ast.Expr):
@@ -3094,14 +3108,25 @@ except Exception:
 finally:
     sys.stdout = _old
     _builtins.input = _old_input
-(_out.getvalue(), _err, _wait)
+_pv_imgs = []
+if not _wait and "matplotlib.pyplot" in sys.modules:
+    import base64 as _b64
+    _plt = sys.modules["matplotlib.pyplot"]
+    for _fn in _plt.get_fignums():
+        _fig = _plt.figure(_fn)
+        _ibuf = io.BytesIO()
+        _fig.savefig(_ibuf, format="png", dpi=120, bbox_inches="tight")
+        _pv_imgs.append(_b64.b64encode(_ibuf.getvalue()).decode("ascii"))
+    _plt.close("all")
+(_out.getvalue(), _err, _wait, _pv_imgs)
 `);
-      const [stdout, stderr, waiting] = res.toJs();
+      const [stdout, stderr, waiting, rawImgs] = res.toJs();
+      const imgs = Array.isArray(rawImgs) ? rawImgs : [];
       if (waiting) {
-        return { out: stdout.replace(/__PV_WAIT__$/, ""), err: false, waiting: true };
+        return { out: stdout.replace(/__PV_WAIT__$/, ""), err: false, waiting: true, imgs: [] };
       }
-      if (stderr) return { out: (stdout ? stdout + "\n" : "") + stderr.trim(), err: true, waiting: false };
-      return { out: stdout.replace(/\n$/, ""), err: false, waiting: false };
+      if (stderr) return { out: (stdout ? stdout + "\n" : "") + stderr.trim(), err: true, waiting: false, imgs };
+      return { out: stdout.replace(/\n$/, ""), err: false, waiting: false, imgs };
     }
 
     function updateCellVisual(idx) {
@@ -3122,6 +3147,16 @@ finally:
         outEl.textContent = cell.out;
       } else if (outEl) {
         outEl.remove();
+      }
+      row.querySelectorAll(".nb-plot-img").forEach(n => n.remove());
+      if (Array.isArray(cell.imgs) && cell.imgs.length) {
+        const body = row.querySelector(".nb-body");
+        cell.imgs.forEach(b64 => {
+          const im = document.createElement("img");
+          im.className = "nb-plot-img";
+          im.src = "data:image/png;base64," + b64;
+          body.appendChild(im);
+        });
       }
     }
 
@@ -3175,6 +3210,7 @@ finally:
         cell.count = ++nbExecCount;
         cell.out = r.out;
         cell.err = r.err;
+        cell.imgs = r.imgs || [];
         setRunStatus(`[${cell.count}] · ${Math.round(performance.now() - t0)}ms`, r.err ? "err" : "ok");
       } catch (e) {
         cell.out = String(e.message || e);
@@ -3357,6 +3393,14 @@ finally:
           outEl.textContent = cell.out;
           body.appendChild(outEl);
         }
+        if (Array.isArray(cell.imgs) && cell.imgs.length) {
+          cell.imgs.forEach(b64 => {
+            const im = document.createElement("img");
+            im.className = "nb-plot-img";
+            im.src = "data:image/png;base64," + b64;
+            body.appendChild(im);
+          });
+        }
 
         row.append(gut, body);
         nbList.appendChild(row);
@@ -3382,12 +3426,12 @@ finally:
       }
     });
     document.getElementById("nb-clear-all").addEventListener("click", () => {
-      nbCells.forEach(c => { c.out = ""; c.err = false; c.count = null; });
+      nbCells.forEach(c => { c.out = ""; c.err = false; c.count = null; c.imgs = []; });
       saveNb(); renderNb();
     });
     document.getElementById("nb-restart").addEventListener("click", async () => {
       nbExecCount = 0;
-      nbCells.forEach(c => { c.out = ""; c.err = false; c.count = null; });
+      nbCells.forEach(c => { c.out = ""; c.err = false; c.count = null; c.imgs = []; });
       if (pyodidePromise) {
         try {
           const py = await pyodidePromise;
@@ -3436,6 +3480,15 @@ finally:
             output_type: "stream",
             name: c.err ? "stderr" : "stdout",
             text: c.out.split("\n").map((l, i, arr) => (i < arr.length - 1 ? l + "\n" : l))
+          });
+        }
+        if (Array.isArray(c.imgs)) {
+          c.imgs.forEach(b64 => {
+            outputs.push({
+              output_type: "display_data",
+              data: { "image/png": b64 },
+              metadata: {}
+            });
           });
         }
         return {
