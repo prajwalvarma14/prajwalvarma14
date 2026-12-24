@@ -1440,8 +1440,13 @@ int main(void) {
         }
       }
 
+      markers.sort((a, b) =>
+        (b.severity - a.severity) ||
+        (a.startLineNumber - b.startLineNumber) ||
+        (a.startColumn - b.startColumn)
+      );
       monaco.editor.setModelMarkers(model, "runner", markers);
-      const firstErr = markers.find(x => x.severity === monaco.MarkerSeverity.Error) || markers[0];
+      const firstErr = markers[0];
       if (firstErr) {
         jumpToLine(firstErr.startLineNumber, firstErr.startColumn);
       }
