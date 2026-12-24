@@ -979,6 +979,8 @@
       <button class="st-btn" id="st-wrap" title="Toggle word wrap">Wrap: On</button>
       <button class="st-btn" id="st-font-dec" title="Decrease font">A-</button>
       <button class="st-btn" id="st-font-inc" title="Increase font">A+</button>
+      <button class="st-btn" id="st-fmt" title="Format code (Alt+Shift+F)">Format</button>
+      <button class="st-btn" id="st-keys" title="Keyboard shortcuts">?</button>
     </div>
     <div class="st-group">
       <span id="st-save">saved</span>
@@ -1908,7 +1910,7 @@ finally:
     }
 
     function instrumentJavaForInteractive(code) {
-      if (!/\b(Scanner|BufferedReader|System\.in)\b/.test(code)) return code;
+      if (!/\b(Scanner|BufferedReader|System\.in)\b/.test(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""))) return code;
       const shim = 'System.setIn(new java.io.InputStream(){final java.io.InputStream _i=System.in;public int read()throws java.io.IOException{int b=_i.read();if(b==-1){System.out.print("__PV_WAIT__");System.out.flush();System.exit(0);}return b;}public int read(byte[] buf,int off,int len)throws java.io.IOException{int n=_i.read(buf,off,len);if(n==-1){System.out.print("__PV_WAIT__");System.out.flush();System.exit(0);}return n;}});';
       const mainRe = /public\s+static\s+void\s+main\s*\([^)]*\)\s*(?:throws\s+[^{]+)?\{/;
       if (mainRe.test(code)) {
@@ -1918,7 +1920,7 @@ finally:
     }
 
     function instrumentCForInteractive(code) {
-      if (!/\bscanf\s*\(/.test(code)) return code;
+      if (!/\bscanf\s*\(/.test(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""))) return code;
       const shim = '\n#include <stdlib.h>\nstatic int _pv_eof(int _r){ if(_r==EOF){ printf("__PV_WAIT__"); fflush(stdout); exit(0); } return _r; }\n#define scanf(...) _pv_eof(scanf(__VA_ARGS__))\n';
       if (/#include\s*<stdio\.h>/.test(code)) {
         return code.replace(/#include\s*<stdio\.h>/, m => m + shim);
@@ -2185,6 +2187,16 @@ finally:
       setRunStatus("workspace reset", "ok");
     });
 
+    const stFmt = document.getElementById("st-fmt");
+    const stKeys = document.getElementById("st-keys");
+    if (stFmt) stFmt.addEventListener("click", () => {
+      if (monacoEditor) monacoEditor.getAction("editor.action.formatDocument")?.run();
+      setRunStatus("formatted", "ok");
+    });
+    if (stKeys) stKeys.addEventListener("click", () => {
+      logLine("Shortcuts: Ctrl+Enter Run · Ctrl+/ Comment · Ctrl+S Download · Alt+Shift+F Format · F1 Command Palette · Shift+Enter Run Notebook Cell", "sys");
+      switchPanel("console");
+    });
     stWrap.addEventListener("click", () => {
       wordWrap = !wordWrap;
       stWrap.textContent = `Wrap: ${wordWrap ? "On" : "Off"}`;
@@ -2340,14 +2352,15 @@ finally:
                 // Function / method calls (outside comments)
                 const commentIdx = lang === "python" ? s.indexOf("#") : s.indexOf("//");
                 const codePart = commentIdx >= 0 ? s.slice(0, commentIdx) : s;
+                const noStr = codePart.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, m => " ".repeat(m.length));
                 const fnRe = /\b([A-Za-z_]\w*)\s*(?=\()/g;
-                while ((m = fnRe.exec(codePart))) {
+                while ((m = fnRe.exec(noStr))) {
                   if (!SKIP_FN.has(m[1])) add(ln, m.index, m.index + m[1].length, "tok-fn");
                 }
                 // Common Java/Python classes
                 if (lang === "java") {
                   const tRe = /\b(System|Scanner|String|StringBuilder|Math|Arrays|Collections|List|ArrayList|HashMap|HashSet|Map|Set|Integer|Double|Long|Character|Object)\b/g;
-                  while ((m = tRe.exec(codePart))) add(ln, m.index, m.index + m[1].length, "tok-type");
+                  while ((m = tRe.exec(noStr))) add(ln, m.index, m.index + m[1].length, "tok-type");
                 }
                 // Escape chars & C/Java printf format specifiers (\n, \t, %d, %s, %f, %.2f)
                 const escRe = /\\[ntrb0"'\\]|%(?:[+-]?\d*(?:\.\d+)?[diufscxXlp]|%)/g;
@@ -2430,25 +2443,69 @@ finally:
           }
 
           function extractLocalSymbols(src, langId, skipSet) {
-            const clean = stripStringsAndComments(src, langId);
+            let fullSrc = src || "";
+            if (langId === "python" && typeof nbCells !== "undefined") {
+              fullSrc += "\n" + nbCells.filter(c => c.type === "code").map(c => c.code || "").join("\n");
+            }
+            const clean = stripStringsAndComments(fullSrc, langId);
             const funcs = new Set();
             const vars = new Set();
+            const addVar = (name) => {
+              if (name && /^[A-Za-z_]\w*$/.test(name) && !skipSet.has(name) && !funcs.has(name)) vars.add(name);
+            };
             let m;
             if (langId === "python") {
-              const fnRe = /\b(?:def|class)\s+([A-Za-z_]\w*)/g;
-              while ((m = fnRe.exec(clean))) funcs.add(m[1]);
-              const varRe = /\b([A-Za-z_]\w*)\s*=(?!=)/g;
-              while ((m = varRe.exec(clean))) vars.add(m[1]);
-              const forRe = /\bfor\s+([A-Za-z_]\w*)\s+in\b/g;
-              while ((m = forRe.exec(clean))) vars.add(m[1]);
-            } else {
-              const fnRe = /\b([A-Za-z_]\w*)\s*\([^)]*\)\s*\{/g;
+              const fnRe = /\b(?:def|class)\s+([A-Za-z_]\w*)\s*(?:\(([^)]*)\))?/g;
               while ((m = fnRe.exec(clean))) {
                 if (!skipSet.has(m[1])) funcs.add(m[1]);
+                if (m[2]) {
+                  m[2].split(",").forEach(p => {
+                    const pname = p.trim().split(/[:=\s]/)[0].replace(/^\*+/, "");
+                    addVar(pname);
+                  });
+                }
               }
-              const varRe = /\b(?:int|long|short|float|double|char|void|bool|boolean|String|var|auto|const|struct|class)\s+\*?\s*([A-Za-z_]\w*)/g;
-              while ((m = varRe.exec(clean))) {
-                if (!skipSet.has(m[1]) && !funcs.has(m[1])) vars.add(m[1]);
+              const assignRe = /(?:^|[;\n])\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*=(?!=)/g;
+              while ((m = assignRe.exec(clean))) {
+                m[1].split(",").forEach(v => addVar(v.trim()));
+              }
+              const forRe = /\bfor\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s+in\b/g;
+              while ((m = forRe.exec(clean))) {
+                m[1].split(",").forEach(v => addVar(v.trim()));
+              }
+            } else {
+              // Function definitions AND prototypes
+              const fnRe = /\b([A-Za-z_]\w*)\s*\(([^);]*)\)\s*(?:\{|;)/g;
+              while ((m = fnRe.exec(clean))) {
+                const name = m[1];
+                if (!skipSet.has(name)) {
+                  funcs.add(name);
+                  if (m[2]) {
+                    m[2].split(",").forEach(p => {
+                      const pm = p.replace(/\[[^\]]*\]/g, "").trim().match(/([A-Za-z_]\w*)$/);
+                      if (pm) addVar(pm[1]);
+                    });
+                  }
+                }
+              }
+              // Comma-separated declarations (e.g. int a[50][50], visited[50], q[50];)
+              const typeKw = "(?:unsigned\\s+|signed\\s+|long\\s+|short\\s+|const\\s+|static\\s+|final\\s+)*(?:int|long|short|float|double|char|bool|boolean|byte|String|StringBuilder|Scanner|FILE|var|auto|struct\\s+[A-Za-z_]\\w*)";
+              const declRe = new RegExp("\\b" + typeKw + "\\s+([^;{}()]+)(?=;|\\)|=)", "g");
+              while ((m = declRe.exec(clean))) {
+                m[1].split(",").forEach(part => {
+                  const lhs = part.split("=")[0].replace(/\[[^\]]*\]/g, "").replace(/\*+/g, " ").trim();
+                  const idm = lhs.match(/([A-Za-z_]\w*)$/);
+                  if (idm) addVar(idm[1]);
+                });
+              }
+              // Standalone for-init vars like for(int i=0, j=n-1; ...)
+              const forDecl = new RegExp("\\bfor\\s*\\(\\s*" + typeKw + "\\s+([^;]+);", "g");
+              while ((m = forDecl.exec(clean))) {
+                m[1].split(",").forEach(part => {
+                  const lhs = part.split("=")[0].replace(/\*+/g, " ").trim();
+                  const idm = lhs.match(/([A-Za-z_]\w*)$/);
+                  if (idm) addVar(idm[1]);
+                });
               }
             }
             return { funcs: [...funcs], vars: [...vars] };
@@ -2513,7 +2570,13 @@ finally:
                 vars.forEach((v) => {
                   items.push({ label: v, kind: K.Variable, insertText: v, detail: "local variable", sortText: "1b_" + v, range });
                 });
-                return { suggestions: items };
+                const dedup = [];
+                const seenKeys = new Set();
+                for (const it of items) {
+                  const key = it.kind + ":" + it.label;
+                  if (!seenKeys.has(key)) { seenKeys.add(key); dedup.push(it); }
+                }
+                return { suggestions: dedup };
               }
             });
 
