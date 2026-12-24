@@ -844,37 +844,49 @@
   </style>
   <link rel="preconnect" href="https://prajwal-runner.prajwalvarma14.workers.dev" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
 <style>
-/* pv-archival-loaders-v6 */
+/* pv-archival-loaders-v7 */
 .pv-hairline-bar {
   position: fixed; top: 0; left: 0; right: 0; height: 1px;
   z-index: 9999; pointer-events: none; overflow: hidden;
-  opacity: 0; transition: opacity 0.18s ease;
+  opacity: 0; transition: opacity 0.2s ease;
 }
 .pv-hairline-bar.active { opacity: 1; }
 .pv-hairline-bar::after {
-  content: ""; position: absolute; top: 0; bottom: 0; width: 24%;
-  background: #c8ad7e; opacity: 0.9;
+  content: ""; position: absolute; top: 0; bottom: 0; width: 22%;
+  background: #c8ad7e; opacity: 0.85;
   animation: pvRuleSweep 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
-@keyframes pvRuleSweep { 0% { left: -26%; } 100% { left: 102%; } }
+@keyframes pvRuleSweep { 0% { left: -24%; } 100% { left: 102%; } }
+
 .pv-loader {
-  position: fixed; bottom: 30px; right: 16px; pointer-events: none;
-  z-index: 9998; display: inline-flex; align-items: center; gap: 14px;
-  padding: 10px 16px; border: 1px solid #28292e; background: #16171a;
-  color: #e4e0d8; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px; letter-spacing: 0.04em;
+  position: fixed;
+  bottom: 32px;
+  right: 20px;
+  z-index: 9998;
+  pointer-events: none;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  width: 72px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.92;
 }
-.pv-loader-stage { width: 64px; height: 48px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-.pv-loader-stage svg { width: 64px; height: 48px; display: block; }
-.pv-loader-meta { display: flex; flex-direction: column; gap: 3px; }
-.pv-loader-label { color: #8a867e; text-transform: uppercase; font-size: 10px; letter-spacing: 0.12em; }
-.pv-loader-timer { color: #c8ad7e; font-variant-numeric: tabular-nums; font-size: 11.5px; }
+.pv-loader svg { width: 72px; height: 54px; display: block; overflow: visible; }
+
+/* Java — Porcelain Steep */
 .pv-wisp { fill: none; stroke: #c8ad7e; stroke-width: 1.15; stroke-linecap: round; opacity: 0; animation: pvWispDrift 2.8s ease-in-out infinite; }
 .pv-wisp.w2 { animation-delay: 0.9s; }
 .pv-wisp.w3 { animation-delay: 1.8s; }
 @keyframes pvWispDrift { 0% { transform: translateY(5px); opacity: 0; } 35% { opacity: 0.85; } 100% { transform: translateY(-8px); opacity: 0; } }
+
+/* Python — The Basket Charmer */
 .pv-py-lid { transform-origin: 42px 54px; animation: pvLidPop 3.6s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
 @keyframes pvLidPop { 0%, 10% { transform: translate(0, 0) rotate(0deg); } 22%, 70% { transform: translate(-2px, -4px) rotate(-32deg); } 84%, 100% { transform: translate(0, 0) rotate(0deg); } }
 .pv-py-snake { transform-origin: 60px 56px; animation: pvSnakeRise 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
@@ -891,6 +903,8 @@
 @keyframes pvFlickOut { 0%, 42%, 50%, 60%, 68%, 100% { opacity: 0; transform: translateX(0); } 45%, 47%, 63%, 65% { opacity: 1; transform: translateX(2.5px); } }
 .pv-py-ring { opacity: 0; transform-origin: 60px 52px; animation: pvNoteRipple 3.6s ease-out infinite; }
 @keyframes pvNoteRipple { 0%, 82%, 100% { opacity: 0; transform: scale(0.85); } 86% { opacity: 0.9; transform: scale(1.05); } 94% { opacity: 0; transform: scale(1.2); } }
+
+/* C — Out of Bounds */
 .pv-c-ptr { animation: pvPtrHop 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 @keyframes pvPtrHop {
   0%, 10% { transform: translate(0px, 0px) rotate(0deg); }
@@ -3826,135 +3840,7 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
     }
 
   </script>
-<script>
-/* pv-archival-loaders-js-v6 */
-(function () {
-  var SVGS = {
-    java: '<svg viewBox="0 0 72 72">'
-      + '<path class="pv-wisp w1" d="M27 25c-2.2-3.5 2.2-6 0-9.5"/>'
-      + '<path class="pv-wisp w2" d="M35 24c-2.2-3.5 2.2-6 0-9.5"/>'
-      + '<path class="pv-wisp w3" d="M43 25c-2.2-3.5 2.2-6 0-9.5"/>'
-      + '<path d="M20 31h30v12c0 8-5.5 13-15 13s-15-5-15-13V31z" fill="none" stroke="#e4e0d8" stroke-width="1.25"/>'
-      + '<ellipse cx="35" cy="31" rx="15" ry="2.2" fill="none" stroke="#e4e0d8" stroke-width="1.1"/>'
-      + '<path d="M50 34.5h3.5a4.5 4.5 0 0 1 0 9H49.5" fill="none" stroke="#e4e0d8" stroke-width="1.25"/>'
-      + '<ellipse cx="35" cy="58.5" rx="22" ry="2.4" fill="none" stroke="#8a867e" stroke-width="1.1"/></svg>',
-    python: '<svg viewBox="0 0 120 88">'
-      + '<defs><clipPath id="pvBasketClip"><rect x="0" y="0" width="120" height="55"/></clipPath></defs>'
-      + '<g clip-path="url(#pvBasketClip)"><g class="pv-py-snake">'
-      + '<path d="M60 58 C60 49, 52 46, 56 38 C60 30, 62 28, 61 24" fill="none" stroke="#e4e0d8" stroke-width="3.2" stroke-linecap="round"/>'
-      + '<path d="M60 58 C60 49, 52 46, 56 38 C60 30, 62 28, 61 24" fill="none" stroke="#16171a" stroke-width="0.95" stroke-linecap="round"/>'
-      + '<path d="M56.5 29 Q51 25 56 20" fill="none" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"/>'
-      + '<path d="M64.5 29 Q70 25 65 20" fill="none" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"/>'
-      + '<ellipse cx="61" cy="21" rx="5.5" ry="3.8" fill="#16171a" stroke="#e4e0d8" stroke-width="1.2"/>'
-      + '<circle cx="59" cy="20" r="0.9" fill="#c8ad7e"/><circle cx="63" cy="20" r="0.9" fill="#c8ad7e"/>'
-      + '<g class="pv-py-flick" stroke="#c8ad7e" stroke-width="1" fill="none" stroke-linecap="round">'
-      + '<line x1="66.5" y1="21.5" x2="72" y2="21.5"/><line x1="72" y1="21.5" x2="74.5" y2="19.5"/><line x1="72" y1="21.5" x2="74.5" y2="23.5"/></g></g></g>'
-      + '<g class="pv-py-ring" stroke="#c8ad7e" stroke-width="1" stroke-linecap="round"><line x1="40" y1="49" x2="35" y2="45"/><line x1="80" y1="49" x2="85" y2="45"/></g>'
-      + '<g class="pv-py-lid"><line x1="40" y1="53" x2="80" y2="53" stroke="#c8ad7e" stroke-width="1.5" stroke-linecap="round"/><path d="M55 53 Q60 47.5 65 53" fill="none" stroke="#c8ad7e" stroke-width="1.2"/></g>'
-      + '<path d="M43 55 H77 L73 72 Q60 75 47 72 Z" fill="#16171a" stroke="#e4e0d8" stroke-width="1.2" stroke-linejoin="round"/>'
-      + '<line x1="44.5" y1="60.5" x2="75.5" y2="60.5" stroke="#8a867e" stroke-width="0.85" stroke-dasharray="3 2"/>'
-      + '<line x1="46" y1="66.5" x2="74" y2="66.5" stroke="#8a867e" stroke-width="0.85" stroke-dasharray="3 2"/>'
-      + '<line x1="28" y1="75" x2="92" y2="75" stroke="#28292e" stroke-width="1"/></svg>',
-    c: '<svg viewBox="0 0 120 88">'
-      + '<rect class="pv-c-slot pv-c-s1" x="16" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
-      + '<rect class="pv-c-slot pv-c-s2" x="34" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
-      + '<rect class="pv-c-slot pv-c-s3" x="52" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
-      + '<rect class="pv-c-slot pv-c-s4" x="70" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
-      + '<line x1="12" y1="60" x2="89" y2="60" stroke="#35373e" stroke-width="1"/>'
-      + '<g class="pv-c-wall"><line x1="104" y1="26" x2="104" y2="64" stroke="#8a867e" stroke-width="1.35" stroke-dasharray="3 2"/></g>'
-      + '<g class="pv-c-burst" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"><line x1="101" y1="39" x2="95" y2="33"/><line x1="102" y1="45" x2="94" y2="45"/><line x1="101" y1="51" x2="95" y2="57"/></g>'
-      + '<g class="pv-c-ptr"><line x1="23.5" y1="22" x2="23.5" y2="34" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round"/><polyline points="20,30.5 23.5,34.5 27,30.5" fill="none" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
-  };
 
-  var bar = null, activeNode = null, timerId = null, currentLang = null;
-
-  function ensureBar() {
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.className = "pv-hairline-bar";
-      document.body.appendChild(bar);
-    }
-    return bar;
-  }
-
-  function detectLang() {
-    var tabs = document.querySelectorAll(".tab.active, .file-item.active");
-    for (var i = 0; i < tabs.length; i++) {
-      var t = (tabs[i].textContent || "").trim().toLowerCase();
-      if (t.indexOf(".java") !== -1) return "java";
-      if (t.indexOf(".py") !== -1) return "python";
-      if (t.indexOf(".c") !== -1 || t.indexOf(".cpp") !== -1) return "c";
-    }
-    var tail = (document.body.innerText || "").slice(-220).toLowerCase();
-    if (tail.indexOf("python") !== -1) return "python";
-    if (tail.indexOf("java") !== -1) return "java";
-    return "c";
-  }
-
-  function getRunState() {
-    var btns = document.querySelectorAll("button");
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      var txt = (b.textContent || "").trim().toLowerCase();
-      if (txt === "stop" || txt.indexOf("stop") !== -1) {
-        var st = window.getComputedStyle(b);
-        if (st.display !== "none" && st.visibility !== "hidden" && b.offsetParent !== null) {
-          return "running";
-        }
-      }
-    }
-    var tail = (document.body.innerText || "").slice(-220).toLowerCase();
-    if (tail.indexOf("waiting for input") !== -1) return "waiting";
-    if (tail.indexOf("running...") !== -1) return "running";
-    if (document.body.innerText && document.body.innerText.indexOf("[*]") !== -1) return "running";
-    return "";
-  }
-
-  function mount(state) {
-    var lang = detectLang();
-    var label = state === "waiting" ? "Input" : (lang === "java" ? "Brewing" : lang === "python" ? "Running" : "Compiling");
-    if (activeNode && currentLang === lang) {
-      var lbl = activeNode.querySelector(".pv-loader-label");
-      if (lbl && lbl.textContent !== label) lbl.textContent = label;
-      return;
-    }
-    unmount();
-    currentLang = lang;
-    var wrap = document.createElement("div");
-    wrap.className = "pv-loader";
-    wrap.innerHTML =
-      '<div class="pv-loader-stage">' + SVGS[lang] + '</div>' +
-      '<div class="pv-loader-meta">' +
-      '<span class="pv-loader-label">' + label + '</span>' +
-      '<span class="pv-loader-timer">0.0s</span></div>';
-    document.body.appendChild(wrap);
-    activeNode = wrap;
-    ensureBar().classList.add("active");
-    var t0 = performance.now();
-    var timerEl = wrap.querySelector(".pv-loader-timer");
-    timerId = setInterval(function () {
-      if (!activeNode) return;
-      timerEl.textContent = ((performance.now() - t0) / 1000).toFixed(1) + "s";
-    }, 100);
-  }
-
-  function unmount() {
-    if (timerId) { clearInterval(timerId); timerId = null; }
-    if (activeNode && activeNode.parentNode) activeNode.parentNode.removeChild(activeNode);
-    activeNode = null;
-    currentLang = null;
-    if (bar) bar.classList.remove("active");
-  }
-
-  function sync() {
-    var st = getRunState();
-    if (st) mount(st);
-    else unmount();
-  }
-
-  setInterval(sync, 180);
-})();
-</script>
 <script>
 /* pv-c-include-completions */
 (function () {
@@ -4062,6 +3948,122 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
     });
   }
   install();
+})();
+</script>
+<script>
+/* pv-archival-loaders-js-v7 */
+(function () {
+  var SVGS = {
+    java: '<svg viewBox="0 0 72 72">'
+      + '<path class="pv-wisp w1" d="M27 25c-2.2-3.5 2.2-6 0-9.5"/>'
+      + '<path class="pv-wisp w2" d="M35 24c-2.2-3.5 2.2-6 0-9.5"/>'
+      + '<path class="pv-wisp w3" d="M43 25c-2.2-3.5 2.2-6 0-9.5"/>'
+      + '<path d="M20 31h30v12c0 8-5.5 13-15 13s-15-5-15-13V31z" fill="none" stroke="#e4e0d8" stroke-width="1.25"/>'
+      + '<ellipse cx="35" cy="31" rx="15" ry="2.2" fill="none" stroke="#e4e0d8" stroke-width="1.1"/>'
+      + '<path d="M50 34.5h3.5a4.5 4.5 0 0 1 0 9H49.5" fill="none" stroke="#e4e0d8" stroke-width="1.25"/>'
+      + '<ellipse cx="35" cy="58.5" rx="22" ry="2.4" fill="none" stroke="#8a867e" stroke-width="1.1"/></svg>',
+    python: '<svg viewBox="0 0 120 88">'
+      + '<defs><clipPath id="pvBasketClip"><rect x="0" y="0" width="120" height="55"/></clipPath></defs>'
+      + '<g clip-path="url(#pvBasketClip)"><g class="pv-py-snake">'
+      + '<path d="M60 58 C60 49, 52 46, 56 38 C60 30, 62 28, 61 24" fill="none" stroke="#e4e0d8" stroke-width="3.2" stroke-linecap="round"/>'
+      + '<path d="M60 58 C60 49, 52 46, 56 38 C60 30, 62 28, 61 24" fill="none" stroke="#0d1117" stroke-width="0.95" stroke-linecap="round"/>'
+      + '<path d="M56.5 29 Q51 25 56 20" fill="none" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"/>'
+      + '<path d="M64.5 29 Q70 25 65 20" fill="none" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"/>'
+      + '<ellipse cx="61" cy="21" rx="5.5" ry="3.8" fill="#0d1117" stroke="#e4e0d8" stroke-width="1.2"/>'
+      + '<circle cx="59" cy="20" r="0.9" fill="#c8ad7e"/><circle cx="63" cy="20" r="0.9" fill="#c8ad7e"/>'
+      + '<g class="pv-py-flick" stroke="#c8ad7e" stroke-width="1" fill="none" stroke-linecap="round">'
+      + '<line x1="66.5" y1="21.5" x2="72" y2="21.5"/><line x1="72" y1="21.5" x2="74.5" y2="19.5"/><line x1="72" y1="21.5" x2="74.5" y2="23.5"/></g></g></g>'
+      + '<g class="pv-py-ring" stroke="#c8ad7e" stroke-width="1" stroke-linecap="round"><line x1="40" y1="49" x2="35" y2="45"/><line x1="80" y1="49" x2="85" y2="45"/></g>'
+      + '<g class="pv-py-lid"><line x1="40" y1="53" x2="80" y2="53" stroke="#c8ad7e" stroke-width="1.5" stroke-linecap="round"/><path d="M55 53 Q60 47.5 65 53" fill="none" stroke="#c8ad7e" stroke-width="1.2"/></g>'
+      + '<path d="M43 55 H77 L73 72 Q60 75 47 72 Z" fill="#0d1117" stroke="#e4e0d8" stroke-width="1.2" stroke-linejoin="round"/>'
+      + '<line x1="44.5" y1="60.5" x2="75.5" y2="60.5" stroke="#8a867e" stroke-width="0.85" stroke-dasharray="3 2"/>'
+      + '<line x1="46" y1="66.5" x2="74" y2="66.5" stroke="#8a867e" stroke-width="0.85" stroke-dasharray="3 2"/>'
+      + '<line x1="28" y1="75" x2="92" y2="75" stroke="#28292e" stroke-width="1"/></svg>',
+    c: '<svg viewBox="0 0 120 88">'
+      + '<rect class="pv-c-slot pv-c-s1" x="16" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
+      + '<rect class="pv-c-slot pv-c-s2" x="34" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
+      + '<rect class="pv-c-slot pv-c-s3" x="52" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
+      + '<rect class="pv-c-slot pv-c-s4" x="70" y="40" width="15" height="15" stroke="#e4e0d8" stroke-width="1.15"/>'
+      + '<line x1="12" y1="60" x2="89" y2="60" stroke="#35373e" stroke-width="1"/>'
+      + '<g class="pv-c-wall"><line x1="104" y1="26" x2="104" y2="64" stroke="#8a867e" stroke-width="1.35" stroke-dasharray="3 2"/></g>'
+      + '<g class="pv-c-burst" stroke="#c8ad7e" stroke-width="1.1" stroke-linecap="round"><line x1="101" y1="39" x2="95" y2="33"/><line x1="102" y1="45" x2="94" y2="45"/><line x1="101" y1="51" x2="95" y2="57"/></g>'
+      + '<g class="pv-c-ptr"><line x1="23.5" y1="22" x2="23.5" y2="34" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round"/><polyline points="20,30.5 23.5,34.5 27,30.5" fill="none" stroke="#c8ad7e" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
+  };
+
+  var bar = null, activeNode = null, currentLang = null;
+
+  function ensureBar() {
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "pv-hairline-bar";
+      document.body.appendChild(bar);
+    }
+    return bar;
+  }
+
+  function detectLang() {
+    // 1) Trust activeFile global if exposed
+    try {
+      if (typeof activeFile === "string") {
+        var af = activeFile.toLowerCase();
+        if (af.endsWith(".java")) return "java";
+        if (af.endsWith(".py")) return "python";
+        if (af.endsWith(".c") || af.endsWith(".cpp") || af.endsWith(".cc")) return "c";
+      }
+    } catch (_) {}
+    // 2) Trust status-bar language text (exact visible label: "Java", "Python", "C")
+    var tail = (document.body.innerText || "").slice(-260);
+    if (/\bPython\b/.test(tail) || tail.indexOf("ipykernel") !== -1) return "python";
+    if (/\bJava\b/.test(tail)) return "java";
+    if (/\bC\b|\bC\+\+\b/.test(tail)) return "c";
+    return "c";
+  }
+
+  function isProgramRunning() {
+    // Visible Stop button (C / Java)
+    var btns = document.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var txt = (b.textContent || "").trim().toLowerCase();
+      if (txt === "stop" || txt.indexOf("stop") !== -1) {
+        var st = window.getComputedStyle(b);
+        if (st.display !== "none" && st.visibility !== "hidden" && b.offsetParent !== null) return true;
+      }
+    }
+    // Python Notebook / waiting / running status
+    var text = document.body.innerText || "";
+    var tail = text.slice(-260).toLowerCase();
+    if (tail.indexOf("running...") !== -1 || tail.indexOf("waiting for input") !== -1) return true;
+    if (text.indexOf("[*]") !== -1) return true;
+    return false;
+  }
+
+  function mount() {
+    var lang = detectLang();
+    if (activeNode && currentLang === lang) return;
+    unmount();
+    currentLang = lang;
+    var wrap = document.createElement("div");
+    wrap.className = "pv-loader";
+    wrap.innerHTML = SVGS[lang];
+    document.body.appendChild(wrap);
+    activeNode = wrap;
+    ensureBar().classList.add("active");
+  }
+
+  function unmount() {
+    if (activeNode && activeNode.parentNode) activeNode.parentNode.removeChild(activeNode);
+    activeNode = null;
+    currentLang = null;
+    if (bar) bar.classList.remove("active");
+  }
+
+  function sync() {
+    if (isProgramRunning()) mount();
+    else unmount();
+  }
+
+  setInterval(sync, 180);
 })();
 </script>
 </body>
