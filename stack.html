@@ -2337,7 +2337,15 @@ finally:
 
                 const items = [];
                 cfg.snippets.forEach(([label, insertText, detail]) => {
-                  items.push({ label, kind: K.Snippet, insertText, insertTextRules: R, detail, sortText: "0_" + label, range });
+                  let finalIns = insertText;
+                  const beforeTrim = lineBefore.slice(0, lineBefore.length - word.word.length).trimEnd();
+                  const prevWordMatch = beforeTrim.match(/([A-Za-z_#]\w*)$/);
+                  const firstWord = finalIns.match(/^([A-Za-z_#]\w*)\s+/);
+                  if (prevWordMatch && firstWord && prevWordMatch[1] === firstWord[1]) {
+                    finalIns = finalIns.slice(firstWord[0].length);
+                  }
+                  if (hasParenAfter) finalIns = finalIns.replace(/\([\s\S]*\);?$/, "");
+                  items.push({ label, kind: K.Snippet, insertText: finalIns, insertTextRules: R, detail, sortText: "0_" + label, range });
                 });
                 cfg.keywords.forEach((kw) => {
                   items.push({ label: kw, kind: K.Keyword, insertText: kw, sortText: "1_" + kw, range });
@@ -2456,16 +2464,11 @@ finally:
               ["clock", "clock()", "time.h"]
             ],
             snippets: [
-              ["if", "if (${1}) {\n  ${2}\n}", "if statement"],
+              ["if", "if (${1}) {\n  ${2}\n}", "if block"],
               ["ifelse", "if (${1}) {\n  ${2}\n} else {\n  ${3}\n}", "if / else"],
               ["elif", "else if (${1}) {\n  ${2}\n}", "else if"],
-              ["for", "for (int ${1} = 0; ${1} < ${2}; ${1}++) {\n  ${3}\n}", "for loop"],
-              ["forr", "for (int ${1} = ${2} - 1; ${1} >= 0; ${1}--) {\n  ${3}\n}", "reverse for"],
-              ["while", "while (${1}) {\n  ${2}\n}", "while loop"],
-              ["switch", "switch (${1}) {\n  case ${2:1}:\n    ${3}\n    break;\n  default:\n    ${4}\n}", "switch block"],
-              ["struct", "typedef struct {\n  ${1:int x;}\n} ${2};", "typedef struct"],
-              ["main", "int main(void) {\n  ${1}\n  return 0;\n}", "main function"],
-              ["inc", "#include <${1:stdio.h}>", "include header"]
+              ["for", "for (int ${1:i} = 0; ${1:i} < ${2}; ${1:i}++) {\n  ${3}\n}", "for loop"],
+              ["while", "while (${1}) {\n  ${2}\n}", "while loop"]
             ],
             docs: {
               printf: "**`int printf(const char *fmt, ...)`** — Formatted stdout (`<stdio.h>`).",
@@ -2519,15 +2522,10 @@ finally:
               ["println", "System.out.println(${1});", "System.out.println"],
               ["print", "System.out.print(${1});", "System.out.print"],
               ["printf", 'System.out.printf("${1}"${2});', "System.out.printf"],
-              ["psvm", "public static void main(String[] args) {\n  ${1}\n}", "main method"],
-              ["main", "public static void main(String[] args) {\n  ${1}\n}", "main method"],
-              ["if", "if (${1}) {\n  ${2}\n}", "if statement"],
+              ["if", "if (${1}) {\n  ${2}\n}", "if block"],
               ["ifelse", "if (${1}) {\n  ${2}\n} else {\n  ${3}\n}", "if / else"],
-              ["for", "for (int ${1} = 0; ${1} < ${2}; ${1}++) {\n  ${3}\n}", "for loop"],
-              ["foreach", "for (${1} ${2} : ${3}) {\n  ${4}\n}", "enhanced for"],
-              ["while", "while (${1}) {\n  ${2}\n}", "while loop"],
-              ["try", "try {\n  ${1}\n} catch (${2} ${3}) {\n  ${4:e.printStackTrace();}\n}", "try / catch"],
-              ["scanner", "Scanner ${1} = new Scanner(System.in);", "stdin Scanner"]
+              ["for", "for (int ${1:i} = 0; ${1:i} < ${2}; ${1:i}++) {\n  ${3}\n}", "for loop"],
+              ["while", "while (${1}) {\n  ${2}\n}", "while loop"]
             ],
             members: {
               java: [["util.*", "util.*;", "Utility package"], ["util.Scanner", "util.Scanner;", "Scanner"], ["util.ArrayList", "util.ArrayList;", "ArrayList"], ["util.HashMap", "util.HashMap;", "HashMap"], ["util.Arrays", "util.Arrays;", "Arrays"], ["io.*", "io.*;", "I/O package"]],
@@ -2606,13 +2604,9 @@ finally:
             snippets: [
               ["if", "if ${1}:\n    ${2}", "if block"],
               ["ifelse", "if ${1}:\n    ${2}\nelse:\n    ${3}", "if / else"],
-              ["for", "for ${1} in ${2}:\n    ${3}", "for loop"],
-              ["forr", "for ${1} in range(${2}):\n    ${3}", "for range"],
-              ["while", "while ${1}:\n    ${2}", "while loop"],
-              ["def", "def ${1}(${2}):\n    ${3}", "function"],
-              ["class", "class ${1}:\n    def __init__(self${2}):\n        ${3}", "class"],
-              ["try", "try:\n    ${1}\nexcept ${2} as e:\n    ${3:print(e)}", "try / except"],
-              ["ifmain", 'if __name__ == "__main__":\n    ${1}', "main guard"]
+              ["for", "for ${1:x} in ${2}:\n    ${3}", "for loop"],
+              ["forr", "for ${1:i} in range(${2}):\n    ${3}", "for range"],
+              ["while", "while ${1}:\n    ${2}", "while loop"]
             ],
             members: {
               math: [["sqrt", "sqrt(${1})", "Sqrt"], ["ceil", "ceil(${1})", "Ceil"], ["floor", "floor(${1})", "Floor"], ["gcd", "gcd(${1})", "GCD"], ["pi", "pi", "Pi"]],
