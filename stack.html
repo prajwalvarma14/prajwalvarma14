@@ -189,9 +189,95 @@
       outline: none;
     }
     .inline-hint {
-      margin-top: 4px;
+      margin-top: 5px;
       font-size: 10.5px;
       color: var(--muted);
+    }
+    .inline-hint.warn { color: var(--warn); }
+    .nf-loc-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .nf-loc-row.show { display: flex; }
+    .nf-loc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #0d1117;
+      border: 1px solid var(--border-strong);
+      color: #c8ad7e;
+    }
+    .nf-loc-clear {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      padding: 0 3px;
+    }
+    .nf-loc-clear:hover { color: var(--text); }
+    .nf-types {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 7px;
+    }
+    .nf-types.hidden { display: none; }
+    .nf-type-btn {
+      height: 21px;
+      padding: 0 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: #0d1117;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: border-color 0.12s, color 0.12s, background 0.12s;
+    }
+    .nf-type-btn:hover { color: var(--text); border-color: #484f58; }
+    .nf-type-btn.active {
+      color: var(--text);
+      background: #162030;
+      border-color: var(--accent);
+    }
+    .nf-type-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .nf-input-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg-deep);
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .nf-input-box input {
+      border: 0 !important;
+      border-radius: 0 !important;
+      flex: 1;
+      min-width: 0;
+    }
+    .nf-ext-suffix {
+      padding: 0 7px 0 2px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      user-select: none;
+      flex-shrink: 0;
     }
 
     .file-list {
@@ -1029,8 +1115,24 @@
       </div>
 
       <div class="inline-input-wrap" id="new-file-wrap">
-        <input id="new-file-input" placeholder="e.g. theme.css, app.js, test.py" autocomplete="off" />
-        <div class="inline-hint">Enter to create · Esc to cancel</div>
+        <div class="nf-loc-row" id="nf-loc-row">
+          <span class="nf-loc-badge" id="nf-loc-badge"></span>
+          <button class="nf-loc-clear" id="nf-loc-clear" title="Create at workspace root">&times; root</button>
+        </div>
+        <div class="nf-types" id="nf-types">
+          <button type="button" class="nf-type-btn active" data-ext="html"><span class="nf-type-dot" style="background:#e34c26"></span>HTML</button>
+          <button type="button" class="nf-type-btn" data-ext="css"><span class="nf-type-dot" style="background:#a371f7"></span>CSS</button>
+          <button type="button" class="nf-type-btn" data-ext="js"><span class="nf-type-dot" style="background:#f1e05a"></span>JS</button>
+          <button type="button" class="nf-type-btn" data-ext="py"><span class="nf-type-dot" style="background:#3b82f6"></span>Py</button>
+          <button type="button" class="nf-type-btn" data-ext="c"><span class="nf-type-dot" style="background:#8b949e"></span>C</button>
+          <button type="button" class="nf-type-btn" data-ext="java"><span class="nf-type-dot" style="background:#e07b39"></span>Java</button>
+          <button type="button" class="nf-type-btn" data-ext=""><span class="nf-type-dot" style="background:#7d8590"></span>Other</button>
+        </div>
+        <div class="nf-input-box">
+          <input id="new-file-input" placeholder="File name" autocomplete="off" />
+          <span class="nf-ext-suffix" id="nf-ext-suffix">.html</span>
+        </div>
+        <div class="inline-hint" id="nf-hint">Enter to create · Esc to cancel</div>
       </div>
 
       <div class="file-list" id="file-list"></div>
@@ -2238,16 +2340,89 @@ int main(void) {
       });
     }
 
+    let newFileExt = "html";
+    const nfLocRow = document.getElementById("nf-loc-row");
+    const nfLocBadge = document.getElementById("nf-loc-badge");
+    const nfLocClear = document.getElementById("nf-loc-clear");
+    const nfTypesEl = document.getElementById("nf-types");
+    const nfExtSuffix = document.getElementById("nf-ext-suffix");
+    const nfHint = document.getElementById("nf-hint");
+
+    function resolveNewFilePath() {
+      const raw = newFileInput.value.trim();
+      if (!raw) return "";
+      let name = normPath(raw);
+      if (!name) return "";
+      if (newEntryMode === "file") {
+        const b = baseName(name);
+        if (newFileExt && !b.includes(".")) name += "." + newFileExt;
+        if (newEntryBaseFolder) name = normPath(newEntryBaseFolder + "/" + name);
+      } else {
+        if (newEntryBaseFolder) name = normPath(newEntryBaseFolder + "/" + name);
+      }
+      return name;
+    }
+
+    function updateNewEntryUI() {
+      const isFile = newEntryMode === "file";
+      if (nfTypesEl) nfTypesEl.classList.toggle("hidden", !isFile);
+      if (nfLocRow && nfLocBadge) {
+        nfLocRow.classList.toggle("show", Boolean(newEntryBaseFolder));
+        nfLocBadge.textContent = newEntryBaseFolder ? `in ${newEntryBaseFolder}` : "";
+      }
+      const typed = newFileInput.value.trim();
+      const hasOwnExt = baseName(typed).includes(".");
+      if (nfExtSuffix) {
+        nfExtSuffix.textContent = (isFile && newFileExt && !hasOwnExt) ? ("." + newFileExt) : "";
+      }
+      if (nfHint) {
+        const candidate = resolveNewFilePath();
+        if (isFile && candidate && files[candidate] !== undefined) {
+          nfHint.textContent = "Already exists · Enter to open";
+          nfHint.classList.add("warn");
+        } else {
+          nfHint.textContent = isFile ? "Pick type, name it · Enter to create" : "Folder name · Enter to create";
+          nfHint.classList.remove("warn");
+        }
+      }
+    }
+
     function openNewEntryInput(mode, baseFolder) {
       newEntryMode = mode;
       newEntryBaseFolder = baseFolder || "";
+      if (mode === "file") {
+        const curExt = extOf(activeFile || "");
+        const supported = ["html", "css", "js", "py", "c", "java"];
+        newFileExt = supported.includes(curExt) ? curExt : "html";
+        if (nfTypesEl) {
+          nfTypesEl.querySelectorAll(".nf-type-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.ext === newFileExt);
+          });
+        }
+      }
       newFileWrap.classList.add("open");
-      newFileInput.placeholder = mode === "folder"
-        ? "Folder name (e.g. src, utils/helpers)"
-        : (baseFolder ? `New file in ${baseFolder}/...` : "e.g. app.js, src/utils.c");
-      newFileInput.value = (mode === "file" && baseFolder) ? baseFolder + "/" : "";
+      newFileInput.value = "";
+      newFileInput.placeholder = mode === "folder" ? "Folder name (e.g. src)" : "File name (e.g. app)";
+      updateNewEntryUI();
       newFileInput.focus();
-      newFileInput.setSelectionRange(newFileInput.value.length, newFileInput.value.length);
+    }
+
+    if (nfTypesEl) {
+      nfTypesEl.querySelectorAll(".nf-type-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          newFileExt = btn.dataset.ext || "";
+          nfTypesEl.querySelectorAll(".nf-type-btn").forEach(b => b.classList.toggle("active", b === btn));
+          updateNewEntryUI();
+          newFileInput.focus();
+        });
+      });
+    }
+    if (nfLocClear) {
+      nfLocClear.addEventListener("click", () => {
+        newEntryBaseFolder = "";
+        updateNewEntryUI();
+        newFileInput.focus();
+      });
     }
 
     function startRenameFolder(row, oldPath) {
@@ -2881,12 +3056,14 @@ finally:
         openNewEntryInput("file", "");
       }
     });
+    newFileInput.addEventListener("input", updateNewEntryUI);
     newFileInput.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         newFileInput.value = "";
+        newEntryBaseFolder = "";
         newFileWrap.classList.remove("open");
       } else if (e.key === "Enter") {
-        const pathVal = normPath(newFileInput.value);
+        const pathVal = resolveNewFilePath();
         if (!pathVal) return;
         if (newEntryMode === "folder") {
           const parts = pathVal.split("/");
@@ -2908,6 +3085,7 @@ finally:
           openFile(pathVal);
         }
         newFileInput.value = "";
+        newEntryBaseFolder = "";
         newFileWrap.classList.remove("open");
       }
     });
