@@ -816,7 +816,7 @@
     }
     .tok-fn { color: #82cf42 !important; }
     .tok-esc { color: #6fd8cb !important; }
-    .tok-pre { color: #e07a60 !important; font-style: italic; }
+    .tok-pre { color: #e07a60 !important; }
     .tok-type { color: #44c0cb !important; }
     .tok-kw-bold { font-weight: 600; }
   </style>
@@ -2040,12 +2040,12 @@ finally:
     });
     stFontDec.addEventListener("click", () => {
       fontSize = Math.max(11, fontSize - 1);
-      if (monacoEditor) monacoEditor.updateOptions({ fontSize });
+      if (monacoEditor) { monacoEditor.updateOptions({ fontSize }); monaco.editor.remeasureFonts(); }
       if (typeof nbEditors !== "undefined") nbEditors.forEach(ed => ed.updateOptions({ fontSize }));
     });
     stFontInc.addEventListener("click", () => {
       fontSize = Math.min(20, fontSize + 1);
-      if (monacoEditor) monacoEditor.updateOptions({ fontSize });
+      if (monacoEditor) { monacoEditor.updateOptions({ fontSize }); monaco.editor.remeasureFonts(); }
       if (typeof nbEditors !== "undefined") nbEditors.forEach(ed => ed.updateOptions({ fontSize }));
     });
 
@@ -2126,7 +2126,7 @@ finally:
             { token: "type.identifier", foreground: "44c0cb" },
             { token: "predefined", foreground: "82cf42" },
             { token: "annotation", foreground: "e07a60", fontStyle: "italic" },
-            { token: "meta", foreground: "e07a60", fontStyle: "italic" },
+            { token: "meta", foreground: "e07a60" },
             { token: "identifier", foreground: "5eb8eb" },
             { token: "delimiter", foreground: "c9d1d9" },
             { token: "operator", foreground: "c9d1d9" },
@@ -2223,7 +2223,7 @@ finally:
             { token: "type.identifier", foreground: "44c0cb" },
             { token: "predefined", foreground: "82cf42" },
             { token: "annotation", foreground: "e07a60", fontStyle: "italic" },
-            { token: "meta", foreground: "e07a60", fontStyle: "italic" },
+            { token: "meta", foreground: "e07a60" },
             { token: "identifier", foreground: "5eb8eb" },
             { token: "delimiter", foreground: "c9d1d9" },
             { token: "operator", foreground: "c9d1d9" },
@@ -2686,6 +2686,14 @@ finally:
           });
           monacoEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => triggerRun());
           monacoEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => downloadCurrent());
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+              if (window.monaco) monaco.editor.remeasureFonts();
+            });
+          }
+          window.addEventListener("load", () => {
+            if (window.monaco) monaco.editor.remeasureFonts();
+          });
           attachEclipseColors(monacoEditor);
           syncActiveEditor();
         });
