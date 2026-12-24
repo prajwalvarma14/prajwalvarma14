@@ -859,7 +859,7 @@
 }
 @keyframes pvRuleSweep { 0% { left: -26%; } 100% { left: 102%; } }
 .pv-loader {
-  position: fixed; bottom: 58px; left: 50%; transform: translateX(-50%);
+  position: fixed; bottom: 30px; right: 16px; pointer-events: none;
   z-index: 9998; display: inline-flex; align-items: center; gap: 14px;
   padding: 10px 16px; border: 1px solid #28292e; background: #16171a;
   color: #e4e0d8; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -3869,14 +3869,17 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
     var tabs = document.querySelectorAll(".tab.active, .file-item.active");
     for (var i = 0; i < tabs.length; i++) {
       var t = (tabs[i].textContent || "").trim().toLowerCase();
-      if (t.endsWith(".java")) return "java";
-      if (t.endsWith(".py")) return "python";
-      if (t.endsWith(".c") || t.endsWith(".cpp") || t.endsWith(".h")) return "c";
+      if (t.indexOf(".java") !== -1) return "java";
+      if (t.indexOf(".py") !== -1) return "python";
+      if (t.indexOf(".c") !== -1 || t.indexOf(".cpp") !== -1) return "c";
     }
+    var tail = (document.body.innerText || "").slice(-220).toLowerCase();
+    if (tail.indexOf("python") !== -1) return "python";
+    if (tail.indexOf("java") !== -1) return "java";
     return "c";
   }
 
-  function isProgramRunning() {
+  function getRunState() {
     var btns = document.querySelectorAll("button");
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i];
@@ -3884,19 +3887,27 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
       if (txt === "stop" || txt.indexOf("stop") !== -1) {
         var st = window.getComputedStyle(b);
         if (st.display !== "none" && st.visibility !== "hidden" && b.offsetParent !== null) {
-          return true;
+          return "running";
         }
       }
     }
-    return false;
+    var tail = (document.body.innerText || "").slice(-220).toLowerCase();
+    if (tail.indexOf("waiting for input") !== -1) return "waiting";
+    if (tail.indexOf("running...") !== -1) return "running";
+    if (document.body.innerText && document.body.innerText.indexOf("[*]") !== -1) return "running";
+    return "";
   }
 
-  function mount() {
+  function mount(state) {
     var lang = detectLang();
-    if (activeNode && currentLang === lang) return;
+    var label = state === "waiting" ? "Input" : (lang === "java" ? "Brewing" : lang === "python" ? "Running" : "Compiling");
+    if (activeNode && currentLang === lang) {
+      var lbl = activeNode.querySelector(".pv-loader-label");
+      if (lbl && lbl.textContent !== label) lbl.textContent = label;
+      return;
+    }
     unmount();
     currentLang = lang;
-    var label = lang === "java" ? "Brewing" : lang === "python" ? "Running" : "Compiling";
     var wrap = document.createElement("div");
     wrap.className = "pv-loader";
     wrap.innerHTML =
@@ -3924,7 +3935,8 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
   }
 
   function sync() {
-    if (isProgramRunning()) mount();
+    var st = getRunState();
+    if (st) mount(st);
     else unmount();
   }
 
