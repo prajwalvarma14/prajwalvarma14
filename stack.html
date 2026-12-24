@@ -2307,7 +2307,10 @@ finally:
             monaco.languages.registerCompletionItemProvider(langId, {
               triggerCharacters: ["."],
               provideCompletionItems: (model, position) => {
-                const lineBefore = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
+                const fullLine = model.getLineContent(position.lineNumber);
+                const lineBefore = fullLine.slice(0, position.column - 1);
+                const hasParenAfter = fullLine.slice(position.column - 1).startsWith("(");
+                const cleanIns = (txt) => hasParenAfter ? txt.replace(/\([\s\S]*\);?$/, "") : txt;
                 const word = model.getWordUntilPosition(position);
                 const range = {
                   startLineNumber: position.lineNumber,
@@ -2340,12 +2343,12 @@ finally:
                   items.push({ label: kw, kind: K.Keyword, insertText: kw, sortText: "1_" + kw, range });
                 });
                 cfg.funcs.forEach(([label, insertText, detail]) => {
-                  items.push({ label, kind: K.Function, insertText, insertTextRules: R, detail, sortText: "2_" + label, range });
+                  items.push({ label, kind: K.Function, insertText: cleanIns(insertText), insertTextRules: R, detail, sortText: "2_" + label, range });
                 });
 
                 const { funcs, vars } = extractLocalSymbols(model.getValue(), langId, kwSet);
                 funcs.forEach((fn) => {
-                  items.push({ label: fn, kind: K.Function, insertText: fn + "(${1})", insertTextRules: R, detail: "local function", sortText: "1a_" + fn, range });
+                  items.push({ label: fn, kind: K.Function, insertText: hasParenAfter ? fn : fn + "(${1})", insertTextRules: R, detail: "local function", sortText: "1a_" + fn, range });
                 });
                 vars.forEach((v) => {
                   items.push({ label: v, kind: K.Variable, insertText: v, detail: "local variable", sortText: "1b_" + v, range });
