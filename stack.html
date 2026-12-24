@@ -841,6 +841,19 @@
       border: 1px solid #30363d;
       background: #ffffff;
     }
+    .nb-spin {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border: 2px solid #30363d;
+      border-top-color: #58a6ff;
+      border-radius: 50%;
+      animation: nbSpin 0.7s linear infinite;
+      vertical-align: -2px;
+      margin-right: 7px;
+    }
+    @keyframes nbSpin { to { transform: rotate(360deg); } }
+    .nb-loading { color: #8b949e; font-style: italic; }
   </style>
   <link rel="preconnect" href="https://prajwal-runner.prajwalvarma14.workers.dev" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -1638,7 +1651,7 @@ int main(void) {
       } else {
         editorCol.style.flex = "1.15";
         rightCol.style.flex = "0.85";
-        if (ext === "html" || ext === "css") switchPanel("preview");
+        if (ext === "html" || ext === "css") { switchPanel("preview"); refreshPreview(); }
       }
       if (monacoEditor) requestAnimationFrame(() => monacoEditor.layout());
     }
@@ -2550,7 +2563,15 @@ finally:
 
                 const dotMatch = lineBefore.match(/([A-Za-z_]\w*)\.\w*$/);
                 if (dotMatch && cfg.members) {
-                  const owner = dotMatch[1];
+                  let owner = dotMatch[1];
+                  if (langId === "python" && !cfg.members[owner]) {
+                    const aliasRe = new RegExp("import\\s+([A-Za-z0-9_.]+)\\s+as\\s+" + owner + "\\b");
+                    const am = model.getValue().match(aliasRe);
+                    if (am) {
+                      const target = am[1];
+                      owner = cfg.members[target] ? target : target.split(".").pop();
+                    }
+                  }
                   const specific = cfg.members[owner] || cfg.members["*"] || [];
                   if (specific.length) {
                     return {
@@ -2828,6 +2849,47 @@ finally:
             snippets: [
             ],
             members: {
+              "matplotlib.pyplot": [
+                ["plot", "plot(${1})", "Line plot"],
+                ["scatter", "scatter(${1})", "Scatter plot"],
+                ["bar", "bar(${1})", "Bar chart"],
+                ["barh", "barh(${1})", "Horizontal bar chart"],
+                ["hist", "hist(${1})", "Histogram"],
+                ["pie", "pie(${1})", "Pie chart"],
+                ["title", 'title("${1}")', "Chart title"],
+                ["xlabel", 'xlabel("${1}")', "X-axis label"],
+                ["ylabel", 'ylabel("${1}")', "Y-axis label"],
+                ["legend", "legend(${1})", "Show legend"],
+                ["grid", "grid(${1})", "Toggle grid"],
+                ["figure", "figure(${1})", "New figure"],
+                ["subplot", "subplot(${1})", "Add subplot"],
+                ["xlim", "xlim(${1})", "X-axis limits"],
+                ["ylim", "ylim(${1})", "Y-axis limits"],
+                ["show()", "show()", "Display plot"],
+                ["close()", "close()", "Close figure"]
+              ],
+              numpy: [
+                ["array", "array(${1})", "Create ndarray"],
+                ["arange", "arange(${1})", "Evenly spaced range"],
+                ["linspace", "linspace(${1})", "Linearly spaced array"],
+                ["zeros", "zeros(${1})", "Array of zeros"],
+                ["ones", "ones(${1})", "Array of ones"],
+                ["mean", "mean(${1})", "Mean"],
+                ["median", "median(${1})", "Median"],
+                ["std", "std(${1})", "Std deviation"],
+                ["sum", "sum(${1})", "Sum"],
+                ["max", "max(${1})", "Max"],
+                ["min", "min(${1})", "Min"],
+                ["reshape", "reshape(${1})", "Reshape array"],
+                ["dot", "dot(${1})", "Dot product"]
+              ],
+              pandas: [
+                ["DataFrame", "DataFrame(${1})", "Create DataFrame"],
+                ["Series", "Series(${1})", "Create Series"],
+                ["read_csv", 'read_csv("${1}")', "Read CSV file"],
+                ["concat", "concat(${1})", "Concatenate objects"],
+                ["merge", "merge(${1})", "Merge DataFrames"]
+              ],
               math: [["sqrt", "sqrt(${1})", "Sqrt"], ["ceil", "ceil(${1})", "Ceil"], ["floor", "floor(${1})", "Floor"], ["gcd", "gcd(${1})", "GCD"], ["pi", "pi", "Pi"]],
               collections: [["Counter", "Counter(${1})", "Counter"], ["defaultdict", "defaultdict(${1})", "defaultdict"], ["deque", "deque(${1})", "deque"]],
               json: [["loads", "loads(${1})", "Parse JSON"], ["dumps", "dumps(${1}, indent=2)", "Dump JSON"]],
@@ -3143,8 +3205,9 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
           outEl = document.createElement("div");
           row.querySelector(".nb-body").appendChild(outEl);
         }
-        outEl.className = "nb-out" + (cell.err ? " err" : "");
-        outEl.textContent = cell.out;
+        outEl.className = "nb-out" + (cell.err ? " err" : "") + (cell.running ? " nb-loading" : "");
+        if (cell.running) { outEl.innerHTML = '<span class="nb-spin"></span>' + cell.out.replace(/</g, "&lt;"); }
+        else { outEl.textContent = cell.out; }
       } else if (outEl) {
         outEl.remove();
       }
@@ -3181,7 +3244,8 @@ if not _wait and "matplotlib.pyplot" in sys.modules:
         return;
       }
       cell.running = true;
-      cell.out = !pyodidePromise ? "Loading Python kernel (~2s)..." : "";
+      const needsPkg = /\b(matplotlib|pyplot|plt\.|numpy|np\.|pandas|pd\.)\b/.test(cell.code);
+      cell.out = !pyodidePromise ? "Loading Python kernel..." : (needsPkg ? "Loading library & rendering..." : "Running...");
       cell.err = false;
       setKernelBusy(true);
       updateCellVisual(index);
