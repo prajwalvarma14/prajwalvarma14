@@ -102,8 +102,8 @@ At **U&I**, I volunteer as a peer tutor and organize events for **40–50 people
 <br clear="right" />
 
 <!-- bansuri:start -->
-<a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,Re,Ga,-,Pa,-,-"><img src="./assets/bansuri.svg" width="460" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>
-<sub>7-day cadence: <strong>Re · Ga · Pa</strong> &nbsp;·&nbsp; <a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,Re,Ga,-,Pa,-,-">Play 432 Hz bansuri &amp; listen to recordings ↗</a></sub>
+<a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=Sa,Re,-,Ma,-,-,-"><img src="./assets/bansuri.svg" width="460" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>
+<sub>7-day cadence: <strong>Sa · Re · Ma</strong> &nbsp;·&nbsp; <a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=Sa,Re,-,Ma,-,-,-">Play 432 Hz bansuri &amp; listen to recordings ↗</a></sub>
 <!-- bansuri:end -->
 
 ### Tech for good
