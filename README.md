@@ -70,14 +70,14 @@ My strongest skill is **cognitive endurance**. I’m happy to spend hours tracki
 ### Engineering story of the week
 
 <!-- story:start -->
-<img align="right" src="./assets/story-collar.svg" width="216" alt="Technical diagram of 14 contiguous QR tiles with protected finder corners and crimson digits" />
+<img align="right" src="./assets/story-trilingual.svg" width="216" alt="Trilingual rescue lookup fallback card in English, Kannada, and Hindi" />
 
-<sub>WEEK 01 &nbsp;·&nbsp; PRODUCT THINKING · ROTATING RESCUE COLLAR</sub>
+<sub>WEEK 02 &nbsp;·&nbsp; MULTILINGUAL INTERACTION DESIGN · FIELD FALLBACK</sub>
 
-**How do you read a dog tag on a turning collar from a meter away?**
+**What if the phone camera won’t focus on a street rescue tag?**
 
-I tiled <strong>14 contiguous 2×2 cm QR codes</strong> across a 28 cm band so every angle stays scannable. Instead of punching out modules for text, Approach 2 protects the 8×8 finder corners and recolors only dark modules inside each digit silhouette crimson (<code>#CC0000</code>)—keeping <strong>0% of modules destroyed</strong>.<br>
-<sub>Source: <a href="https://github.com/prajwalvarma14/pfa-collar-generator">prajwalvarma14/pfa-collar-generator</a> · Rotates every Monday</sub>
+<code>qr-case-viewer</code> already handles camera blocks and non-HTTPS mobile links with QR photo upload and manual lookup. Building on that flow for Mysuru fieldwork, a trilingual fallback keeps entry usable across English, ಕನ್ನಡ, and हिन्दी: <em>“Can't scan? Enter the case number.”</em> · <em>“ಸ್ಕ್ಯಾನ್ ಆಗುತ್ತಿಲ್ಲವೇ? ಪ್ರಕರಣದ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ.”</em> · <em>“स्कैन नहीं हो रहा? केस नंबर दर्ज करें।”</em><br>
+<sub>Source: <a href="https://github.com/prajwalvarma14/qr-case-viewer">prajwalvarma14/qr-case-viewer</a> · Rotates every Monday</sub>
 <!-- story:end -->
 
 <br clear="right" />
@@ -102,8 +102,8 @@ At **U&I**, I volunteer as a peer tutor and organize events for **40–50 people
 <br clear="right" />
 
 <!-- bansuri:start -->
-<a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=Sa,Re,-,Ma,-,-,-"><img src="./assets/bansuri.svg" width="460" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>
-<sub>7-day cadence: <strong>Sa · Re · Ma</strong> &nbsp;·&nbsp; <a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=Sa,Re,-,Ma,-,-,-">Play 432 Hz bansuri &amp; listen to recordings ↗</a></sub>
+<a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=Sa,-,Ga,-,-,-,-"><img src="./assets/bansuri.svg" width="460" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>
+<sub>7-day cadence: <strong>Sa · Ga</strong> &nbsp;·&nbsp; <a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=Sa,-,Ga,-,-,-,-">Play 432 Hz bansuri &amp; listen to recordings ↗</a></sub>
 <!-- bansuri:end -->
 
 ### Tech for good
