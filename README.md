@@ -116,4 +116,4 @@ I’m working toward an **Associate Product Manager (APM)** role and exploring f
 
 ---
 
-<p align="center"><em>“Jack of all trades, master of none — still better than a master of one.”</em></p>
+<p align="center"><em>“Life is just an IDE—it gives you the environment, but you have to build the purpose and debug it yourself.”</em></p>
