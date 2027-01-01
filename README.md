@@ -85,6 +85,7 @@ My strongest skill is **cognitive endurance**. I’m happy to spend hours tracki
 ### Open source
 
 <!-- contributions:start -->
+<img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/suitenumerique/people/pull/1232"><strong>suitenumerique/people</strong>&nbsp;#1232</a>&nbsp;<code>OPEN</code> — Use factory traits for mail domain and mailbox statuses<br>
 <img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/medic/cht-agent/pull/178"><strong>medic/cht-agent</strong>&nbsp;#178</a>&nbsp;<code>OPEN</code> — Add CLI progress indicators with --no-progress support<br>
 <img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/core-stack-org/core-stack-backend/pull/1623"><strong>core-stack-org/core-stack-backend</strong>&nbsp;#1623</a>&nbsp;<code>OPEN</code> — Preserve No Data for unknown aquifer_class values<br>
 <img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/medic/cht-agent/pull/177"><strong>medic/cht-agent</strong>&nbsp;#177</a>&nbsp;<code>OPEN</code> — Add AI coding tool validation comparison (#54)<br>
