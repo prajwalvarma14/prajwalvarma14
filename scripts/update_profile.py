@@ -475,7 +475,7 @@ def fetch_contributions() -> tuple[list[dict], int, dict | None]:
         "q": f"is:pr is:public author:{OWNER} -user:{OWNER}",
         "sort": "updated",
         "order": "desc",
-        "per_page": 3,
+        "per_page": 5,
     })
     result = github_get_json(f"https://api.github.com/search/issues?{query}")
     if result.get("incomplete_results"):
