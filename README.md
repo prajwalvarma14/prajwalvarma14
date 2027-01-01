@@ -85,11 +85,11 @@ My strongest skill is **cognitive endurance**. I’m happy to spend hours tracki
 ### Open source
 
 <!-- contributions:start -->
+<img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/suitenumerique/docs/pull/3132"><strong>suitenumerique/docs</strong>&nbsp;#3132</a>&nbsp;<code>OPEN</code> — Use unique sequential email in InvitationFactory<br>
 <img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/suitenumerique/people/pull/1232"><strong>suitenumerique/people</strong>&nbsp;#1232</a>&nbsp;<code>OPEN</code> — Use factory traits for mail domain and mailbox statuses<br>
 <img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/medic/cht-agent/pull/178"><strong>medic/cht-agent</strong>&nbsp;#178</a>&nbsp;<code>OPEN</code> — Add CLI progress indicators with --no-progress support<br>
 <img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/core-stack-org/core-stack-backend/pull/1623"><strong>core-stack-org/core-stack-backend</strong>&nbsp;#1623</a>&nbsp;<code>OPEN</code> — Preserve No Data for unknown aquifer_class values<br>
-<img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/medic/cht-agent/pull/177"><strong>medic/cht-agent</strong>&nbsp;#177</a>&nbsp;<code>OPEN</code> — Add AI coding tool validation comparison (#54)<br>
-<img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/suitenumerique/docs/pull/3132"><strong>suitenumerique/docs</strong>&nbsp;#3132</a>&nbsp;<code>OPEN</code> — Use unique sequential email in InvitationFactory
+<img src="./assets/pull-request.svg" width="15" alt="PR" />&nbsp;<a href="https://github.com/medic/cht-agent/pull/177"><strong>medic/cht-agent</strong>&nbsp;#177</a>&nbsp;<code>OPEN</code> — Add AI coding tool validation comparison (#54)
 <!-- contributions:end -->
 
 <img align="right" src="./assets/scram.svg" width="21%" alt="Royal Enfield Scram 440 in Force Grey" />
@@ -104,8 +104,8 @@ At **U&I**, I volunteer as a peer tutor and organize events for **40–50 people
 <br clear="right" />
 
 <!-- bansuri:start -->
-<a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,-,Ni"><img src="./assets/bansuri.svg" width="460" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>
-<sub>7-day cadence: <strong>Ni</strong> &nbsp;·&nbsp; <a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,-,Ni">Play 432 Hz bansuri &amp; listen to recordings ↗</a></sub>
+<a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,Dha,-"><img src="./assets/bansuri.svg" width="460" alt="7-day GitHub cadence mapped to 432 Hz bansuri notes" /></a><br>
+<sub>7-day cadence: <strong>Dha</strong> &nbsp;·&nbsp; <a href="https://prajwalvarma14.github.io/prajwalvarma14/?game=bansuri&amp;cadence=-,-,-,-,-,Dha,-">Play 432 Hz bansuri &amp; listen to recordings ↗</a></sub>
 <!-- bansuri:end -->
 
 ### Tech for good
